@@ -1070,8 +1070,8 @@
               button.disabled=true;
               let result;
               try { result=await client.rpc("research_manage_enumerator_assignment",{
-                p_vdc_id:vdcId,p_study_id:item.study_id,p_authorization_id:item.fieldwork_authorization_id,
-                p_enumerator_user_id:item.enumerator_user_id,p_start:null,p_end:null,p_training_ref:null,p_safeguarding_ref:null,
+                p_vdc_id:vdcId,p_study_id:item.study_id,p_authorization_id:item.id,
+                p_enumerator_user_id:null,p_start:null,p_end:null,p_training_ref:null,p_safeguarding_ref:null,
                 p_action:action,p_reason:reason?.trim()||null
               }); }
               catch { if(isCurrent()){button.disabled=false;status.textContent="Assignment status could not be confirmed because the connection failed. Refresh before retrying.";status.dataset.state="error";}return; }
