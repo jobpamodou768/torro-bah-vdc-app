@@ -231,6 +231,7 @@
         <button type="button" data-research-page="offline" aria-selected="false">Offline collection</button>
         <button type="button" data-research-page="devices" aria-selected="false">Devices & recovery</button>
         <button type="button" data-research-page="reports" aria-selected="false">Statistics & reports</button>
+        <button type="button" data-research-page="quality" aria-selected="false">Quality & readiness</button>
         <button type="button" data-research-page="privacy" aria-selected="false">Privacy & security</button>
       </nav>
 
@@ -332,6 +333,16 @@
         <h3 id="researchReportsHeading">Statistics & reports</h3>
         <p class="hint">The reporting workflow will calculate approved village statistics, apply small-group suppression and disclosure controls, and retain publication review history.</p>
         <div class="research-locked-note">No research statistics or reports are available in this Preview. Public release and Master Development Record integration remain disabled.</div>
+      </section>
+
+      <section class="research-page" data-research-panel="quality" hidden aria-labelledby="researchQualityHeading">
+        <h3 id="researchQualityHeading">Research quality & readiness</h3>
+        <p class="hint">This dashboard checks VDC study, questionnaire, fieldwork and enumerator-assignment metadata only. Counts include only records visible under your current VDC permissions; zero does not prove no records exist. It does not read respondent answers, participant identifiers or personal details.</p>
+        <div class="research-locked-note">This is not an ethics approval, privacy certification or permission to begin fieldwork. Question-level privacy classification and the complete hosted schema baseline still require separate verification.</div>
+        <p id="researchQualityMessage" class="notice" role="status" aria-live="polite">Quality checks have not yet run.</p>
+        <button type="button" id="researchQualityRefresh" class="secondary">Refresh quality checks</button>
+        <div id="researchQualitySummary" class="research-overview-grid"></div>
+        <div id="researchQualityWarnings" class="research-study-list"></div>
       </section>
 
       <section class="research-page" data-research-panel="privacy" hidden aria-labelledby="researchPrivacyHeading">

@@ -326,6 +326,7 @@
       || granted.has("view_research_reports") || granted.has("audit_research")
       || canApprove || canAudit;
     const canViewAudit = roles.has("research_auditor") || granted.has("audit_research") || canAudit;
+    const canViewQuality = canReviewReports || canCreate || canApprove || canAudit;
     availablePages = new Set(["overview"]);
     if (canCreate || canApprove || canAudit) availablePages.add("studies");
     // Keep the dynamically added Governance tab in the base page allow-list.
@@ -334,6 +335,7 @@
     if (canCollect) availablePages.add("offline");
     if (canCreate || canManageDevices) availablePages.add("devices");
     if (canReviewReports) availablePages.add("reports");
+    if (canViewQuality) availablePages.add("quality");
     if (canViewAudit) availablePages.add("privacy");
     const canView = availablePages.size > 1
       || roleCodes.some(role => visibleRoles.has(role))
@@ -1147,11 +1149,139 @@
     await loadConsentWorkspace();
   }
 
+  async function initializeResearchQualityWorkspace(context={}){
+    const client=context?.supabaseClient,vdcId=context?.vdcId;
+    if(!client||!vdcId)return;
+    const tab=document.querySelector('[data-research-page="quality"]');
+    const panel=document.querySelector('[data-research-panel="quality"]');
+    if(!tab||tab.hidden||!panel)return;
+    const message=panel.querySelector("#researchQualityMessage");
+    const summary=panel.querySelector("#researchQualitySummary");
+    const warnings=panel.querySelector("#researchQualityWarnings");
+    const refresh=panel.querySelector("#researchQualityRefresh");
+    if(!message||!summary||!warnings)return;
+    const permissionResult=await client.rpc("get_my_vdc_permissions",{p_vdc_id:vdcId});
+    if(permissionResult.error){
+      message.textContent="Quality dashboard permission could not be verified. No metadata is displayed.";
+      message.dataset.state="error";summary.replaceChildren();warnings.replaceChildren();return;
+    }
+    const permissions=new Set((permissionResult.data||[]).map(x=>x.permission_code));
+    const roles=new Set(context?.roleCodes||[]);
+    const canView=permissions.has("view_research_reports")||permissions.has("review_research")
+      ||permissions.has("audit_research")||permissions.has("audit_research_history")
+      ||permissions.has("create_research_projects")||permissions.has("approve_research_projects")
+      ||roles.has("research_auditor");
+    if(!canView)return;
+
+    const load=async()=>{
+      message.textContent="Checking VDC study, questionnaire and fieldwork metadata...";
+      message.dataset.state="info";
+      summary.replaceChildren();warnings.replaceChildren();
+      try{
+        const [studiesResult,instrumentsResult,authorizationsResult,assignmentsResult]=await Promise.all([
+          client.from("research_studies").select("id,title,purpose,methodology,start_date,end_date,status").eq("vdc_id",vdcId),
+          client.from("research_instruments").select("id,study_id,instrument_code,instrument_version,title,purpose,question_schema,status,created_by,approved_by").eq("vdc_id",vdcId),
+          client.from("research_fieldwork_authorizations").select("id,study_id,fieldwork_start,fieldwork_end,safeguards,status").eq("vdc_id",vdcId),
+          client.from("research_enumerator_assignments").select("id,study_id,fieldwork_authorization_id,assignment_start,assignment_end,training_evidence_ref,safeguarding_check_ref,status").eq("vdc_id",vdcId)
+        ]);
+        if(studiesResult.error||instrumentsResult.error||authorizationsResult.error||assignmentsResult.error){
+          message.textContent="Quality checks could not read all required VDC metadata. No readiness result is shown until access and schema checks succeed.";
+          message.dataset.state="error";
+          return;
+        }
+        const studies=studiesResult.data||[];
+        const instruments=instrumentsResult.data||[];
+        const authorizations=authorizationsResult.data||[];
+        const assignments=assignmentsResult.data||[];
+        const today=new Date().toISOString().slice(0,10);
+        const approvedInstruments=instruments.filter(i=>i.status==="approved"&&i.approved_by&&i.created_by&&i.approved_by!==i.created_by);
+        const studyWarnings=studies.filter(s=>!String(s.title||"").trim()||!String(s.purpose||"").trim()
+          ||!String(s.methodology||"").trim()||!s.start_date||!s.end_date||s.start_date>s.end_date
+          ||(["approved","active"].includes(s.status)&&!approvedInstruments.some(i=>i.study_id===s.id)));
+        const instrumentWarnings=[];
+        for(const instrument of instruments){
+          const questions=Array.isArray(instrument.question_schema)?instrument.question_schema:[];
+          const ids=new Set();
+          let invalid=!String(instrument.title||"").trim()||!String(instrument.purpose||"").trim()||!questions.length;
+          for(const question of questions){
+            const id=String(question?.id||"").trim();
+            if(!/^[a-z][a-z0-9_]{1,39}$/.test(id)||ids.has(id))invalid=true;
+            if(id)ids.add(id);
+            if(!String(question?.label||"").trim()||!String(question?.type||"").trim()
+              ||typeof question?.required!=="boolean")invalid=true;
+            if(["single_choice","multi_choice"].includes(question?.type)
+              &&(!Array.isArray(question.options)||question.options.length<2))invalid=true;
+          }
+          if(invalid||(instrument.status==="approved"&&(!instrument.approved_by||instrument.approved_by===instrument.created_by))){
+            instrumentWarnings.push(instrument);
+          }
+        }
+        const authById=new Map(authorizations.map(a=>[a.id,a]));
+        const activeAuthorizations=authorizations.filter(a=>a.status==="authorized"&&a.fieldwork_start<=today&&a.fieldwork_end>=today);
+        const authorizationWarnings=authorizations.filter(a=>a.status==="authorized"
+          &&(!a.fieldwork_start||!a.fieldwork_end||a.fieldwork_start>a.fieldwork_end||a.fieldwork_end<today
+            ||!String(a.safeguards?.consent_protocol_ref||"").trim()));
+        const activeAssignments=assignments.filter(a=>a.status==="active"&&a.assignment_start<=today&&a.assignment_end>=today);
+        const assignmentWarnings=assignments.filter(a=>{
+          if(a.status!=="active")return false;
+          const authorization=authById.get(a.fieldwork_authorization_id);
+          return !a.assignment_start||!a.assignment_end||a.assignment_start>a.assignment_end
+            ||a.assignment_start>today||a.assignment_end<today
+            ||!String(a.training_evidence_ref||"").trim()||!String(a.safeguarding_check_ref||"").trim()
+            ||!authorization||authorization.study_id!==a.study_id||authorization.status!=="authorized"
+            ||authorization.fieldwork_start>today||authorization.fieldwork_end<today
+            ||a.assignment_start<authorization.fieldwork_start||a.assignment_end>authorization.fieldwork_end;
+        });
+        const cards=[
+          ["Studies",String(studies.length),studyWarnings.length+" need metadata or approval review."],
+          ["Questionnaires",String(instruments.length),instrumentWarnings.length+" need schema or independent-approval review."],
+          ["Fieldwork",String(activeAuthorizations.length),authorizationWarnings.length+" authorized records need consent/date review."],
+          ["Assignments",String(activeAssignments.length),assignmentWarnings.length+" active records need evidence or authorization review."]
+        ];
+        for(const [heading,value,detail] of cards){
+          const card=element("article",undefined,"research-overview-card");
+          card.append(element("h4",heading));
+          card.append(element("p",value,"research-quality-value"));
+          card.append(element("p",detail,"hint"));
+          summary.append(card);
+        }
+        const issues=[
+          ...studyWarnings.map(x=>["Study",x.id,"Complete purpose, methodology, dates and independent approved questionnaire."]),
+          ...instrumentWarnings.map(x=>["Questionnaire",x.id,"Review question identifiers, labels, types, required flags, options and independent approval."]),
+          ...authorizationWarnings.map(x=>["Authorization",x.id,"Check fieldwork dates and the approved consent protocol reference."]),
+          ...assignmentWarnings.map(x=>["Assignment",x.id,"Check current authorization, assignment dates, training evidence and safeguarding evidence."])
+        ];
+        if(!issues.length)warnings.append(element("p","No metadata quality warnings were found in the records visible to this account.","notice success"));
+        else for(const [kind,id,detail] of issues){
+          const item=element("article",undefined,"research-study-card");
+          item.append(element("strong",kind+" "+String(id||"").slice(0,8)));
+          item.append(element("p",detail));
+          warnings.append(item);
+        }
+        if(!studies.length&&!instruments.length&&!authorizations.length&&!assignments.length){
+          warnings.append(element("p","No metadata records are visible under the current permission scope. This does not prove that no VDC records exist.","notice"));
+        }
+        message.textContent="Metadata-only check completed. Counts reflect records visible under your current VDC permissions; no respondent answers, participant identifiers or personal details were read.";
+        message.dataset.state=issues.length?"warning":"success";
+      }catch{
+        summary.replaceChildren();warnings.replaceChildren();
+        message.textContent="Quality checks could not be confirmed. Refresh after the metadata access issue is resolved.";
+        message.dataset.state="error";
+      }
+    };
+    if(refresh&&!refresh.dataset.bound){
+      refresh.dataset.bound="true";
+      refresh.addEventListener("click",load);
+    }
+    await load();
+  }
+
   window.initializeResearchModule=async function(context={}){
     await previousInitialize(context);
     await initializeFieldworkGate(context);
     await initializeEnumeratorAssignmentControls(context);
     await initializeParticipantConsentWorkspace(context);
+    await initializeResearchQualityWorkspace(context);
   };
 })();
 
