@@ -714,16 +714,6 @@ begin
  end;
  if not v_denied then raise exception 'Non-reconciling quality counts were accepted'; end if;
 
- -- Every approved binding requires evidence metadata; partial evidence cannot be reviewed.
- v_denied:=false;
- begin
-  perform public.research_review_calculation_draft_source_evidence(
-   v_vdc,(v_second->>'id')::uuid,jsonb_build_array(v_evidence_items->0)
-  );
- exception when invalid_parameter_value then v_denied:=true;
- end;
- if not v_denied then raise exception 'Incomplete source evidence set was accepted'; end if;
-
  -- Persist a failing assessment too; failures are evidence, not discarded attempts.
  v_question_results:=jsonb_build_array(jsonb_build_object(
   'questionId','water_reliability','sourceBindingIds',v_binding_ids,
@@ -736,6 +726,16 @@ begin
   or not (v_quality_receipt#>'{receipt,results,0,flags}' @> '["missing_rate_exceeds_policy","invalid_rate_exceeds_policy","valid_count_below_policy"]'::jsonb) then
   raise exception 'Failing quality receipt did not retain all policy breaches: %',v_quality_receipt;
  end if;
+
+ -- Every approved binding requires evidence metadata; partial evidence cannot be reviewed.
+ v_denied:=false;
+ begin
+  perform public.research_review_calculation_draft_source_evidence(
+   v_vdc,(v_second->>'id')::uuid,jsonb_build_array(v_evidence_items->0)
+  );
+ exception when invalid_parameter_value then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Incomplete source evidence set was accepted'; end if;
 
  v_denied:=false;
  begin
