@@ -136,6 +136,20 @@ SELECT jsonb_build_object(
     WHERE schemaname NOT LIKE 'pg_%'
       AND schemaname <> 'information_schema'
   ),
+  'default_privileges', (
+    SELECT coalesce(jsonb_agg(jsonb_build_object(
+      'owner', pg_get_userbyid(d.defaclrole),
+      'schema', n.nspname,
+      'object_type', d.defaclobjtype,
+      'grantee', CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE a.grantee::regrole::text END,
+      'privilege', a.privilege_type,
+      'grantable', a.is_grantable
+    ) ORDER BY pg_get_userbyid(d.defaclrole),n.nspname,d.defaclobjtype,a.grantee,a.privilege_type), '[]'::jsonb)
+    FROM pg_default_acl d
+    LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace
+    CROSS JOIN LATERAL aclexplode(d.defaclacl) a
+    WHERE d.defaclnamespace=0 OR n.nspname NOT LIKE 'pg_%'
+  ),
   'table_grants', (
     SELECT coalesce(jsonb_agg(jsonb_build_object(
       'schema', table_schema,
@@ -244,6 +258,19 @@ SELECT jsonb_build_object(
       SELECT coalesce(jsonb_agg(table_schema||'.'||table_name||':'||privilege_type ORDER BY table_schema,table_name,privilege_type), '[]'::jsonb)
       FROM information_schema.role_table_grants
       WHERE grantee='anon' AND table_schema NOT LIKE 'pg_%' AND table_schema<>'information_schema'
+    ),
+    'anon_default_privileges', (
+      SELECT coalesce(jsonb_agg(jsonb_build_object(
+        'owner',pg_get_userbyid(d.defaclrole),
+        'schema',n.nspname,
+        'object_type',d.defaclobjtype,
+        'privilege',a.privilege_type
+      ) ORDER BY pg_get_userbyid(d.defaclrole),n.nspname,d.defaclobjtype,a.privilege_type), '[]'::jsonb)
+      FROM pg_default_acl d
+      LEFT JOIN pg_namespace n ON n.oid=d.defaclnamespace
+      CROSS JOIN LATERAL aclexplode(d.defaclacl) a
+      WHERE a.grantee=(SELECT oid FROM pg_roles WHERE rolname='anon')
+        AND d.defaclnamespace='public'::regnamespace
     )
   )
 ) AS vdc_schema_inventory;
