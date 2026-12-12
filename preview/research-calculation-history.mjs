@@ -86,12 +86,15 @@ export async function createCalculationHistoryEntry({
   if (qualityAssessment !== undefined && qualityAssessment !== null) {
     if (qualityAssessment.overallStatus !== "pass"
       || typeof qualityAssessment.qualityPolicyId !== "string"
+      || qualityAssessment.assessmentVersion !== "research-data-quality-v1"
       || typeof qualityAssessment.qualityPolicyDigest !== "string"
-      || !HASH_HEX.test(qualityAssessment.qualityPolicyDigest)) {
+      || !HASH_HEX.test(qualityAssessment.qualityPolicyDigest)
+      || !Array.isArray(qualityAssessment.results)) {
       throw new TypeError("Only a passing quality assessment with approved policy lineage can be linked");
     }
     qualityReference = Object.freeze({
       assessmentVersion: qualityAssessment.assessmentVersion,
+      assessmentDigest: await sha256(canonical(qualityAssessment)),
       qualityPolicyId: qualityAssessment.qualityPolicyId,
       qualityPolicyDigest: qualityAssessment.qualityPolicyDigest
     });
