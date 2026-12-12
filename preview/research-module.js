@@ -1519,3 +1519,647 @@ window.initializeResearchModule=async function(context={}){
   await refresh();
  };
 })();
+
+// Statistical Indicator Catalogue UI extension.
+// It uses the existing VDC permission registry and database RPCs; no client-side writes.
+(function () {
+  "use strict";
+  const previousInitialize = window.initializeResearchModule;
+  if (typeof previousInitialize !== "function" || window.__researchIndicatorCatalogueLoaded) return;
+  window.__researchIndicatorCatalogueLoaded = true;
+
+  function el(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text !== undefined && text !== null) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+  function setMessage(node, text, state) {
+    if (!node) return;
+    node.textContent = text;
+    node.dataset.state = state || "info";
+  }
+  function parseJsonField(form, name, expectedType) {
+    const raw = String(new FormData(form).get(name) || "").trim();
+    const value = JSON.parse(raw);
+    if (value === null || typeof value !== "object" || Array.isArray(value) !== (expectedType === "array")) {
+      throw new Error(name + " must be a JSON " + expectedType + ".");
+    }
+    return value;
+  }
+
+  let initializationGeneration = 0;
+  let activeIndicatorContextKey = null;
+
+  async function initialise(context) {
+    const panel = document.getElementById("research");
+    const nav = panel?.querySelector(".research-subnav");
+    const tab = nav?.querySelector('[data-research-page="indicators"]');
+    const page = panel?.querySelector('[data-research-panel="indicators"]');
+    if (!panel || !page) return;
+
+    // Abort the previous session before validating the replacement context.
+    // A sign-out or expired session has no user/VDC values, but must still
+    // detach old handlers and clear any data already rendered for that session.
+    page.__indicatorAbortController?.abort();
+    if (!nav || !tab || !context?.supabaseClient || !context?.vdcId || !context?.user?.id) {
+      if (tab) tab.hidden = true;
+      page.hidden = true;
+      const staleList = document.getElementById("researchIndicatorList");
+      if (staleList) staleList.replaceChildren();
+      const staleWorkspace = document.getElementById("researchIndicatorsWorkspace");
+      if (staleWorkspace) staleWorkspace.hidden = true;
+      return;
+    }
+
+    const controller = new AbortController();
+    page.__indicatorAbortController = controller;
+    const client = context.supabaseClient;
+    const vdcId = context.vdcId;
+    const userId = context.user.id;
+    function indicatorRpc(name, args) {
+      const request = client.rpc(name, args);
+      return typeof request?.abortSignal === "function" ? request.abortSignal(controller.signal) : request;
+    }
+    async function safeIndicatorRpc(name, args) {
+      try { return await indicatorRpc(name, args); }
+      catch { return { data: null, error: { message: "The indicator request could not be completed." } }; }
+    }
+    let permissions = [];
+    try {
+      const result = await indicatorRpc("get_my_vdc_permissions", { target_vdc_id: vdcId });
+      if (!result.error && Array.isArray(result.data)) permissions = result.data.map(x => x.permission_code);
+    } catch { /* Server RPCs remain authoritative for every operation. */ }
+
+    if (controller.signal.aborted) return;
+    const canManage = permissions.includes("manage_research_indicators");
+    const canReview = permissions.includes("review_research_indicators") && !canManage;
+    const canAudit = permissions.includes("audit_research_history");
+    const canView = canManage || canReview || canAudit;
+    tab.hidden = !canView;
+    if (!canView) {
+      page.hidden = true;
+      const staleList = document.getElementById("researchIndicatorList");
+      if (staleList) staleList.replaceChildren();
+      const staleWorkspace = document.getElementById("researchIndicatorsWorkspace");
+      const staleLocked = document.getElementById("researchIndicatorsLocked");
+      if (staleWorkspace) staleWorkspace.hidden = true;
+      if (staleLocked) staleLocked.hidden = false;
+      return;
+    }
+
+    const message = document.getElementById("researchIndicatorsStatus");
+    const workspace = document.getElementById("researchIndicatorsWorkspace");
+    const locked = document.getElementById("researchIndicatorsLocked");
+    const createForm = document.getElementById("researchIndicatorCreateForm");
+    const bindingForm = document.getElementById("researchIndicatorBindingForm");
+    const list = document.getElementById("researchIndicatorList");
+    if (workspace) workspace.hidden = false;
+    if (locked) locked.hidden = true;
+    if (createForm) createForm.hidden = !canManage;
+    if (bindingForm) bindingForm.hidden = !canManage;
+    if (list) list.replaceChildren();
+
+    // The catalogue tab is outside the original page allow-list. Handle its navigation
+    // in capture phase so the older page switcher cannot immediately hide it.
+    if (tab.dataset.indicatorBound !== "true") {
+      tab.dataset.indicatorBound = "true";
+      tab.addEventListener("click", event => {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        panel.querySelectorAll("[data-research-page]").forEach(button => {
+          const active = button === tab;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-selected", String(active));
+        });
+        panel.querySelectorAll("[data-research-panel]").forEach(section => {
+          section.hidden = section !== page;
+        });
+        page.hidden = false;
+      }, true);
+    }
+
+    let approvedInstruments = [];
+    async function load() {
+      setMessage(message, "Loading VDC indicator definitions and versions...", "info");
+      let results;
+      try {
+        results = await Promise.all([
+        client.from("research_indicator_definitions")
+          .select("id,indicator_code,created_by,created_at,retired_at")
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).abortSignal(controller.signal),
+        client.from("research_indicator_versions")
+          .select("id,vdc_id,indicator_id,version_no,title,domain_code,definition_text,unit_code,numerator_definition,denominator_definition,population_definition,reference_period,geography_level,disaggregation_schema,missing_value_rules,quality_rules,disclosure_rules,methodology_ref,formula_spec,definition_digest,status,created_by,submitted_at,reviewed_by,reviewed_at,review_note,supersedes_version_id,created_at")
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).abortSignal(controller.signal),
+        client.from("research_indicator_source_bindings")
+          .select("id,vdc_id,indicator_version_id,instrument_id,study_id,instrument_version,instrument_digest,question_id,source_role")
+          .eq("vdc_id", vdcId).abortSignal(controller.signal),
+        canAudit ? client.from("research_indicator_events")
+          .select("id,indicator_id,indicator_version_id,actor_user_id,event_type,event_data,occurred_at,validation_run_id")
+          .eq("vdc_id", vdcId).order("occurred_at", { ascending: false }).limit(100).abortSignal(controller.signal)
+          : Promise.resolve({ data: [], error: null }),
+        client.from("research_indicator_validation_runs")
+          .select("id,vdc_id,indicator_id,indicator_version_id,actor_user_id,candidate_digest,validator_version,rule_set_version,rule_set_digest,status,blocking_count,warning_count,findings,created_at")
+          .eq("vdc_id", vdcId).order("created_at", { ascending: false }).limit(100).abortSignal(controller.signal)
+        ]);
+      } catch {
+        if (!controller.signal.aborted) setMessage(message, "The indicator register could not be reached. Check your connection, then refresh before retrying.", "error");
+        return;
+      }
+      if (controller.signal.aborted) return;
+      const [definitionsResult, versionsResult, sourcesResult, eventsResult, validationRunsResult] = results;
+      if (definitionsResult.error || versionsResult.error || sourcesResult.error) {
+        setMessage(message, "The indicator register could not be verified. No action is enabled; check VDC permissions and migration status.", "error");
+        return;
+      }
+      const definitions = definitionsResult.data || [];
+      const versions = versionsResult.data || [];
+      const sources = sourcesResult.data || [];
+      const events = eventsResult.error ? [] : (eventsResult.data || []);
+      const validationRuns = validationRunsResult.error ? [] : (validationRunsResult.data || []);
+      const auditList = document.getElementById("researchIndicatorAuditList");
+      const auditSection = document.getElementById("researchIndicatorAuditSection");
+      if (auditSection) auditSection.hidden = !canAudit;
+      if (canManage) {
+        const instrumentsResult = await client.from("research_instruments")
+          .select("id,study_id,instrument_code,instrument_version,title,content_digest,question_schema")
+          .eq("vdc_id", vdcId).eq("status", "approved").order("created_at", { ascending: false}).abortSignal(controller.signal);
+        if (instrumentsResult.error) {
+          setMessage(message, "Approved questionnaires could not be loaded. Drafts can be reviewed, but source binding is unavailable.", "warning");
+          approvedInstruments = [];
+        } else approvedInstruments = instrumentsResult.data || [];
+      }
+      // The approved-questionnaire read is a separate await after the parallel
+      // catalogue reads. Recheck the session before touching any shared UI.
+      if (controller.signal.aborted) return;
+
+      const versionSelect = bindingForm?.elements.namedItem("indicator_version_id");
+      const instrumentSelect = bindingForm?.elements.namedItem("instrument_id");
+      const selectedVersionId = versionSelect?.value || "";
+      const selectedInstrumentId = instrumentSelect?.value || "";
+      if (versionSelect) {
+        versionSelect.replaceChildren(el("option", "Select draft indicator"));
+        versions.filter(v => v.status === "draft").forEach(v => {
+          const option = el("option", v.title + " · v" + v.version_no);
+          option.value = v.id;
+          versionSelect.append(option);
+        });
+        if (versions.some(v => v.id === selectedVersionId && v.status === "draft")) versionSelect.value = selectedVersionId;
+      }
+      if (instrumentSelect) {
+        instrumentSelect.replaceChildren(el("option", "Select approved questionnaire"));
+        approvedInstruments.forEach(item => {
+          const option = el("option", item.instrument_code + " · " + item.instrument_version + " · " + item.title);
+          option.value = item.id;
+          instrumentSelect.append(option);
+        });
+        if (approvedInstruments.some(v => v.id === selectedInstrumentId)) instrumentSelect.value = selectedInstrumentId;
+      }
+
+      list.replaceChildren();
+      const qualitySummary = document.getElementById("researchIndicatorQualitySummary");
+      if (qualitySummary) {
+        qualitySummary.replaceChildren();
+        qualitySummary.append(el("h3", "Metadata quality overview"));
+        if (validationRunsResult.error) {
+          qualitySummary.append(el("p", "Validation history is unavailable under the current permissions or migration state. Counts are not estimated.", "hint"));
+        } else {
+          const passedRuns=validationRuns.filter(run=>run.status==="passed").length;
+          const blockedRuns=validationRuns.filter(run=>run.status==="blocked").length;
+          const warnings=validationRuns.reduce((total,run)=>total+Number(run.warning_count||0),0);
+          const blocking=validationRuns.reduce((total,run)=>total+Number(run.blocking_count||0),0);
+          const metrics=el("div",undefined,"research-quality-metrics");
+          metrics.append(
+            el("p", "Validation attempts: "+validationRuns.length),
+            el("p", "Passed: "+passedRuns),
+            el("p", "Blocked: "+blockedRuns),
+            el("p", "Warnings recorded: "+warnings),
+            el("p", "Blocking findings recorded: "+blocking)
+          );
+          const ruleCounts=new Map();
+          validationRuns.forEach(run=>{
+            (Array.isArray(run.findings)?run.findings:[]).forEach(finding=>{
+              const code=String(finding.code||"unspecified_finding");
+              const current=ruleCounts.get(code)||{code,total:0,block:0,warn:0};
+              current.total+=1;
+              if(finding.severity==="block")current.block+=1;
+              else if(finding.severity==="warn"||finding.severity==="warning")current.warn+=1;
+              ruleCounts.set(code,current);
+            });
+          });
+          const ruleHeading=el("h4","Most frequent recorded metadata findings");
+          const ruleList=el("ul");
+          [...ruleCounts.values()].sort((a,b)=>b.total-a.total||a.code.localeCompare(b.code)).slice(0,8).forEach(item=>{
+            ruleList.append(el("li",item.code+" · "+item.total+" occurrence(s) · "+item.block+" blocking · "+item.warn+" warning(s)"));
+          });
+          if(!ruleCounts.size)ruleList.append(el("li","No individual metadata findings recorded in this history window."));
+          const ruleDimensions={
+            formula_operation_unsupported:"methodology",
+            ratio_denominator_missing:"methodology",
+            missing_states_not_distinct:"missingness",
+            quality_rules_missing:"validity",
+            small_cell_suppression_missing:"disclosure",
+            disaggregation_identifier_invalid:"disaggregation",
+            disaggregation_identifier_duplicated:"disaggregation",
+            numerator_source_missing:"source_lineage",
+            denominator_source_missing:"source_lineage",
+            source_binding_missing:"source_lineage",
+            source_lineage_invalid:"source_lineage"
+          };
+          const dimensionCounts=new Map();
+          ruleCounts.forEach(item=>{
+            const dimension=ruleDimensions[item.code]||"unclassified";
+            const current=dimensionCounts.get(dimension)||{dimension,total:0,block:0,warn:0,codes:[]};
+            current.total+=item.total;
+            current.block+=item.block;
+            current.warn+=item.warn;
+            current.codes.push(item.code);
+            dimensionCounts.set(dimension,current);
+          });
+          const dimensionHeading=el("h4","Findings by quality dimension");
+          const dimensionList=el("ul");
+          [...dimensionCounts.values()].sort((a,b)=>b.total-a.total||a.dimension.localeCompare(b.dimension)).forEach(item=>{
+            dimensionList.append(el("li",item.dimension.replaceAll("_"," ")+" · "+item.total+" occurrence(s) · "+item.block+" blocking · "+item.warn+" warning(s) · rules: "+item.codes.sort().join(", ")));
+          });
+          if(!dimensionCounts.size)dimensionList.append(el("li","No dimension-level findings recorded in this history window."));
+          qualitySummary.append(metrics,ruleHeading,ruleList,dimensionHeading,dimensionList,el("small","Based on the latest "+validationRuns.length+" accessible validation runs (maximum 100); these are attempt counts, not unique indicators or a publication-readiness score. Finding counts are occurrences, not unique indicators. Dimensions use the immutable metadata-rules-v1 taxonomy; unknown rule codes are shown as unclassified."));
+        }
+      }
+      if (!definitions.length) list.append(el("p", "No indicator definitions have been created for this VDC.", "hint"));
+      for (const definition of definitions) {
+        const card = el("article", undefined, "research-study-card");
+        card.append(el("h4", definition.indicator_code));
+        const ownVersions = versions.filter(v => v.indicator_id === definition.id);
+        if (!ownVersions.length) card.append(el("p", "No versions recorded."));
+        for (const version of ownVersions) {
+          const sourceRows = sources.filter(s => s.indicator_version_id === version.id);
+          const block = el("div");
+          block.append(el("p", version.title + " · version " + version.version_no + " · " + version.status, "research-study-meta"));
+          block.append(el("p", version.definition_text));
+          block.append(el("small", "Unit: " + version.unit_code + " · Geography: " + version.geography_level + " · Period: " + version.reference_period));
+          if (version.definition_digest) block.append(el("small", "Definition SHA-256: " + version.definition_digest));
+          const sourceList = el("ul");
+          if (sourceRows.length) sourceRows.forEach(s => {
+            const item = el("li", s.question_id + " · " + s.source_role + " · instrument " + s.instrument_version);
+            if (canManage && version.status === "draft") {
+              const unbind = el("button", "Remove binding", "danger");
+              unbind.type = "button";
+              unbind.addEventListener("click", async () => {
+                if (!window.confirm("Remove this source binding from the draft? The removal will be recorded in the audit history.")) return;
+                unbind.disabled = true;
+                const result = await safeIndicatorRpc("research_indicator_unbind_source", { p_vdc_id: vdcId, p_source_binding_id: s.id });
+                if (controller.signal.aborted) return;
+                if (result.error) setMessage(message, "Source binding was not removed. Only draft bindings can be changed.", "error");
+                else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: source binding removed and audit event recorded.", "success"); }
+                unbind.disabled = false;
+              }, { signal: controller.signal });
+              item.append(" ", unbind);
+            }
+            sourceList.append(item);
+          });
+          else sourceList.append(el("li", "No source questions bound."));
+          block.append(sourceList);
+
+          const versionRuns=validationRuns.filter(run=>run.indicator_version_id===version.id);
+          const validationHistory=el("div",undefined,"research-locked-note");
+          validationHistory.append(el("strong","Metadata validation history"));
+          if (validationRunsResult.error) validationHistory.append(el("p","Validation history is unavailable. Check the audit/read permission and database migration status."));
+          else if (!versionRuns.length) validationHistory.append(el("p","No validation runs recorded for this version."));
+          else {
+            const historyItems=el("ul");
+            versionRuns.slice(0,5).forEach(run=>{
+              const item=el("li");
+              const details=el("details");
+              const summary=el("summary",run.status+" · "+new Date(run.created_at).toLocaleString()
+                +" · "+run.blocking_count+" blocking · "+run.warning_count+" warnings");
+              details.append(summary);
+              details.append(el("small","Validator "+run.validator_version+" · rule set "+(run.rule_set_version||"not recorded")+" · rule digest "+(run.rule_set_digest||"unavailable").slice(0,12)+" · candidate digest "+run.candidate_digest.slice(0,12)));
+              const findings=Array.isArray(run.findings)?run.findings:[];
+              if (findings.length) {
+                const findingList=el("ul");
+                findings.forEach(finding=>{
+                  findingList.append(el("li",(finding.severity||"finding").toUpperCase()+" · "+(finding.message||finding.code||"Unspecified finding")));
+                });
+                details.append(findingList);
+              } else details.append(el("p","No individual findings were recorded."));
+              item.append(details);
+              historyItems.append(item);
+            });
+            validationHistory.append(historyItems);
+          }
+          block.append(validationHistory);
+
+          if (canManage && version.status === "draft") {
+            const edit = el("button", "Edit draft details", "secondary");
+            edit.type = "button";
+            edit.addEventListener("click", () => {
+              const fields = ["title","domain_code","definition_text","unit_code","numerator_definition","denominator_definition","population_definition","reference_period","geography_level","disaggregation_schema","missing_value_rules","quality_rules","disclosure_rules","methodology_ref","formula_spec"];
+              const values = {
+                title:version.title,domain_code:version.domain_code,definition_text:version.definition_text,unit_code:version.unit_code,
+                numerator_definition:version.numerator_definition,denominator_definition:version.denominator_definition || "",
+                population_definition:version.population_definition,reference_period:version.reference_period,geography_level:version.geography_level,
+                disaggregation_schema:JSON.stringify(version.disaggregation_schema || []),
+                missing_value_rules:JSON.stringify(version.missing_value_rules || {}),
+                quality_rules:JSON.stringify(version.quality_rules || {}),
+                disclosure_rules:JSON.stringify(version.disclosure_rules || {}),
+                methodology_ref:version.methodology_ref || "",formula_spec:JSON.stringify(version.formula_spec || {})
+              };
+              fields.forEach(name => { const input=createForm.elements.namedItem(name); if(input) input.value=values[name]; });
+              createForm.elements.namedItem("indicator_code").value=definition.indicator_code;
+              createForm.elements.namedItem("indicator_code").disabled=true;
+              createForm.elements.namedItem("version_id").value=version.id;
+              createForm.querySelector("h4").textContent="Edit indicator draft";
+              createForm.querySelector('button[type="submit"]').textContent="Save draft changes";
+              createForm.scrollIntoView({behavior:"smooth",block:"start"});
+              setMessage(message,"Editing draft version "+version.version_no+". Changes remain a draft until separately submitted.","info");
+            }, { signal: controller.signal });
+            block.append(edit);
+          }
+          if ((canManage && version.status === "draft") || (canReview && version.status === "submitted")) {
+            const validate = el("button", "Run metadata quality checks", "secondary");
+            validate.type = "button";
+            const validationBox = el("div", undefined, "research-locked-note");
+            validationBox.hidden = true;
+            validate.addEventListener("click", async () => {
+              validate.disabled = true;
+              validationBox.replaceChildren(el("p","Running deterministic metadata and source-lineage checks..."));
+              validationBox.hidden = false;
+              const result = await safeIndicatorRpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              if (controller.signal.aborted) return;
+              validationBox.replaceChildren();
+              if (result.error || !result.data) {
+                validationBox.append(el("p","Validation unavailable. No submission or approval should proceed until the database check succeeds."));
+                setMessage(message,"Metadata validation could not be completed. Check the VDC permission and migration status.","error");
+              } else {
+                if (result.data.validation_run_id) validationBox.append(el("small","Saved to immutable validation history: "+result.data.validation_run_id));
+                if (result.data.rule_set_version && result.data.rule_set_digest) validationBox.append(el("small","Rule set "+result.data.rule_set_version+" · SHA-256 "+result.data.rule_set_digest));
+                const findings = Array.isArray(result.data.findings) ? result.data.findings : [];
+                if (result.data.valid === true) {
+                  validationBox.append(el("strong","Passed: metadata checks completed."));
+                  if (result.data.warning_count) validationBox.append(el("p",result.data.warning_count+" warning(s) require authorised review."));
+                  else validationBox.append(el("p","No blocking findings were returned. This is not indicator approval or publication endorsement."));
+                  setMessage(message,"Metadata quality checks passed for this exact version.","success");
+                } else {
+                  validationBox.append(el("strong","Blocked: correct the following metadata issues."));
+                  const findingsList=el("ul");
+                  findings.filter(item=>item.severity==="block").forEach(item=>findingsList.append(el("li",item.message || item.code)));
+                  validationBox.append(findingsList);
+                  setMessage(message,"Metadata quality checks found blocking issues. Correct the draft before submission.","error");
+                }
+              }
+              validate.disabled = false;
+            }, { signal: controller.signal });
+            block.append(validate,validationBox);
+          }
+
+          if (canManage && version.status === "draft") {
+            const submit = el("button", "Submit for independent review", "primary");
+            submit.type = "button";
+            submit.addEventListener("click", async () => {
+              if (sourceRows.length === 0 || !sourceRows.some(s => s.source_role === "numerator")
+                || (version.denominator_definition && !sourceRows.some(s => s.source_role === "denominator"))) {
+                setMessage(message, "Bind the required numerator and denominator questions before submission.", "warning");
+                return;
+              }
+              submit.disabled = true;
+              setMessage(message,"Running metadata and source-lineage quality checks...", "info");
+              const validation = await safeIndicatorRpc("research_indicator_validate_draft", { p_vdc_id:vdcId, p_version_id:version.id });
+              if (controller.signal.aborted) return;
+              if (validation.error || !validation.data) {
+                setMessage(message,"Quality validation could not be completed. Submission is blocked until the database validation service is available.","error");
+                submit.disabled = false;
+                return;
+              }
+              const findings = Array.isArray(validation.data.findings) ? validation.data.findings : [];
+              if (validation.data.valid !== true) {
+                const reasons = findings.filter(item=>item.severity==="block").map(item=>item.message).filter(Boolean);
+                setMessage(message,"Submission blocked by metadata validation: "+(reasons.join(" ") || "Correct the reported definition and source issues."),"error");
+                submit.disabled = false;
+                return;
+              }
+              if (!window.confirm("Metadata validation passed. Submit this indicator version for independent technical/statistical review? The version and source bindings will become immutable.")) {
+                submit.disabled = false;
+                return;
+              }
+              const result = await safeIndicatorRpc("research_indicator_submit", { p_vdc_id: vdcId, p_version_id: version.id });
+              if (controller.signal.aborted) return;
+              if (result.error) setMessage(message, "Submission failed. The database rechecks all metadata and source-lineage rules before freezing the version.", "error");
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: metadata validation passed; indicator version submitted and frozen for independent review.", "success"); }
+              submit.disabled = false;
+            }, { signal: controller.signal });
+            block.append(submit);
+          }
+          if (canReview && version.status === "submitted" && version.created_by !== userId) {
+            const approve = el("button", "Approve version", "primary");
+            approve.type = "button";
+            approve.addEventListener("click", async () => {
+              if (!window.confirm("Approve this indicator definition after independent technical review?")) return;
+              approve.disabled = true;
+              const result = await safeIndicatorRpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "approve", p_note: "Independent technical/statistical review recorded." });
+              if (controller.signal.aborted) return;
+              if (result.error) setMessage(message, "Approval failed. This account may not be an independent reviewer for this VDC.", "error");
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: indicator version approved. Publication and calculation remain disabled.", "success"); }
+              approve.disabled = false;
+            }, { signal: controller.signal });
+            const reject = el("button", "Reject with written reason", "danger");
+            reject.type = "button";
+            reject.addEventListener("click", async () => {
+              const reason = window.prompt("Enter the written rejection reason (5–2,000 characters).");
+              if (reason === null) return;
+              if (reason.trim().length < 5 || reason.trim().length > 2000) {
+                setMessage(message, "A written reason of 5–2,000 characters is required.", "warning"); return;
+              }
+              if (!window.confirm("Record this rejection and retain its written reason?")) return;
+              reject.disabled = true;
+              const result = await safeIndicatorRpc("research_indicator_decide", { p_vdc_id: vdcId, p_version_id: version.id, p_decision: "reject", p_note: reason.trim() });
+              if (controller.signal.aborted) return;
+              if (result.error) setMessage(message, "Rejection failed. Confirm independent reviewer authority.", "error");
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: rejection and reason recorded in the indicator history.", "success"); }
+              reject.disabled = false;
+            }, { signal: controller.signal });
+            block.append(approve, reject);
+          }
+          if (canManage && ["approved","rejected"].includes(version.status)) {
+            const revise = el("button", "Create next version", "secondary");
+            revise.type = "button";
+            revise.addEventListener("click", async () => {
+              if (!window.confirm("Create a new draft version? Previous approved/rejected versions remain unchanged; source bindings must be added again.")) return;
+              revise.disabled = true;
+              const result = await safeIndicatorRpc("research_indicator_create_revision", { p_vdc_id: vdcId, p_source_version_id: version.id });
+              if (controller.signal.aborted) return;
+              if (result.error) setMessage(message, "Revision could not be created. Check indicator status and permission.", "error");
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: new draft version created with supersession history. Rebind and verify its source questions.", "success"); }
+              revise.disabled = false;
+            }, { signal: controller.signal });
+          }
+          if (canReview && version.status === "approved") {
+            const retire = el("button", "Retire approved version", "danger");
+            retire.type = "button";
+            retire.addEventListener("click", async () => {
+              const reason = window.prompt("Enter a written retirement reason (5–2,000 characters).");
+              if (reason === null) return;
+              if (reason.trim().length < 5 || reason.trim().length > 2000) { setMessage(message, "A written retirement reason is required.", "warning"); return; }
+              if (!window.confirm("Retire this approved indicator version?")) return;
+              retire.disabled = true;
+              const result = await safeIndicatorRpc("research_indicator_retire", { p_vdc_id: vdcId, p_version_id: version.id, p_note: reason.trim() });
+              if (controller.signal.aborted) return;
+              if (result.error) setMessage(message, "Retirement failed. Confirm independent review authority.", "error");
+              else { await load(); if (controller.signal.aborted) return; setMessage(message, "Success: indicator version retired and history retained.", "success"); }
+              retire.disabled = false;
+            }, { signal: controller.signal });
+          }
+          card.append(block);
+        }
+        list.append(card);
+      }
+      if (auditList) {
+        auditList.replaceChildren();
+        if (!canAudit) auditList.hidden = true;
+        else {
+          auditList.hidden = false;
+          const visibleEvents = events.slice(0,100);
+          if (!visibleEvents.length) auditList.append(el("p","No indicator audit events are recorded yet.","hint"));
+          visibleEvents.forEach(item => {
+            const row=el("article",undefined,"research-study-card");
+            row.append(el("strong",item.event_type.replaceAll("_"," ")));
+            row.append(el("small",new Date(item.occurred_at).toLocaleString()));
+            row.append(el("p","Version: "+(item.indicator_version_id || "Definition-level event")+" · Actor: "+item.actor_user_id));
+            const details=item.event_data && Object.keys(item.event_data).length ? JSON.stringify(item.event_data) : "";
+            if(details) row.append(el("small",details));
+            auditList.append(row);
+          });
+          if(eventsResult.error) setMessage(message,"Register loaded, but audit history could not be retrieved. Check audit-history permission.","warning");
+        }
+      }
+      setMessage(message, validationRunsResult.error
+        ? "Indicator register loaded, but validation history could not be retrieved."
+        : canManage
+          ? "Indicator register loaded. Draft editing and source management are enabled; independent review requires a separate permission."
+          : canReview ? "Read and independently review submitted indicator definitions. Your own submissions cannot be approved."
+          : "Read-only indicator register access is active.", validationRunsResult.error ? "warning" : "success");
+    }
+
+    if (createForm && canManage) {
+      createForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const button = createForm.querySelector('button[type="submit"]');
+        const value = name => String(new FormData(createForm).get(name) || "").trim();
+        let disaggregation, missing, quality, disclosure, formula;
+        try {
+          disaggregation = parseJsonField(createForm, "disaggregation_schema", "array");
+          missing = parseJsonField(createForm, "missing_value_rules", "object");
+          quality = parseJsonField(createForm, "quality_rules", "object");
+          disclosure = parseJsonField(createForm, "disclosure_rules", "object");
+          formula = parseJsonField(createForm, "formula_spec", "object");
+        } catch (error) { setMessage(message, error.message, "warning"); return; }
+        const fields = {
+          p_vdc_id:vdcId,p_title:value("title"),p_domain_code:value("domain_code"),
+          p_definition_text:value("definition_text"),p_unit_code:value("unit_code"),
+          p_numerator_definition:value("numerator_definition"),p_denominator_definition:value("denominator_definition") || null,
+          p_population_definition:value("population_definition"),p_reference_period:value("reference_period"),
+          p_geography_level:value("geography_level"),p_disaggregation_schema:disaggregation,
+          p_missing_value_rules:missing,p_quality_rules:quality,p_disclosure_rules:disclosure,
+          p_methodology_ref:value("methodology_ref") || null,p_formula_spec:formula
+        };
+        const versionId=value("version_id");
+        const editing=Boolean(versionId);
+        const payload=editing ? {...fields,p_version_id:versionId} : {...fields,p_indicator_code:value("indicator_code").toUpperCase()};
+        if (!window.confirm(editing ? "Save these changes to the draft? Submitted and approved versions cannot be edited." : "Create this VDC indicator as a draft? It will not be published or calculated.")) return;
+        button.disabled = true;
+        try {
+          const result = await indicatorRpc(editing ? "research_indicator_update_draft" : "research_indicator_create_draft", payload);
+          if (controller.signal.aborted) return;
+          if (result.error) setMessage(message, editing ? "Draft changes were not saved. Only an existing draft can be edited." : "Draft was not created. Check the code, definition fields and your VDC permission.", "error");
+          else {
+            createForm.reset();
+            createForm.elements.namedItem("indicator_code").disabled=false;
+            createForm.elements.namedItem("version_id").value="";
+            createForm.querySelector("h4").textContent="Create indicator draft";
+            button.textContent="Create draft indicator";
+            await load();
+            if (!controller.signal.aborted) setMessage(message, editing ? "Success: draft changes saved. Its source bindings remain editable until submission." : "Success: indicator draft created. Bind approved questionnaire questions before submission.", "success");
+          }
+        } catch {
+          if (!controller.signal.aborted) setMessage(message, editing ? "Draft changes were not saved because the connection failed. Refresh before retrying." : "Draft was not created because the connection failed. Check the register before retrying.", "error");
+        } finally { if (!controller.signal.aborted) button.disabled = false; }
+      }, { signal: controller.signal });
+    }
+
+    if (bindingForm && canManage) {
+      bindingForm.addEventListener("submit", async event => {
+        event.preventDefault();
+        const value = name => String(new FormData(bindingForm).get(name) || "").trim();
+        const instrument = approvedInstruments.find(x => x.id === value("instrument_id"));
+        if (!instrument) { setMessage(message, "Select an approved questionnaire.", "warning"); return; }
+        const version = value("indicator_version_id");
+        const questionId = value("question_id");
+        const exists = Array.isArray(instrument.question_schema)
+          && instrument.question_schema.filter(q => q && q.id === questionId).length === 1;
+        if (!exists) { setMessage(message, "That stable question ID does not exist exactly once in the selected approved questionnaire.", "warning"); return; }
+        const button = bindingForm.querySelector('button[type="submit"]');
+        if (button) button.disabled = true;
+        try {
+          const result = await indicatorRpc("research_indicator_bind_source", {
+            p_vdc_id: vdcId, p_version_id: version, p_instrument_id: instrument.id,
+            p_study_id: instrument.study_id, p_instrument_version: instrument.instrument_version,
+            p_instrument_digest: instrument.content_digest, p_question_id: questionId,
+            p_source_role: value("source_role")
+          });
+          if (controller.signal.aborted) return;
+          if (result.error) setMessage(message, "Question binding failed. Verify the draft, exact instrument version and VDC scope.", "error");
+          else { bindingForm.elements.namedItem("question_id").value = ""; await load(); if (!controller.signal.aborted) setMessage(message, "Success: exact approved questionnaire question bound to this draft.", "success"); }
+        } catch {
+          if (!controller.signal.aborted) setMessage(message, "Question binding failed because the connection was interrupted. Refresh the register before retrying.", "error");
+        } finally { if (button && !controller.signal.aborted) button.disabled = false; }
+      }, { signal: controller.signal });
+    }
+    await load();
+  }
+
+  window.initializeResearchModule = async function(context = {}) {
+    const generation = ++initializationGeneration;
+    const page = document.querySelector('#research [data-research-panel="indicators"]');
+    const nextContextKey = context?.user?.id && context?.vdcId
+      ? JSON.stringify([context.user.id, context.vdcId])
+      : null;
+    const contextChanged = nextContextKey !== activeIndicatorContextKey;
+    activeIndicatorContextKey = nextContextKey;
+    // Fail closed immediately while a replacement session is being resolved.
+    // This also aborts any pending reads/writes from the previous VDC context.
+    page?.__indicatorAbortController?.abort();
+    if (page) {
+      page.hidden = true;
+      const list = document.getElementById("researchIndicatorList");
+      if (list) list.replaceChildren();
+      const workspace = document.getElementById("researchIndicatorsWorkspace");
+      if (workspace) workspace.hidden = true;
+    }
+    // Form controls are static DOM nodes, so aborting their listeners does not
+    // detach a pending submit button. Restore them on reinitialization; when
+    // identity/VDC changes, also discard any unsaved values from the old scope.
+    for (const formId of ["researchIndicatorCreateForm", "researchIndicatorBindingForm"]) {
+      const form = document.getElementById(formId);
+      const submitButton = form?.querySelector('button[type="submit"]');
+      if (submitButton) submitButton.disabled = false;
+      if (form && contextChanged) form.reset();
+    }
+    if (contextChanged) {
+      const createForm = document.getElementById("researchIndicatorCreateForm");
+      if (createForm) {
+        const code = createForm.elements.namedItem("indicator_code");
+        const version = createForm.elements.namedItem("version_id");
+        if (code) code.disabled = false;
+        if (version) version.value = "";
+        const heading = createForm.querySelector("h4");
+        if (heading) heading.textContent = "Create indicator draft";
+        const button = createForm.querySelector('button[type="submit"]');
+        if (button) button.textContent = "Create draft indicator";
+      }
+    }
+    await previousInitialize(context);
+    // An older, slower initialization must never supersede a newer login,
+    // sign-out, permission refresh, or VDC switch.
+    if (generation !== initializationGeneration) return;
+    await initialise(context);
+  };
+})();
