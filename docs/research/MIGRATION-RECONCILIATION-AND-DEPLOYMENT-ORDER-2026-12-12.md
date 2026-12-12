@@ -73,7 +73,7 @@ PRs #127/#128 are drafts:
 - The intentionally public membership-card QR verification RPC remains an explicit exception.
 - PR #129 renames the colliding officer search-path migration to `202612100020` and adds migration-version CI protection.
 
-Do not apply PR #128's global default change until its cross-schema compatibility implications are independently reviewed.
+PR #128's global default change has been consolidated into PR #127. Do not apply the global default migration until its cross-schema and Supabase-managed dependency implications are independently reviewed.
 
 ### E. Authenticated VDC officer table privileges
 
@@ -83,7 +83,7 @@ PR #127 now includes `202612120002_restrict_vdc_officer_authenticated_table_priv
 - officer reports: SELECT/INSERT/UPDATE (draft editing; status transitions use dedicated RPCs);
 - report events: SELECT only (trigger-appended event history).
 
-The PostgreSQL runtime test checks both positive and negative table privileges. All five relevant PR #127 workflows passed on head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. This is repository-only and remains draft/unmerged with no independent review. Preview grants remain unchanged; include this migration in the VDC hardening deployment group only after review and separate authorization.
+The PostgreSQL runtime test checks both positive and negative table privileges. All five relevant PR #127 workflows passed on head `56abb8ac21edab9a138bf0055c0c2665cf9c8aab`. The consolidated migration also tests both object owners' global function defaults outside `public`, preserves future GraphQL schema-scoped grants, and preserves the existing GraphQL endpoint ACL. This is repository-only and remains draft/unmerged with no independent review. Preview grants remain unchanged; include this migration in the VDC hardening deployment group only after review and separate authorization.
 
 ## Required order before any Preview deployment
 
@@ -92,13 +92,13 @@ The PostgreSQL runtime test checks both positive and negative table privileges. 
 3. **Governance/consent batch:** relational instrument binding, question/privacy metadata, consent validation and concurrency/read-scope safeguards; run PostgreSQL and real local Supabase Auth/RLS tests.
 4. **Indicator catalogue batch:** review and integrate PR #130's mainline database migration chain; then selectively port the remaining UI/session-reliability and SDK/CodeQL/security changes. Run browser, PostgreSQL, session/VDC isolation and CodeQL checks.
 5. **Device foundation batch:** apply device persistence before enrolment RPC and subsequent RLS/key lifecycle migrations; run PostgreSQL and local Auth/PostgREST integration tests. Keep gateway deployment separate.
-6. **VDC anonymous privilege batch:** apply #127 only after its full catalog/runtime review; evaluate #128's global cross-schema default change separately with a compatibility inventory.
+6. **VDC anonymous privilege batch:** apply #127 only after its full catalog/runtime review; review #127's consolidated global cross-schema function-default change and its Supabase-managed dependency compatibility inventory.
 7. **Post-deployment verification:** re-run catalog, RLS, ACL, SECURITY DEFINER search_path, cross-VDC isolation, Auth/RPC and workflow acceptance checks; compare the resulting schema and migration ledger.
 8. **Separate release authorization:** only a distinct governance decision can authorize hosted activation, real respondent data, fieldwork, offline collection, or publication.
 
 ## Current blockers — do not silently waive
 
-- No independent reviewer has approved PRs #69, #70, #127, #128, #129 or #130.
+- No independent reviewer has approved PRs #69, #70, #127, #129 or #130. PR #128 is closed as superseded by the consolidated #127 changes.
 - PR #69/#70 branch stack is materially diverged from main; the database migration subset is now ported in #130, but the UI/session-reliability and remaining security/SDK/CodeQL changes still need selective mainline integration.
 - The hosted Preview migration ledger and repository migration filenames use differing version/name conventions; exact schema/body reconciliation remains necessary.
 - The latest Preview has not received the post-9-Dec migration batches.
@@ -111,7 +111,7 @@ The PostgreSQL runtime test checks both positive and negative table privileges. 
 - Latest read-only migration ledger query: 13 entries from 9 December; final version `20261209173116`.
 - Preview catalog: 60 public tables with RLS enabled; 14 Research tables with RLS enabled; no Research device tables.
 - PR #116–#118 tests passed on their respective commits; they are closed and on main.
-- PR #127 and #128 latest relevant runtime/privilege workflows passed; both remain draft.
+- PR #127's consolidated VDC privilege and global function-default runtime tests passed on head `56abb8ac21edab9a138bf0055c0c2665cf9c8aab`; PR #128 was closed as superseded.
 - PR #129 migration-version guard and three other relevant workflows passed on its recorded head; it remains draft pending review.
 
 ## Mainline UI and security extraction update — 12 Dec 2026
@@ -156,3 +156,8 @@ The current Preview also contains one Supabase-managed function in `graphql_publ
 The latest PR #127 PostgreSQL 17 fixture now checks the complete authenticated privilege matrix, complete anonymous denial (including TRIGGER, REFERENCES and MAINTAIN), and preservation of service_role's existing full table privileges. It also simulates authenticated use of protected SECURITY DEFINER appointment/report RPCs after direct UPDATE revocation, and confirms a SECURITY DEFINER report trigger can append event history after authenticated direct INSERT is revoked. The fixture checks that the RPCs remain authenticated-only and the trigger function is not directly executable by API roles.
 
 All five relevant workflows passed on PR #127 head `1cafec0cb55b77079ce46e39bc0a5c4eeb57f9c8`. The migration remains draft/unmerged, independently unreviewed and unapplied to Preview.
+
+
+## Consolidated global function-default migration update — 12 Dec 2026
+
+PR #128 has been closed as superseded. Its unique change is now part of PR #127 migration `202612120001_revoke_anon_public_schema_default_privileges.sql`: global default PUBLIC EXECUTE is revoked for both `postgres` and `supabase_admin`. The consolidated PostgreSQL 17 test now checks future functions outside `public` for both owners, explicit named-role defaults in `graphql` and `graphql_public`, and preservation of the existing GraphQL endpoint's explicit PUBLIC and named-role grants. The VDC runtime guard and Research trigger-function guard pass on the consolidated branch. This remains draft and unapplied pending independent review.
