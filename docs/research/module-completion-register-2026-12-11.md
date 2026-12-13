@@ -1,7 +1,7 @@
 # Research & Statistics module completion register
 
-**Snapshot date:** 2026-12-12  
-**Branch:** `main` (current mainline evidence through PR #124)  
+**Snapshot date:** 2026-12-13  
+**Branch:** `feature/research-indicator-session-reliability-rebased-2026-12-12` (consolidated integration; based on main commit `54618c81318424234822ec53a7c6a080f8a2327b`)  
 **Release status:** In development. Not approved for live respondent-data collection or deployment.
 
 This register distinguishes implemented security foundations from features that are still incomplete. “CI-tested” means synthetic data in disposable test environments; it does not mean deployed or accepted against the hosted VDC application.
@@ -233,13 +233,28 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [ ] Remaining read-only permission combinations and canonical hosted-schema acceptance remain outstanding. Browser coverage is synthetic UI evidence only; backend RLS/Auth/JWT/PostgREST acceptance is still required.
 
 
-## 2026-12-12 grouped indicator, session and release-gate work — in review
+## 2026-12-13 consolidated Research integration status
 
-- [x] PR #130 adds the Research statistical-indicator catalogue database foundation, immutable metadata rule sets, indicator lifecycle controls, family-retirement concurrency protection and mandatory small-cell suppression threshold of at least five. Disposable PostgreSQL runtime and migration-version guard passed. This is not yet merged or deployed.
-- [x] PR #132 integrates the indicator workspace into the current Research UI and adds fail-closed VDC/session switching, abortable requests, stale-workspace clearing, duplicate-submit protection, exact Supabase SDK pinning, browser acceptance and CodeQL analysis. Browser acceptance and CodeQL passed on documentation-updated head 62251533292eb534b334fe9a35f42ed390a5d482 (runs 48984446572 and 48984446575). This is not yet merged or deployed.
-- [x] PR #134 defines staged statistics/report release gates, including disclosure review, independent technical review and Chairperson endorsement of the exact report version. It keeps report entry and publication disabled. Synthetic browser/shell acceptance passed on its recorded head; the PR remains stacked and unmerged.
-- [x] PR #135 restricts service-worker caching to an exact static-asset allowlist and retires the prior cache namespace. Synthetic browser/shell acceptance passed; no authenticated or dynamic application data is cached by the new fetch handler.
-- [x] PR #136 corrects stacked-branch CI triggers and path filters so the relevant Research browser/shell/SDK checks run against the feature chain. Its recorded workflow passed.
-- [x] PR #127's consolidated VDC privilege-hardening batch passed all five relevant workflows on head 4ee7b439938a3690a1a2972dfed12089d86dbafe, including Storage and GraphQL schema-scoped default-grant compatibility fixtures. It remains unmerged and unapplied to Preview.
-- [ ] These PRs have no independent approvals recorded in the latest review inventory. They must be reviewed and merged in dependency order; CI success is not independent security approval or hosted-schema acceptance.
-- [ ] The hosted Preview migration ledger still ends at 20261209173116. No migrations, Edge Functions, respondent-answer capture, live fieldwork, offline synchronization or publication were activated by this work.
+### Mainline already merged
+- [x] PR #129 — duplicate migration-version correction and CI guard.
+- [x] PR #130 — Research indicator catalogue database foundation and lifecycle safeguards.
+- [x] PR #163 — Research indicator UI/session reliability integration; browser acceptance and CodeQL passed.
+- These are in `main`. The consolidated branch now includes the current mainline history as an ancestor.
+
+### Consolidated integration branch
+- [x] Privacy-confirmed local AI planning prompt builder; no AI service is called and no prompt is automatically transmitted.
+- [x] Publication release design, explicit release gates, and fail-closed report/publication UI boundary. No public release or Master Development Record publication action is enabled.
+- [x] PWA service-worker cache restricted to the explicit static-asset allowlist; arbitrary same-origin responses are not cached.
+- [x] Disclosure-safe aggregation, complementary suppression, reproducible calculations, aggregate data-quality checks, tamper-evident calculation history and calculation pipeline.
+- [x] Protected calculation-draft persistence migration and runtime assertions, including VDC isolation and restricted access.
+- [x] Mainline reconciliation completed. Integration commit: `ba95ae55a4453ab684e1577d54ab66ea636bd013`; current mainline is an ancestor, with zero commits behind and 22 changed files in the proposed integration diff.
+- [x] Research browser/shell/SDK acceptance and JavaScript syntax checks passed on the integrated content (workflow run 49153610353).
+- [x] Disposable PostgreSQL migration/workflow runtime acceptance passed with calculation-draft persistence included (workflow run 49153491749).
+- [ ] The integration has not yet been merged into `main`; the mainline pull-request checks and final review remain required.
+
+### Release and deployment boundary
+- [ ] No hosted Supabase migrations have been applied by this integration.
+- [ ] Respondent-answer storage/capture, live fieldwork, offline synchronization and public statistics publication remain disabled.
+- [ ] The calculation-draft migration was tested only in disposable PostgreSQL; it is not deployed to either hosted project.
+- [ ] Hosted schema-baseline reconciliation, complete hosted Auth/JWT/PostgREST acceptance, privacy/retention/ethics requirements, and formal VDC release approval remain outstanding.
+- [ ] Real-data fieldwork and publication require separate formal authorization; CI success does not grant that authorization.
