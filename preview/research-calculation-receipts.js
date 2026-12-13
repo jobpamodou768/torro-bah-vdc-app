@@ -134,6 +134,15 @@
     const { supabaseClient: client, vdcId, user } = context || {};
     const research = document.getElementById("research");
     const nav = research?.querySelector(".research-subnav");
+    const existingTab = nav?.querySelector("#researchCalculationReceiptsTab");
+    const existingWorkspace = research?.querySelector("#researchCalculationReceiptsWorkspace");
+    if (existingTab) existingTab.hidden = true;
+    if (existingWorkspace) {
+      existingWorkspace.hidden = true;
+      existingWorkspace.querySelector("#researchCalculationDraftList")?.replaceChildren();
+      const oldStatus = existingWorkspace.querySelector("#researchCalculationReceiptsStatus");
+      if (oldStatus) message(oldStatus, "Checking the current Research session...", "info");
+    }
     if (!client || !vdcId || !user?.id || !nav) return;
 
     let permissions;
