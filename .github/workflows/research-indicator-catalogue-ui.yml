@@ -8,6 +8,7 @@ on:
       - "feature/research-indicator-session-reliability-mainline-2026-12-12"
       - "feature/research-ai-privacy-confirmation-2026-12-12"
       - "feature/research-report-release-gates-2026-12-12"
+      - "feature/research-indicator-session-reliability-rebased-2026-12-12"
       - "fix/research-pwa-static-cache-allowlist-2026-12-12"
       - "fix/research-stacked-pr-ci-coverage-2026-12-12"
     paths:
@@ -18,6 +19,8 @@ on:
       - "preview/research-module.js"
       - "preview/research-module.css"
       - "preview/research-ai-workspace.js"
+      - "preview/research-safe-aggregation.mjs"
+      - "tests/research-safe-aggregation.test.mjs"
       - "tests/research-ui-browser.test.mjs"
       - "tests/research-sdk-version.test.mjs"
       - "docs/research/research-statistics-publication-release-design-2026-12-12.md"
@@ -61,8 +64,10 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run Research UI shell and indicator browser tests
-        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs
+        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs
       - name: Syntax-check Research module JavaScript
         run: node --check preview/research-module.js
       - name: Syntax-check Research AI workspace JavaScript
         run: node --check preview/research-ai-workspace.js
+      - name: Syntax-check disclosure-safe aggregation module
+        run: node --check preview/research-safe-aggregation.mjs
