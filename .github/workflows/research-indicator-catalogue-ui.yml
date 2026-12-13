@@ -9,6 +9,7 @@ on:
       - "feature/research-ai-privacy-confirmation-2026-12-12"
       - "feature/research-report-release-gates-2026-12-12"
       - "feature/research-indicator-session-reliability-rebased-2026-12-12"
+      - "feature/research-indicator-session-reliability-rebased-2026-12-12"
       - "fix/research-pwa-static-cache-allowlist-2026-12-12"
       - "fix/research-stacked-pr-ci-coverage-2026-12-12"
     paths:
@@ -71,3 +72,9 @@ jobs:
         run: node --check preview/research-ai-workspace.js
       - name: Syntax-check disclosure-safe aggregation module
         run: node --check preview/research-safe-aggregation.mjs
+      - name: Syntax-check Research calculation, quality and history modules
+        run: |
+          node --check preview/research-indicator-calculation.mjs
+          node --check preview/research-data-quality.mjs
+          node --check preview/research-calculation-history.mjs
+          node --check preview/research-indicator-pipeline.mjs
