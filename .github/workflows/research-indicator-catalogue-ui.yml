@@ -9,7 +9,6 @@ on:
       - "feature/research-ai-privacy-confirmation-2026-12-12"
       - "feature/research-report-release-gates-2026-12-12"
       - "feature/research-indicator-session-reliability-rebased-2026-12-12"
-      - "feature/research-indicator-session-reliability-rebased-2026-12-12"
       - "fix/research-pwa-static-cache-allowlist-2026-12-12"
       - "fix/research-stacked-pr-ci-coverage-2026-12-12"
     paths:
@@ -22,6 +21,15 @@ on:
       - "preview/research-ai-workspace.js"
       - "preview/research-safe-aggregation.mjs"
       - "tests/research-safe-aggregation.test.mjs"
+      - "preview/research-calculation-history.mjs"
+      - "preview/research-data-quality.mjs"
+      - "preview/research-indicator-calculation.mjs"
+      - "preview/research-indicator-pipeline.mjs"
+      - "tests/research-calculation-history.test.mjs"
+      - "tests/research-complementary-suppression.test.mjs"
+      - "tests/research-data-quality.test.mjs"
+      - "tests/research-indicator-calculation.test.mjs"
+      - "tests/research-indicator-pipeline.test.mjs"
       - "tests/research-ui-browser.test.mjs"
       - "tests/research-sdk-version.test.mjs"
       - "docs/research/research-statistics-publication-release-design-2026-12-12.md"
@@ -65,7 +73,7 @@ jobs:
       - name: Install Chromium
         run: npx playwright install chromium
       - name: Run Research UI shell and indicator browser tests
-        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs
+        run: node --test tests/research-ui-shell.test.mjs tests/research-indicator-ui-browser.test.mjs tests/research-ui-browser.test.mjs tests/research-sdk-version.test.mjs tests/research-safe-aggregation.test.mjs tests/research-complementary-suppression.test.mjs tests/research-indicator-calculation.test.mjs tests/research-data-quality.test.mjs tests/research-calculation-history.test.mjs tests/research-indicator-pipeline.test.mjs
       - name: Syntax-check Research module JavaScript
         run: node --check preview/research-module.js
       - name: Syntax-check Research AI workspace JavaScript
