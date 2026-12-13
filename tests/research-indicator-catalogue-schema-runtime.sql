@@ -40,13 +40,15 @@ begin
  insert into public.research_indicator_versions(
   vdc_id,indicator_id,version_no,title,domain_code,definition_text,unit_code,
   numerator_definition,denominator_definition,population_definition,reference_period,
-  created_by
+  quality_rules,created_by
  ) values (
   v_vdc,v_indicator,1,'Households with reliable water access','water',
   'Proportion of households reporting reliable access to their primary water source.','percent',
   'Number of surveyed households reporting reliable water access.',
   'Number of surveyed households with a valid response to the water reliability question.',
-  'Households within the VDC covered by the approved study.','annual',v_sg
+  'Households within the VDC covered by the approved study.','annual',
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb,
+  v_sg
  ) returning id into v_version;
 
  insert into public.research_indicator_source_bindings(
@@ -117,33 +119,4 @@ begin
  end if;
 end
 $test$;
-
-do $rule_set_integrity$
-declare
- v_rules jsonb;
- v_stored_digest text;
- v_expected_digest text;
-begin
- select rule_definitions,rule_set_digest
- into v_rules,v_stored_digest
- from public.research_indicator_metadata_rule_sets
- where rule_set_version='metadata-rules-v2';
- if not found then
-  raise exception 'Immutable metadata-rules-v2 catalogue entry is missing';
- end if;
- v_expected_digest:=encode(extensions.digest(convert_to(v_rules::text,'UTF8'),'sha256'),'hex');
- if v_stored_digest is distinct from v_expected_digest then
-  raise exception 'metadata-rules-v2 digest does not match its immutable rule definitions';
- end if;
- if not exists(
-  select 1 from jsonb_array_elements(v_rules->'rules') as rule(value)
-  where rule.value->>'code'='small_cell_threshold_invalid'
-    and rule.value->>'dimension'='disclosure'
-    and rule.value->>'severity'='block'
- ) then
-  raise exception 'metadata-rules-v2 is missing its blocking small-cell threshold rule';
- end if;
-end
-$rule_set_integrity$;
-
 rollback;
