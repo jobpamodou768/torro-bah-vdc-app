@@ -127,7 +127,7 @@ test("Research module renders, checks access and hides management pages from enu
     browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
     const page=await browser.newPage();
     page.on("pageerror",error=>pageErrors.push(error.message));
-    await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2",route=>
+    await page.route("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0",route=>
       route.fulfill({status:200,contentType:"application/javascript",body:supabaseStub})
     );
     await page.addInitScript(()=>{
@@ -590,6 +590,10 @@ test("Research module renders, checks access and hides management pages from enu
     await page.locator("#researchAiPurpose").fill("Assess water access and identify practical improvements.");
     await page.locator("#researchAiBudget").fill("50000");
     await page.locator("#researchAiGenerate").click();
+    assert.equal(await page.locator("#researchAiPrompt").inputValue(),"");
+    assert.match(await page.locator("#researchAiMessage").innerText(),/confirm that these planning notes contain no participant personal or sensitive information/i);
+    await page.locator("#researchAiPrivacyConfirm").check();
+    await page.locator("#researchAiGenerate").click();
     const generatedPrompt=await page.locator("#researchAiPrompt").inputValue();
     assert.match(generatedPrompt,/Torro Bah Water Access Study/);
     assert.match(generatedPrompt,/seasonal difficulty accessing safe water/);
@@ -603,7 +607,18 @@ test("Research module renders, checks access and hides management pages from enu
     await page.waitForFunction(()=>Boolean(window.__copiedResearchPrompt));
     assert.equal(await page.evaluate(()=>window.__copiedResearchPrompt),generatedPrompt);
     assert.match(await page.locator("#researchAiMessage").innerText(),/Prompt copied/);
+    await page.evaluate(()=>{window.__copiedResearchPrompt=null;});
+    await page.locator("#researchAiPrivacyConfirm").uncheck();
+    await page.locator("#researchAiCopy").click();
+    assert.equal(await page.evaluate(()=>window.__copiedResearchPrompt),null);
+    assert.equal(await page.locator("#researchAiPrompt").inputValue(),"");
+    assert.match(await page.locator("#researchAiMessage").innerText(),/confirm that these planning notes contain no participant personal or sensitive information/i);
+    await page.locator("#researchAiPrivacyConfirm").check();
     await page.locator("#researchAiTask").selectOption("questionnaire");
+    assert.equal(await page.locator("#researchAiPrivacyConfirm").isChecked(),false);
+    assert.equal(await page.locator("#researchAiPrompt").inputValue(),"");
+    assert.match(await page.locator("#researchAiMessage").innerText(),/planning notes changed/i);
+    await page.locator("#researchAiPrivacyConfirm").check();
     await page.locator("#researchAiGenerate").click();
     assert.match(await page.locator("#researchAiPrompt").inputValue(),/stable machine-friendly identifier/);
 
