@@ -28,6 +28,7 @@ on:
       - "preview/index.html"
       - "preview/sw-v98.js"
       - "tests/supabase-migration-version.test.mjs"
+      - "tests/research-calculation-receipts-ui.test.mjs"
       - "preview/research-calculation-receipts.js"
       - "preview/research-module.css"
       - "preview/index.html"
@@ -81,6 +82,8 @@ jobs:
           node-version: "22"
       - name: Verify unique migration versions and device migration order
         run: node --test tests/supabase-migration-version.test.mjs
+      - name: Test Research calculation receipt workspace safeguards
+        run: node --test tests/research-calculation-receipts-ui.test.mjs
       - name: Install PostgreSQL client
         run: |
           sudo apt-get update
