@@ -173,6 +173,7 @@
       });
       nav.append(tab);
     }
+    tab.hidden = false;
     let workspace = research.querySelector("#researchCalculationReceiptsWorkspace");
     if (!workspace) {
       workspace = make("section", undefined, "research-page research-receipt-workspace");
