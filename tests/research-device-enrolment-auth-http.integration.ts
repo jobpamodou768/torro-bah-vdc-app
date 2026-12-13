@@ -681,4 +681,64 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`DEVICE_REVOCATION_NOT_PERSISTED:${revokedDeviceState.status}:${JSON.stringify(revokedDeviceRows)}`);
   }
 
+  // Revocation is terminal for this registration: the same public keys cannot
+  // be enrolled again, and approval cannot restore the revoked row.
+  const revokedKeyRetry = await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+    method: "POST",
+    headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      vdc_id: vdcId, study_id: enrolStudyId,
+      fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+      device_label: "Synthetic revoked-key retry", platform: "android",
+      signing_public_jwk: enrolKeys.signingPublicJwk,
+      agreement_public_jwk: enrolKeys.agreementPublicJwk,
+    }),
+  }));
+  const revokedKeyRetryPayload = await revokedKeyRetry.json();
+  if (revokedKeyRetry.status !== 409
+    || revokedKeyRetryPayload.error !== "DEVICE_KEY_ALREADY_REGISTERED") {
+    throw new Error(`REVOKED_DEVICE_KEY_REUSE_NOT_BLOCKED:${revokedKeyRetry.status}:${JSON.stringify(revokedKeyRetryPayload)}`);
+  }
+
+  const revokedApproval = await decideDevice(approverSession.access_token, "approve", "Attempt to restore revoked device");
+  const revokedApprovalPayload = await revokedApproval.json();
+  if (revokedApproval.status !== 400
+    || revokedApprovalPayload.message !== "VERIFIED_DEVICE_PROOF_REQUIRED_BEFORE_APPROVAL") {
+    throw new Error(`REVOKED_DEVICE_REAPPROVAL_NOT_BLOCKED:${revokedApproval.status}:${JSON.stringify(revokedApprovalPayload)}`);
+  }
+
+  // The service-only activation RPC must independently fail closed for a
+  // revoked device, even if a caller presents plausible activation evidence.
+  const revokedActivation = await fetch(`${url}/rest/v1/rpc/research_activate_device_key_rotation`, {
+    method: "POST",
+    headers: {
+      apikey: serviceRoleKey,
+      authorization: `Bearer ${serviceRoleKey}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify({
+      p_actor_user_id: session.user.id,
+      p_device_id: enrolStartPayload.device_id,
+      p_expected_active_key_version: 1,
+      p_successor_key_version: 2,
+      p_manifest_digest: "a".repeat(64),
+      p_migrated_item_count: 0,
+      p_signature_reference: "b".repeat(64),
+    }),
+  });
+  const revokedActivationPayload = await revokedActivation.json();
+  if (revokedActivation.status !== 403
+    || revokedActivationPayload.message !== "ACTIVE_DEVICE_KEY_VERSION_REQUIRED") {
+    throw new Error(`REVOKED_DEVICE_KEY_ACTIVATION_NOT_BLOCKED:${revokedActivation.status}:${JSON.stringify(revokedActivationPayload)}`);
+  }
+  const revokedFinalState = await fetch(
+    `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=status,key_version`,
+    { headers: restHeaders },
+  );
+  const revokedFinalRows = await revokedFinalState.json();
+  if (!revokedFinalState.ok || revokedFinalRows[0]?.status !== "revoked"
+    || revokedFinalRows[0]?.key_version !== 1) {
+    throw new Error(`REVOKED_DEVICE_STATE_CHANGED_AFTER_REPLAY:${revokedFinalState.status}:${JSON.stringify(revokedFinalRows)}`);
+  }
+
 });
