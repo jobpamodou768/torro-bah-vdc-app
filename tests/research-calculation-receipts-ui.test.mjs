@@ -19,6 +19,7 @@ test("receipt workspace clears previous VDC/session content before permission ch
   const permissionRead = source.indexOf('client.rpc("get_my_vdc_permissions"');
   assert.ok(reset >= 0 && clear > reset && permissionRead > clear);
   assert.match(source, /activeController\?\.abort\(\)/);
+  assert.match(source, /receiptWorkspace\.hidden = true/);
 });
 
 test("receipt presentation keeps manual aggregates explicitly unverified and unpublished", () => {
