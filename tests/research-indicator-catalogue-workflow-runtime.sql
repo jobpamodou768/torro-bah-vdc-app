@@ -26,6 +26,7 @@ declare
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
  v_validation jsonb; v_detail text; v_validation_run uuid;
  v_signature text; v_function_def text;
+ v_first jsonb; v_second jsonb; v_list jsonb; v_verified jsonb; v_denied boolean;
  v_binding_num uuid; v_binding_den uuid; v_event_id uuid; v_rule_set_digest text;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
@@ -550,6 +551,70 @@ begin
 
  perform set_config('request.jwt.claim.sub',v_chair::text,true);
  perform public.research_indicator_decide(v_vdc,v_revision,'approve','Revised indicator passed independent technical review.');
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+
+ 
+ -- Persist aggregate calculation drafts while the approved revision is active.
+ -- These are manual aggregates and must remain unverified, never publication-ready.
+ v_first:=public.research_save_calculation_draft(v_vdc,v_revision,9,10);
+ if v_first->>'status'<>'draft_unverified'
+  or v_first#>>'{payload,qualityStatus}'<>'not_verified'
+  or (v_first#>>'{payload,publicationEligible}')::boolean is not false
+  or (v_first#>>'{payload,calculationReceipt,value}')::numeric<>90.0
+  or (v_first->>'sequence')::integer<>1 then
+  raise exception 'First server-side calculation draft is incorrect: %',v_first;
+ end if;
+ v_second:=public.research_save_calculation_draft(v_vdc,v_revision,2,10);
+ if (v_second->>'sequence')::integer<>2
+  or (v_second->>'previousHash')<>(v_first->>'entryHash')
+  or (v_second#>>'{payload,calculationReceipt,value}')::numeric<>20.0 then
+  raise exception 'Second calculation draft did not continue the VDC hash chain: %',v_second;
+ end if;
+ v_verified:=public.research_verify_calculation_draft_chain(v_vdc);
+ if coalesce((v_verified->>'valid')::boolean,false) is not true
+  or (v_verified->>'verifiedEntries')::integer<>2 then
+  raise exception 'Server-side calculation chain verification failed: %',v_verified;
+ end if;
+
+ perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ v_list:=public.research_list_calculation_drafts(v_vdc,10);
+ if jsonb_array_length(v_list)<>2
+  or v_list->0->>'status'<>'draft_unverified' then
+  raise exception 'Auditor cannot read the calculation draft register: %',v_list;
+ end if;
+ v_verified:=public.research_verify_calculation_draft_chain(v_vdc);
+ if coalesce((v_verified->>'valid')::boolean,false) is not true then
+  raise exception 'Auditor cannot verify calculation draft chain';
+ end if;
+ v_denied:=false;
+ begin
+  perform public.research_save_calculation_draft(v_vdc,v_revision,1,2);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Auditor was allowed to create a calculation draft'; end if;
+
+ reset role;
+ select m.user_id into v_other_user
+ from public.members m
+ join public.member_role_assignments a on a.member_id=m.id and a.vdc_id=v_other_vdc
+ join public.roles r on r.id=a.role_id and r.role_code='secretary_general'
+ where m.vdc_id=v_other_vdc and a.is_active=true limit 1;
+ if v_other_user is null then raise exception 'Second-VDC secretary fixture is missing'; end if;
+ set local role authenticated;
+ perform set_config('request.jwt.claim.sub',v_other_user::text,true);
+ v_denied:=false;
+ begin
+  perform public.research_list_calculation_drafts(v_vdc,10);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC calculation draft read was allowed'; end if;
+ v_denied:=false;
+ begin
+  execute 'select count(*) from public.research_calculation_drafts' into v_count;
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Authenticated role can directly read protected calculation draft table'; end if;
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
 
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
  v_revision_rejected:=public.research_indicator_create_revision(v_vdc,v_revision);
@@ -813,4 +878,28 @@ begin
  exception when insufficient_privilege then null; end;
 end
 $test$;
+ 
+reset role;
+do $calculation_draft_immutability$
+declare
+ v_id uuid;
+ v_blocked boolean;
+begin
+ select id into v_id from public.research_calculation_drafts limit 1;
+ if v_id is null then raise exception 'Calculation draft fixture was not persisted'; end if;
+ v_blocked:=false;
+ begin
+  update public.research_calculation_drafts set status='changed' where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Calculation draft history accepted an update'; end if;
+ v_blocked:=false;
+ begin
+  delete from public.research_calculation_drafts where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Calculation draft history accepted a delete'; end if;
+end
+$calculation_draft_immutability$;
+
 rollback;
