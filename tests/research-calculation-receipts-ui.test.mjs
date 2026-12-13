@@ -22,7 +22,7 @@ test("receipt workspace clears previous VDC/session content before permission ch
 });
 
 test("receipt presentation keeps manual aggregates explicitly unverified and unpublished", () => {
-  assert.match(source, /manual aggregate/);
+  assert.match(source, /manually entered aggregates/);
   assert.match(source, /not verified/);
   assert.match(source, /publication eligible/);
   assert.match(source, /respondent provenance/);
