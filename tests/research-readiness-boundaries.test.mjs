@@ -40,6 +40,6 @@ test("statistics, reports and public release remain unavailable until disclosure
 
 test("respondent-data collection is not exposed in the Research fieldwork shell", () => {
   const fieldwork = page("fieldwork");
-  assert.match(fieldwork, /Interview and respondent-data entry are disabled/i);
+  assert.match(fieldwork, /Interview answer entry remains disabled/i);
   assert.doesNotMatch(fieldwork, /<form\b|<input\b|<textarea\b|<select\b|type=["']file["']/i);
 });
