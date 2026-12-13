@@ -194,6 +194,17 @@
       else research.append(workspace);
     }
 
+    if (nav.dataset.receiptWorkspaceNavigationBound !== "true") {
+      nav.dataset.receiptWorkspaceNavigationBound = "true";
+      nav.addEventListener("click", event => {
+        const clicked = event.target instanceof Element ? event.target.closest("button") : null;
+        if (clicked && clicked.id !== "researchCalculationReceiptsTab") {
+          const receiptWorkspace = research.querySelector("#researchCalculationReceiptsWorkspace");
+          if (receiptWorkspace) receiptWorkspace.hidden = true;
+        }
+      });
+    }
+
     const status = workspace.querySelector("#researchCalculationReceiptsStatus");
     const list = workspace.querySelector("#researchCalculationDraftList");
     message(status, "Loading VDC calculation drafts...", "info");
