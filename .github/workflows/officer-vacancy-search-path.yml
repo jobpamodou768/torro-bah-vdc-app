@@ -39,6 +39,6 @@ jobs:
       - name: Create disposable function catalogue fixture
         run: psql -v ON_ERROR_STOP=1 -f tests/officer-vacancy-search-path-fixture.sql
       - name: Apply search_path hardening migration
-        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612110001_pin_officer_vacancy_rpc_search_path.sql
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/202612100020_pin_officer_vacancy_rpc_search_path.sql
       - name: Verify SECURITY DEFINER functions are pinned to an empty search_path
         run: psql -v ON_ERROR_STOP=1 -f tests/officer-vacancy-search-path.sql
