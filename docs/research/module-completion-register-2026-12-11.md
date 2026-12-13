@@ -245,3 +245,18 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [ ] Calculation history is tamper-evident, not tamper-proof. Trusted backend persistence, append-only enforcement, protected chain head, authenticated actor and trusted server timestamp are still required.
 - [ ] These modules accept aggregate counts only and are not connected to respondent-level records, hosted Supabase, exports or publication. No real-data fieldwork, offline response collection or public release is authorized.
 - [ ] The broader release gates remain: independent review/merge, migration and schema-baseline reconciliation, actual-hosted Auth/JWT/PostgREST acceptance, formal governance/consent approvals, and Chairperson endorsement of the exact final report version and disclosure-review receipt.
+
+
+## 2026-12-12 Research calculation draft backend connection — in review
+
+- [x] PR #142 adds VDC-scoped research_calculation_drafts and protected RPCs to save, list and verify calculation-draft history.
+- [x] The database recomputes count/ratio results from the approved immutable indicator formula; it verifies the indicator definition digest, active indicator family and every exact approved instrument/question source binding. Indicator and family rows are share-locked to prevent concurrent retirement during a save.
+- [x] Draft history is append-only, uses a per-VDC locked sequence/hash-chain head, server timestamps and SHA-256 payload integrity. Database constraints bind payload identity, VDC, indicator/version, sequence, previous hash, canonical payload and entry hash to their stored columns.
+- [x] Persisted entries are constrained to status=draft_unverified, qualityStatus=not_verified and publicationEligible=false; source origin is manual_aggregate_entry. The UI labels this clearly and allows authorised users to verify chain integrity without implying that manually supplied counts are true.
+- [x] Creation uses the existing manage_research_indicators permission. Read/verification uses existing manager, independent-reviewer or Auditor permission checks. No officer-role permission grants or new publication permissions are assigned.
+- [x] Disposable PostgreSQL runtime workflow passed, including migration application, real VDC permission-engine semantics, exact source binding, formula calculation, Auditor read-only, cross-VDC denial, append-only and hash-chain checks (run 48988090815).
+- [x] Research browser and JavaScript syntax workflow passed all 44 tests (run 48988090813). The separate Research trigger-function privilege guard passed (run 48988090832); migration version guard passed (run 48988090829).
+- [ ] PR #142 remains open, draft and unmerged; no independent review is recorded. It is stacked on PR #141 and is not deployed to the hosted Preview.
+- [ ] These are manually entered aggregate drafts, not respondent-derived or independently quality-verified results. The client-side data-quality assessment is not yet backed by a trusted server-side aggregate-source pipeline or persisted as an approved quality receipt.
+- [ ] The Statistics & Reports page remains locked/explanatory. Technical report review, disclosure review across multiple releases, Chairperson endorsement of the exact report version, controlled release and publication history are not enabled. No draft from this register is eligible for reports, export, Master Development Record integration or publication.
+- [ ] No respondent-answer storage, real fieldwork, offline response collection, hosted Supabase schema change, Edge Function deployment or publication activation occurred. Hosted schema-baseline reconciliation and explicit release authorization remain prerequisites.
