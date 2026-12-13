@@ -271,6 +271,68 @@ begin
   raise exception 'DEVICE_KEY_ROTATION_DUPLICATE_TRANSITION_ALLOWED';
  end if;
 
+ -- Revocation must retire the active key and abort any approved successor.
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_result:=public.research_decide_device_registration(
+  v_vdc,v_device,'revoke','Synthetic key lifecycle revocation'
+ );
+ if v_result<>v_device
+  or (select status from public.research_device_registrations where id=v_device)<>'revoked'
+  or (select status from public.research_device_key_versions
+   where device_registration_id=v_device and key_version=1)<>'retired'
+  or (select status from public.research_device_key_versions
+   where id=v_rotation_key_id)<>'aborted'
+  or (select count(*) from public.research_device_key_versions
+   where device_registration_id=v_device and status='active')<>0 then
+  raise exception 'DEVICE_REVOCATION_DID_NOT_RETIRE_OR_ABORT_KEYS';
+ end if;
+
+ -- A revoked registration cannot stage or activate a successor key.
+ perform set_config('request.jwt.claim.role','service_role',true);
+ v_failed:=false;
+ begin
+  perform * from public.research_stage_device_key_rotation(
+   v_user,v_device,1,
+   '{"kty":"EC","crv":"P-256","x":"SSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSSS","y":"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"}'::jsonb,
+   repeat('6',64),
+   '{"kty":"EC","crv":"P-256","x":"UUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU","y":"VVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV"}'::jsonb,
+   repeat('7',64),decode(repeat('45',32),'hex'),now()+interval '4 minutes'
+  );
+ exception when others then
+  if sqlerrm='ACTIVE_DEVICE_KEY_VERSION_REQUIRED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed then raise exception 'REVOKED_DEVICE_STAGED_NEW_KEY'; end if;
+
+ v_failed:=false;
+ begin
+  perform * from public.research_activate_device_key_rotation(
+   v_user,v_device,1,2,repeat('a',64),0,repeat('b',64)
+  );
+ exception when others then
+  if sqlerrm='ACTIVE_DEVICE_KEY_VERSION_REQUIRED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed then raise exception 'REVOKED_DEVICE_ACTIVATED_SUCCESSOR_KEY'; end if;
+
+ -- Even a device manager cannot approve a revoked registration back to active.
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_failed:=false;
+ begin
+  perform public.research_decide_device_registration(
+   v_vdc,v_device,'approve','Attempt to restore revoked device'
+  );
+ exception when others then
+  if sqlerrm='VERIFIED_DEVICE_PROOF_REQUIRED_BEFORE_APPROVAL' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed or (select status from public.research_device_registrations
+  where id=v_device)<>'revoked' then
+  raise exception 'REVOKED_DEVICE_REGISTRATION_REACTIVATED';
+ end if;
+
 end;
 $test$;
 
