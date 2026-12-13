@@ -373,7 +373,7 @@
 
       <section class="research-page" data-research-panel="offline" hidden aria-labelledby="researchOfflineHeading">
         <h3 id="researchOfflineHeading">Offline collection</h3>
-        <p class="hint">The encrypted offline queue and signed synchronisation client have passed synthetic tests against the local HTTP Edge Function.</p>
+        <p class="hint">An isolated legacy offline-sync prototype has passed synthetic tests, but it is not integrated with the current Research data model and is not an accepted collection workflow.</p>
         <div class="research-locked-note">The fieldwork interface, queue count, retry controls, conflict resolution and user-visible sync receipts are not connected yet.</div>
       </section>
 
@@ -434,6 +434,12 @@
           <input id="researchAiBudget" type="text" maxlength="300" placeholder="Optional estimate or budget ceiling in GMD">
           <label for="researchAiConstraints">Other constraints or questions</label>
           <textarea id="researchAiConstraints" rows="2" maxlength="1800" placeholder="Timing, local languages, accessibility, resources or questions for review."></textarea>
+        </div>
+        <div class="research-locked-note">
+          <label for="researchAiPrivacyConfirm"><input id="researchAiPrivacyConfirm" type="checkbox">
+            I confirm that the information above contains no participant names, phone numbers, member IDs, health information or other personal/sensitive respondent data.
+          </label>
+          <p class="hint">This is a reminder, not an automatic privacy scanner. Check every field yourself before generating or copying the prompt.</p>
         </div>
         <div class="button-row">
           <button type="button" id="researchAiGenerate">Generate AI prompt</button>

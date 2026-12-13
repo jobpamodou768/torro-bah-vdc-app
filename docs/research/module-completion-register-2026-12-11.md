@@ -1,7 +1,7 @@
 # Research & Statistics module completion register
 
-**Snapshot date:** 2026-12-12  
-**Branch:** `main` (current mainline evidence through PR #124)  
+**Snapshot date:** 2026-12-13  
+**Branch:** `feature/research-indicator-session-reliability-rebased-2026-12-12` (consolidated integration; based on main commit `54618c81318424234822ec53a7c6a080f8a2327b`)  
 **Release status:** In development. Not approved for live respondent-data collection or deployment.
 
 This register distinguishes implemented security foundations from features that are still incomplete. “CI-tested” means synthetic data in disposable test environments; it does not mean deployed or accepted against the hosted VDC application.
@@ -27,17 +27,19 @@ This register distinguishes implemented security foundations from features that 
 
 ## Partially implemented — integration and acceptance still required
 
-- [ ] Complete role-by-role browser acceptance for all Research pages, including Secretary General, Chairperson, Auditor, Research Manager, enumerator and read-only roles. (Secretary General, Chairperson, Auditor, Enumerator, reports-only, device-management-only, assignment-only and Research Coordinator browser coverage is CI-tested; Research Manager and remaining read-only role combinations still require acceptance.)
+- [ ] Complete role-by-role browser acceptance for all Research pages and remaining read-only combinations. Secretary General, Chairperson, Auditor, Enumerator, reports-only, device-management-only, assignment-only and Research Coordinator browser coverage is CI-tested. No dedicated Research Manager role or approved permission bundle currently exists; do not invent one or mark it accepted. If the VDC wants that position, its governing authority must approve the exact least-privilege permission bundle before adding browser and backend tests. See research-role-permission-acceptance-matrix-2026-12-12.md.
 - [ ] End-to-end integration of study, instrument, governance, fieldwork and consent screens against the reconciled hosted schema.
 - [ ] Offline collection interface, encrypted local queue, retry handling, conflict resolution, signed synchronization and receipts. Signed-sync acceptance and respondent-response persistence remain separate, blocked work; no offline answer collection is enabled.
 - [ ] Complete device enrolment operations, device-bound key lifecycle, revocation interface and two-person recovery workflow. The database foundation, P-256 proof gateway and local Auth/PostgREST integration are CI-tested, but the Edge Function is not deployed, no officer role has been granted device-management permission, and real-device enrolment/revocation/recovery drills remain incomplete.
+- [x] Local AI Research Planning prompt builder for proposals, questionnaire outlines, consent protocols, sampling/methodology, fieldwork planning, data management and budgets. Inputs remain in the page; nothing is sent to an AI service or saved automatically. Copying is user-initiated and requires a privacy confirmation. This is a planning aid, not an AI service integration or approval workflow.
+- [ ] Secure, permission-scoped AI service integration, including provider/data-processing review, retention controls and VDC authorization before any live AI-assisted processing.
 - [ ] Privacy notice and participant-facing explanation workflow.
 - [ ] Retention schedule, deletion workflow, anonymisation/pseudonymisation review and documented ethical-review process.
-- [ ] Data-quality dashboard and validation/reconciliation workflow.
+- [x] Metadata-only Research Quality & Readiness dashboard (implemented in PR #124; metadata-scoped and does not read respondent answers). Validation/reconciliation workflow beyond the dashboard remains outstanding.
 
 ## Not yet complete
 
-- [ ] AI Research Workspace with safe, VDC-scoped assistance for methodology, instruments, analysis and reporting.
+- [ ] Secure, permission-scoped AI service integration for any live AI-assisted processing, analysis or reporting. The local prompt-building workspace is now implemented, but it does not call an AI API or process respondent data.
 - [ ] Statistics and reporting engine with small-group suppression and disclosure controls.
 - [ ] Chairperson final publication endorsement, public release workflow and publication history.
 - [ ] Approved Research outputs integrated into the VDC Master Development Record.
@@ -211,3 +213,48 @@ These are repository/mainline and disposable-CI results. They have **not** been 
 - [ ] The dashboard is not a privacy certification, ethics approval, disclosure-risk assessment or fieldwork authorization. It deliberately does not assess question-level privacy classification until the hosted schema baseline is reconciled.
 - [ ] Dashboard counts are limited to records visible under the current user's RLS permissions. A zero count is not proof that no VDC records exist.
 - [ ] PR #124 is Preview-only. No hosted schema change, respondent capture, offline sync, deployment or fieldwork activation occurred.
+ 
+## 2026-12-12 local AI planning workspace and privacy guard
+
+- [x] The Research UI includes a permission-gated AI Research Planning Workspace that creates structured prompts locally for proposals, questionnaires, consent protocols, sampling/methodology, fieldwork planning, data management and budgets.
+- [x] The workspace does not call an AI API, require an API key, automatically transmit inputs or save prompts to the database. The user chooses whether to copy the generated prompt to an external AI service.
+- [x] A privacy confirmation is required before generating or copying. Editing any planning input clears the generated prompt and resets the confirmation; browser acceptance tests cover the fail-closed behavior.
+- [x] Browser acceptance and JavaScript syntax checks passed on PR #133 head 9a71fbbd400fd0d6b7a2cc4e0b0d781cc236ab7a (GitHub Actions run https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/48980910763).
+- [ ] The confirmation is a user reminder, not an automated personal-data detector. Users must still inspect content before copying it externally.
+- [ ] Any live AI API integration, external provider review, data-processing terms, retention controls and VDC authorization remain separate future work.
+- [ ] This change is UI and synthetic-test only. No hosted database, respondent data, fieldwork, publication or deployment was enabled.
+ 
+## 2026-12-12 Research role-definition clarification
+
+- [x] Reviewed the current Research UI permission gates and browser acceptance scenarios against the role/permission matrix.
+- [x] Confirmed that the application tests explicit VDC-scoped permission contexts for Secretary General, Chairperson, Research Coordinator, Research Enumerator and Auditor, plus reports-only, device-only, assignment-only and unprivileged read-only cases.
+- [x] Confirmed that no dedicated research_manager role or approved Research Manager permission bundle is defined. This is a governance decision, not a missing test that should be solved by inventing a broad role.
+- [ ] If the VDC wants a Research Manager position, obtain formal approval for its purpose, accountable officer, exact permission codes, prohibited combinations, VDC scope, delegation, expiry and revocation before implementing and testing the bundle.
+- [ ] Remaining read-only permission combinations and canonical hosted-schema acceptance remain outstanding. Browser coverage is synthetic UI evidence only; backend RLS/Auth/JWT/PostgREST acceptance is still required.
+
+
+## 2026-12-13 consolidated Research integration status
+
+### Mainline already merged
+- [x] PR #129 — duplicate migration-version correction and CI guard.
+- [x] PR #130 — Research indicator catalogue database foundation and lifecycle safeguards.
+- [x] PR #163 — Research indicator UI/session reliability integration; browser acceptance and CodeQL passed.
+- These are in `main`. The consolidated branch now includes the current mainline history as an ancestor.
+
+### Consolidated integration branch
+- [x] Privacy-confirmed local AI planning prompt builder; no AI service is called and no prompt is automatically transmitted.
+- [x] Publication release design, explicit release gates, and fail-closed report/publication UI boundary. No public release or Master Development Record publication action is enabled.
+- [x] PWA service-worker cache restricted to the explicit static-asset allowlist; arbitrary same-origin responses are not cached.
+- [x] Disclosure-safe aggregation, complementary suppression, reproducible calculations, aggregate data-quality checks, tamper-evident calculation history and calculation pipeline.
+- [x] Protected calculation-draft persistence migration and runtime assertions, including VDC isolation and restricted access.
+- [x] Mainline reconciliation completed. Integration commit: `ba95ae55a4453ab684e1577d54ab66ea636bd013`; current mainline is an ancestor, with zero commits behind and 22 changed files in the proposed integration diff.
+- [x] Research browser/shell/SDK acceptance and JavaScript syntax checks passed on the integrated content (workflow run 49153610353).
+- [x] Disposable PostgreSQL migration/workflow runtime acceptance passed with calculation-draft persistence included (workflow run 49153491749).
+- [ ] The integration has not yet been merged into `main`; the mainline pull-request checks and final review remain required.
+
+### Release and deployment boundary
+- [ ] No hosted Supabase migrations have been applied by this integration.
+- [ ] Respondent-answer storage/capture, live fieldwork, offline synchronization and public statistics publication remain disabled.
+- [ ] The calculation-draft migration was tested only in disposable PostgreSQL; it is not deployed to either hosted project.
+- [ ] Hosted schema-baseline reconciliation, complete hosted Auth/JWT/PostgREST acceptance, privacy/retention/ethics requirements, and formal VDC release approval remain outstanding.
+- [ ] Real-data fieldwork and publication require separate formal authorization; CI success does not grant that authorization.
