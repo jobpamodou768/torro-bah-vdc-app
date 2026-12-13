@@ -24,9 +24,11 @@ declare
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
  v_study uuid; v_instrument uuid; v_version uuid; v_revision uuid; v_revision_rejected uuid; v_pending uuid; v_unsubmitted uuid;
  v_instrument_digest text; v_definition_digest text; v_status text; v_count integer; v_retired timestamptz;
- v_validation jsonb; v_detail text; v_validation_run uuid;
+ v_validation jsonb; v_detail text; v_validation_run uuid; v_bad_policy jsonb;
  v_signature text; v_function_def text;
  v_first jsonb; v_second jsonb; v_list jsonb; v_verified jsonb; v_denied boolean;
+ v_binding_ids jsonb; v_question_results jsonb; v_quality_receipt jsonb;
+ v_evidence_items jsonb; v_evidence_review jsonb;
  v_binding_num uuid; v_binding_den uuid; v_event_id uuid; v_rule_set_digest text;
  v_schema jsonb:='[
   {"id":"water_reliability","label":"Is water reliably available?","type":"boolean","required":true},
@@ -34,7 +36,7 @@ declare
  ]'::jsonb;
  v_disagg jsonb:='["sex","community"]'::jsonb;
  v_missing jsonb:='{"missing":"exclude","refused":"exclude","not_applicable":"exclude"}'::jsonb;
- v_quality jsonb:='{"minimum_valid_denominator":10}'::jsonb;
+ v_quality jsonb:='{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb;
  v_disclosure jsonb:='{"small_cell_suppression":true,"minimum_cell_size":5}'::jsonb;
  v_formula jsonb:='{"operation":"ratio","scale":100,"rounding":"one_decimal"}'::jsonb;
 begin
@@ -457,6 +459,47 @@ begin
  where vdc_id=v_vdc and indicator_version_id=v_version and status='blocked';
  if v_count<2 then raise exception 'Blocked validation attempts were not retained in history'; end if;
 
+ -- The approved indicator's immutable quality_rules are its policy source.
+ -- Invalid policy versions, missing thresholds and unsafe limits must fail
+ -- at the database submission boundary even if generic metadata validation passes.
+ foreach v_bad_policy in array array[
+  '{"policy_version":"research-quality-v0","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":4,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":1.1,"maximum_invalid_rate":0.02,"minimum_valid_count":10}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":-0.01,"minimum_valid_count":10}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02,"minimum_valid_count":4}'::jsonb,
+  '{"policy_version":"research-quality-v1","minimum_valid_denominator":10,"maximum_missing_rate":0.1,"maximum_invalid_rate":0.02}'::jsonb
+ ] loop
+  perform public.research_indicator_update_draft(
+   v_vdc,v_version,'Households with reliable water','water',
+   'Share of households reporting reliable access to their primary water source.','percent',
+   'Households reporting reliable water access.',
+   'Households with a valid answer to the water reliability question.',
+   'Households in the VDC covered by the approved study.','annual','vdc',
+   v_disagg,v_missing,v_bad_policy,v_disclosure,'METHOD-WATER-01',v_formula
+  );
+  begin
+   perform public.research_indicator_submit(v_vdc,v_version);
+   raise exception 'Invalid quality policy was accepted: %',v_bad_policy;
+  exception when check_violation then
+   get stacked diagnostics v_detail=message_text;
+   if v_detail not like 'RESEARCH_QUALITY_POLICY_INVALID:%' then raise; end if;
+  end;
+ end loop;
+
+ perform public.research_indicator_update_draft(
+  v_vdc,v_version,'Households with reliable water','water',
+  'Share of households reporting reliable access to their primary water source.','percent',
+  'Households reporting reliable water access.',
+  'Households with a valid answer to the water reliability question.',
+  'Households in the VDC covered by the approved study.','annual','vdc',
+  v_disagg,v_missing,v_quality,v_disclosure,'METHOD-WATER-01',v_formula
+ );
+ v_validation:=public.research_indicator_validate_draft(v_vdc,v_version);
+ if coalesce((v_validation->>'valid')::boolean,false) is not true then
+  raise exception 'Restored quality policy did not pass metadata validation: %',v_validation;
+ end if;
+ v_validation_run:=(v_validation->>'validation_run_id')::uuid;
  perform public.research_indicator_submit(v_vdc,v_version);
  select count(*) into v_count from public.research_indicator_events
  where vdc_id=v_vdc and indicator_version_id=v_version and event_type='version_submitted'
@@ -576,7 +619,144 @@ begin
   raise exception 'Server-side calculation chain verification failed: %',v_verified;
  end if;
 
+ select jsonb_agg(b.id::text order by b.id) into v_binding_ids
+ from public.research_indicator_source_bindings b
+ where b.vdc_id=v_vdc and b.indicator_version_id=v_revision
+  and b.question_id='water_reliability';
+ if jsonb_array_length(v_binding_ids)<>2 then
+  raise exception 'Quality assessment source binding fixture is incomplete: %',v_binding_ids;
+ end if;
+ v_question_results:=jsonb_build_array(jsonb_build_object(
+  'questionId','water_reliability','sourceBindingIds',v_binding_ids,
+  'eligibleCount',10,'validCount',10,'missingCount',0,'invalidCount',0,'notApplicableCount',0
+ ));
+ -- The calculation author cannot independently review their own manual aggregates.
+ v_denied:=false;
+ begin
+  perform public.research_assess_calculation_draft_quality(v_vdc,(v_first->>'id')::uuid,v_question_results);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Calculation author independently assessed their own draft'; end if;
+
+ -- A separate reviewer can assess against the immutable approved policy, but
+ -- the receipt must continue to state that manual source provenance is unverified.
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ v_quality_receipt:=public.research_assess_calculation_draft_quality(
+  v_vdc,(v_first->>'id')::uuid,v_question_results
+ );
+ if v_quality_receipt#>>'{receipt,assessmentStatus}'<>'pass'
+  or v_quality_receipt#>>'{receipt,verificationStatus}'<>'not_verified'
+  or (v_quality_receipt#>>'{receipt,publicationEligible}')::boolean is not false
+  or length(v_quality_receipt->>'receiptHash')<>64 then
+  raise exception 'Passing quality receipt did not preserve its unverified release status: %',v_quality_receipt;
+ end if;
+ v_quality_receipt:=public.research_get_calculation_draft_quality(v_vdc,(v_first->>'id')::uuid);
+ if v_quality_receipt is null or v_quality_receipt->'receipt' is null then
+  raise exception 'New quality receipt was not persisted and readable by its authorised reviewer';
+ end if;
+
+ -- Evidence metadata must cover every exact approved source binding, and an
+ -- independent reviewer records the review without claiming source authenticity.
+ select jsonb_agg(jsonb_build_object(
+  'sourceBindingId',b.id,
+  'evidenceReference','SYNTHETIC-REGISTER-'||b.id::text,
+  'evidenceSha256',repeat('a',64),
+  'evidenceLocator','Synthetic test fixture, row 1',
+  'extractionMethod','tabulation',
+  'sourceCustodian','Synthetic fixture custodian',
+  'sourcePeriod','2026-01'
+ ) order by b.id) into v_evidence_items
+ from public.research_indicator_source_bindings b
+ where b.vdc_id=v_vdc and b.indicator_version_id=v_revision;
+ if jsonb_array_length(v_evidence_items)<>2 then
+  raise exception 'Source evidence fixture does not cover both approved bindings';
+ end if;
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_denied:=false;
+ begin
+  perform public.research_review_calculation_draft_source_evidence(
+   v_vdc,(v_first->>'id')::uuid,v_evidence_items
+  );
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Calculation author reviewed own source evidence'; end if;
+ perform set_config('request.jwt.claim.sub',v_chair::text,true);
+ v_evidence_review:=public.research_review_calculation_draft_source_evidence(
+  v_vdc,(v_first->>'id')::uuid,v_evidence_items
+ );
+ if v_evidence_review#>>'{review,evidenceReviewStatus}'<>'reviewed_not_authenticated'
+  or v_evidence_review#>>'{review,respondentProvenanceStatus}'<>'not_verified'
+  or (v_evidence_review#>>'{review,publicationEligible}')::boolean is not false
+  or (v_evidence_review#>>'{review,evidenceCount}')::integer<>2
+  or length(v_evidence_review->>'reviewHash')<>64 then
+  raise exception 'Source evidence review incorrectly implies authenticated provenance: %',v_evidence_review;
+ end if;
+ v_denied:=false;
+ begin
+  perform public.research_review_calculation_draft_source_evidence(
+   v_vdc,(v_first->>'id')::uuid,v_evidence_items
+  );
+ exception when sqlstate '55000' then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Duplicate source evidence review was accepted'; end if;
+
+ -- Reconciled counts are mandatory; a malformed total must fail before a receipt is stored.
+ v_question_results:=jsonb_build_array(jsonb_build_object(
+  'questionId','water_reliability','sourceBindingIds',v_binding_ids,
+  'eligibleCount',10,'validCount',9,'missingCount',4,'invalidCount',1,'notApplicableCount',0
+ ));
+ v_denied:=false;
+ begin
+  perform public.research_assess_calculation_draft_quality(
+   v_vdc,(v_second->>'id')::uuid,v_question_results
+  );
+ exception when invalid_parameter_value then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Non-reconciling quality counts were accepted'; end if;
+
+ -- Persist a failing assessment too; failures are evidence, not discarded attempts.
+ v_question_results:=jsonb_build_array(jsonb_build_object(
+  'questionId','water_reliability','sourceBindingIds',v_binding_ids,
+  'eligibleCount',10,'validCount',5,'missingCount',4,'invalidCount',1,'notApplicableCount',0
+ ));
+ v_quality_receipt:=public.research_assess_calculation_draft_quality(
+  v_vdc,(v_second->>'id')::uuid,v_question_results
+ );
+ if v_quality_receipt#>>'{receipt,assessmentStatus}'<>'fail'
+  or not (v_quality_receipt#>'{receipt,results,0,flags}' @> '["missing_rate_exceeds_policy","invalid_rate_exceeds_policy","valid_count_below_policy"]'::jsonb) then
+  raise exception 'Failing quality receipt did not retain all policy breaches: %',v_quality_receipt;
+ end if;
+
+ -- Every approved binding requires evidence metadata; partial evidence cannot be reviewed.
+ v_denied:=false;
+ begin
+  perform public.research_review_calculation_draft_source_evidence(
+   v_vdc,(v_second->>'id')::uuid,jsonb_build_array(v_evidence_items->0)
+  );
+ exception when invalid_parameter_value then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Incomplete source evidence set was accepted'; end if;
+
+ v_denied:=false;
+ begin
+  perform public.research_assess_calculation_draft_quality(
+   v_vdc,(v_second->>'id')::uuid,v_question_results
+  );
+ exception when sqlstate '55000' then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Duplicate quality receipt was accepted'; end if;
+
  perform set_config('request.jwt.claim.sub',v_auditor::text,true);
+ v_quality_receipt:=public.research_get_calculation_draft_quality(v_vdc,(v_first->>'id')::uuid);
+ if v_quality_receipt#>>'{receipt,assessmentStatus}'<>'pass'
+  or v_quality_receipt#>>'{receipt,verificationStatus}'<>'not_verified' then
+  raise exception 'Auditor cannot read quality receipt or receipt status changed: %',v_quality_receipt;
+ end if;
+ v_evidence_review:=public.research_get_calculation_draft_source_evidence_review(v_vdc,(v_first->>'id')::uuid);
+ if v_evidence_review#>>'{review,evidenceReviewStatus}'<>'reviewed_not_authenticated'
+  or v_evidence_review#>>'{review,respondentProvenanceStatus}'<>'not_verified' then
+  raise exception 'Auditor cannot read source evidence review or review status changed: %',v_evidence_review;
+ end if;
  v_list:=public.research_list_calculation_drafts(v_vdc,10);
  if jsonb_array_length(v_list)<>2
   or v_list->0->>'status'<>'draft_unverified' then
@@ -608,6 +788,30 @@ begin
  exception when insufficient_privilege then v_denied:=true;
  end;
  if not v_denied then raise exception 'Cross-VDC calculation draft read was allowed'; end if;
+ v_denied:=false;
+ begin
+  perform public.research_get_calculation_draft_quality(v_vdc,(v_first->>'id')::uuid);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC quality receipt read was allowed'; end if;
+ v_denied:=false;
+ begin
+  perform public.research_get_calculation_draft_source_evidence_review(v_vdc,(v_first->>'id')::uuid);
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Cross-VDC source evidence review read was allowed'; end if;
+ v_denied:=false;
+ begin
+  execute 'select count(*) from public.research_calculation_source_evidence_reviews' into v_count;
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Authenticated role can directly read source evidence review table'; end if;
+ v_denied:=false;
+ begin
+  execute 'select count(*) from public.research_calculation_draft_quality_receipts' into v_count;
+ exception when insufficient_privilege then v_denied:=true;
+ end;
+ if not v_denied then raise exception 'Authenticated role can directly read protected quality receipt table'; end if;
  v_denied:=false;
  begin
   execute 'select count(*) from public.research_calculation_drafts' into v_count;
@@ -899,6 +1103,36 @@ begin
  exception when sqlstate '55000' then v_blocked:=true;
  end;
  if not v_blocked then raise exception 'Calculation draft history accepted a delete'; end if;
+
+ select id into v_id from public.research_calculation_source_evidence_reviews limit 1;
+ if v_id is null then raise exception 'Source evidence review fixture was not persisted'; end if;
+ v_blocked:=false;
+ begin
+  update public.research_calculation_source_evidence_reviews set review_hash=repeat('f',64) where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Source evidence review accepted an update'; end if;
+ v_blocked:=false;
+ begin
+  delete from public.research_calculation_source_evidence_reviews where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Source evidence review accepted a delete'; end if;
+
+ select id into v_id from public.research_calculation_draft_quality_receipts limit 1;
+ if v_id is null then raise exception 'Quality receipt fixture was not persisted'; end if;
+ v_blocked:=false;
+ begin
+  update public.research_calculation_draft_quality_receipts set receipt_hash=repeat('f',64) where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Quality receipt history accepted an update'; end if;
+ v_blocked:=false;
+ begin
+  delete from public.research_calculation_draft_quality_receipts where id=v_id;
+ exception when sqlstate '55000' then v_blocked:=true;
+ end;
+ if not v_blocked then raise exception 'Quality receipt history accepted a delete'; end if;
 end
 $calculation_draft_immutability$;
 
