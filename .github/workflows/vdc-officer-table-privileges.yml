@@ -7,6 +7,8 @@ on:
       - "tests/vdc-officer-table-privileges-runtime.sql"
       - "supabase/migrations/20261214100200_guard_membership_application_self_review.sql"
       - "tests/membership-self-review-guard-runtime.sql"
+      - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
+      - "tests/finance-member-identity-binding-runtime.sql"
       - ".github/workflows/vdc-officer-table-privileges.yml"
   push:
     branches: [main]
@@ -15,6 +17,8 @@ on:
       - "tests/vdc-officer-table-privileges-runtime.sql"
       - "supabase/migrations/20261214100200_guard_membership_application_self_review.sql"
       - "tests/membership-self-review-guard-runtime.sql"
+      - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
+      - "tests/finance-member-identity-binding-runtime.sql"
       - ".github/workflows/vdc-officer-table-privileges.yml"
 
 jobs:
@@ -71,3 +75,30 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d membership_security_test -v ON_ERROR_STOP=1 -f tests/membership-self-review-guard-runtime.sql
+
+  finance-member-identity-postgres-runtime:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: finance_identity_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d finance_identity_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Verify finance permission identity binding
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d finance_identity_test -v ON_ERROR_STOP=1 -f tests/finance-member-identity-binding-runtime.sql
