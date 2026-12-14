@@ -353,6 +353,15 @@ begin
     and i.approved_by<>i.created_by and i.content_digest=f.instrument_digest
     and m.status='approved' and m.vdc_id=p_vdc_id
  ) then raise exception using errcode='42501', message='ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED'; end if;
+ -- Mirror production's serialized per-user/VDC hourly challenge limit.
+ perform pg_catalog.pg_advisory_xact_lock(
+  pg_catalog.hashtextextended(p_actor_user_id::text || ':' || p_vdc_id::text, 0)
+ );
+ if (select count(*) from public.research_device_enrolment_challenges c
+  where c.user_id=p_actor_user_id and c.vdc_id=p_vdc_id
+   and c.created_at>now()-interval '1 hour')>=5 then
+  raise exception using errcode='54000',message='DEVICE_ENROLMENT_RATE_LIMITED';
+ end if;
  insert into public.research_device_registrations(
   id,user_id,status,key_version,vdc_id,study_id,fieldwork_authorization_id,assignment_id,
   device_label,platform,key_algorithm,public_key_jwk,public_key_fingerprint,
