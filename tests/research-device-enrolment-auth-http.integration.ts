@@ -121,7 +121,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
         authorization: `Bearer ${bearer}`,
         "content-type": "application/json",
       },
-      body: JSON.stringify({ p_permission_code: "collect_research", p_vdc_id: targetVdcId }),
+      body: JSON.stringify({ requested_permission: "collect_research", target_vdc_id: targetVdcId }),
     });
     if (!response.ok) throw new Error(`REAL_PERMISSION_RPC_FAILED:${response.status}:${await response.text()}`);
     return await response.json();
@@ -135,7 +135,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   const anonymousPermissionAttempt = await fetch(`${url}/rest/v1/rpc/has_vdc_permission`, {
     method: "POST",
     headers: { apikey: anonKey, authorization: `Bearer ${anonKey}`, "content-type": "application/json" },
-    body: JSON.stringify({ p_permission_code: "collect_research", p_vdc_id: vdcId }),
+    body: JSON.stringify({ requested_permission: "collect_research", target_vdc_id: vdcId }),
   });
   if (anonymousPermissionAttempt.ok) {
     throw new Error("ANONYMOUS_ROLE_EXECUTED_VDC_PERMISSION_FUNCTION");
