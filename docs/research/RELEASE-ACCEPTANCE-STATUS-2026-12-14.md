@@ -38,11 +38,27 @@ The active Preview database was inspected without changing the study or authoriz
 
 These are targeted checks, not a complete canonical schema export or full hosted Auth/JWT/PostgREST acceptance.
 
+## Whole-project Preview baseline inventory
+
+A read-only catalog inventory of the active Preview project (vnzqwjzqbijilppzanod, PostgreSQL 17.12) recorded the following structural snapshot:
+
+- Schemas with application/platform objects: public (77 tables), auth (27 tables), storage (10 tables), realtime (3 tables), supabase_migrations (1 table), vault (1 table), plus extensions (2 views), graphql, graphql_public, and private.
+- Catalog totals: 259 functions, 110 RLS policies, 85 non-internal triggers, 634 indexes, 889 constraints, 12 enum types and 5 installed extensions.
+- Preview migration ledger: 138 rows. Repository main: 74 SQL migration files. Direct name comparison is not a reliable parity test because Preview contains a large bootstrap/batched baseline and renamed historical entries.
+- A normalization pass found 62 repository migrations with a corresponding Preview ledger name or equivalent slug. Twelve repository filenames needed individual reconciliation: eight already had equivalent Preview ledger entries or live implementation (including approved-member account provisioning); four were genuine gaps and have now been applied from the exact main migration files:
+  - 20261214100100_restrict_vdc_officer_authenticated_table_privileges.sql
+  - 20261214100300_bind_financial_permissions_to_member_identity.sql
+  - 20261214100400_lock_legacy_financial_approval_workflow.sql
+  - 20261214100500_lock_financial_debt_direct_writes.sql
+- Post-application checks confirmed officer appointment and event tables no longer allow direct authenticated update/insert respectively; officer report workflow retains its intended insert/update scope; the financial permission function now requires members.user_id = user_accounts.id; direct authenticated inserts into financial_approvals are denied while the protected decision RPC remains executable; and authenticated direct update/delete on financial debt records are denied with a locked-search-path trigger enforcing draft-only insertion.
+- The account-provisioning trigger was already present in Preview under applications_register_approved_member; no duplicate trigger or backfill was run. Its missing repository filename was therefore treated as a naming/history mismatch, not as a missing live feature.
+
+This catalog snapshot is an inventory, not a canonical DDL export. Supabase's documented canonical export path is supabase db dump --db-url ... -f schema.sql, which requires an authenticated database connection string and CLI environment. The connected database interface used for this review exposes catalog SQL and table metadata but not a raw pg_dump artifact or database password. Therefore the full DDL baseline remains outstanding; no credentials were requested or exposed and no reset/replay was attempted.
 ## Release gates still outstanding
 
 The following remain separate gates and must not be marked complete merely because CI passes:
 
-1. Complete canonical hosted-schema baseline reconciliation and review any remaining migration-history/definition drift. The identified questionnaire-branch migration gap has been corrected and verified.
+1. Obtain a canonical schema-only dump from an authorized CLI environment, then compare the complete DDL (including grants, RLS, policies, triggers, functions, extensions and storage/auth customizations) against the repository. The catalog inventory and migration-history reconciliation are completed as far as the connected interface permits.
 2. Full hosted Auth/JWT/PostgREST acceptance across Research tables, RPCs and all approved role/permission combinations.
 3. Formal VDC approval of any additional role or permission bundle; no Research Manager bundle is to be invented.
 4. Documented ethics review, participant notice, privacy/retention/deletion and disclosure-risk controls.
