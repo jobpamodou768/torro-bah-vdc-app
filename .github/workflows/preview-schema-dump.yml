@@ -25,10 +25,31 @@ jobs:
         run: |
           set +x
           if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "::error::Repository secret SUPABASE_DB_URL is not configured. Add the Preview database connection string as an Actions secret, then rerun this workflow."
+            echo "::error::Repository secret SUPABASE_DB_URL is not configured."
             exit 1
           fi
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f preview-schema.sql
+
+          # Encode the password portion safely without displaying the secret.
+          python3 - <<'PY'
+          import os
+          from urllib.parse import quote
+
+          raw = os.environ["SUPABASE_DB_URL"]
+          scheme, separator, remainder = raw.partition("://")
+          userinfo, at_sign, host_and_path = remainder.rpartition("@")
+          username, colon, password = userinfo.partition(":")
+
+          if not separator or not at_sign or not colon or not username or not password:
+              raise SystemExit("Invalid database URI structure. Check the Session Pooler URI format.")
+
+          encoded_password = quote(password, safe="")
+          encoded_url = f"{scheme}://{username}:{encoded_password}@{host_and_path}"
+
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write("SUPABASE_DB_URL_ENCODED=" + encoded_url + "\\n")
+          PY
+
+          supabase db dump --db-url "$SUPABASE_DB_URL_ENCODED" -f preview-schema.sql
 
       - name: Upload schema-only artifact
         uses: actions/upload-artifact@v4
