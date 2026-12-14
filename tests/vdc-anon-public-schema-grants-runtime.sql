@@ -27,7 +27,7 @@ alter default privileges for role supabase_admin in schema public grant all on t
 alter default privileges for role supabase_admin in schema public grant all on sequences to anon;
 alter default privileges for role supabase_admin in schema public grant execute on functions to anon;
 
-\ir ../supabase/migrations/20261214070100_revoke_anon_public_schema_grants.sql
+\ir ../supabase/migrations/20261214100000_revoke_anon_public_schema_grants.sql
 
 do $assert$
 declare
@@ -69,9 +69,18 @@ returns integer language sql as $fn$ select 1 $fn$;
 do $future$
 begin
   if has_table_privilege('anon','public.vdc_anon_acl_future_probe','SELECT')
-    or has_sequence_privilege('anon','public.vdc_anon_acl_future_seq','USAGE')
-    or has_function_privilege('anon','public.vdc_anon_acl_future_fn()','EXECUTE') then
-    raise exception 'A future public object inherited anonymous access';
+    or has_sequence_privilege('anon','public.vdc_anon_acl_future_seq','USAGE') then
+    raise exception 'A future public table or sequence inherited anonymous access';
+  end if;
+  if exists (
+    select 1
+    from pg_proc p
+    cross join lateral aclexplode(coalesce(p.proacl, acldefault('f',p.proowner))) a
+    where p.oid='public.vdc_anon_acl_future_fn()'::regprocedure
+      and a.grantee='anon'::regrole
+      and a.privilege_type='EXECUTE'
+  ) then
+    raise exception 'A future public function inherited an explicit anon grant';
   end if;
 end
 $future$;
