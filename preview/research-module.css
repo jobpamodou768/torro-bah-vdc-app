@@ -31,3 +31,15 @@
 @media(max-width:560px){.research-study-date-grid{grid-template-columns:1fr}}
 
 .research-receipt-results{display:grid;gap:10px;margin-top:12px}.research-receipt-json{max-width:100%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;background:#f5f7f5;border:1px solid var(--line);border-radius:8px;padding:10px}.research-receipt-workspace{margin-top:14px}.research-receipt-workspace .button-row{display:flex;flex-wrap:wrap;gap:8px}
+
+/* High-visibility project status and creation confirmation. */
+.research-study-status{display:inline-flex;align-items:center;width:fit-content;max-width:100%;padding:8px 12px;border:1px solid #e5c98b;border-radius:9px;background:#fff4d9;color:#704b08;font-size:14px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+.research-study-status[data-state="approved"],.research-study-status[data-state="active"],.research-study-status[data-state="completed"]{border-color:#a8cfb4;background:#e8f5eb;color:#155b32}
+.research-study-status[data-state="rejected"]{border-color:#e6b5b0;background:#fff0ee;color:#8b2620}
+.research-study-status[data-state="paused"],.research-study-status[data-state="archived"]{border-color:#c9d1d8;background:#f0f3f5;color:#394b59}
+.research-study-receipt{margin:14px 0;padding:16px;border:2px solid #2f8050;border-left-width:7px;border-radius:13px;background:#edf8ef;color:#173d2a;box-shadow:0 4px 15px #173d2a14}
+.research-study-receipt[hidden]{display:none!important}
+.research-study-receipt h3{margin:0 0 10px;font-size:19px;line-height:1.25}
+.research-study-receipt p{margin:7px 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.research-study-receipt-note{font-weight:700}
+.research-study-receipt small{display:none}
