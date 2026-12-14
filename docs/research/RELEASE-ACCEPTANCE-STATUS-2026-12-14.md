@@ -28,16 +28,19 @@ The active Preview database was inspected without changing the study or authoriz
 - No instrument is registered for this study.
 - No fieldwork authorization exists for this study.
 - The respondent-collection UI continues to state that collection is disabled.
-- The device sync-batch table contains zero rows and has RLS enabled; its direct authenticated grant is read-only.
-- The Preview migration ledger includes the project-approval, fieldwork authorization/revocation, enumerator assignment, instrument registry, consent, instrument-binding and question-privacy/branch-rule migrations.
+- The device sync-batch table contains zero rows, has RLS enabled and is directly readable only through its restricted authenticated read grant.
+- All 31 Research tables have RLS enabled. Eight internal tables have no direct policies and no direct grants to `anon` or `authenticated`.
+- All 75 Research-related functions have an empty locked `search_path`; 49 are SECURITY DEFINER, none is executable by `anon`, and 39 are executable by `authenticated` (subject to the function's own checks).
+- The Preview migration ledger and repository contain 51 Research/security-related migration entries/files. Forty-nine migration slugs match directly; the anonymous-grant hardening migration is present under a different ledger name. One genuine gap remains: repository migration `202612140002_research_question_branch_rules.sql` is not recorded in the Preview ledger.
+- The live `research_validate_question_schema(jsonb)` function does not yet contain the `display_if` branch-rule validation added by that repository migration. The Preview schema therefore does not yet match the repository for adaptive questionnaire branching.
 
-These targeted checks do not constitute a complete canonical schema export or a full hosted role/RLS acceptance exercise.
+These are targeted checks, not a complete canonical schema export or full hosted Auth/JWT/PostgREST acceptance. No attempt was made to apply the missing migration during this read-only review.
 
 ## Release gates still outstanding
 
 The following remain separate gates and must not be marked complete merely because CI passes:
 
-1. Canonical hosted-schema baseline reconciliation and migration-drift review.
+1. Reconcile the identified questionnaire-branch migration drift, then complete canonical hosted-schema baseline reconciliation and migration-drift review.
 2. Full hosted Auth/JWT/PostgREST acceptance across Research tables, RPCs and all approved role/permission combinations.
 3. Formal VDC approval of any additional role or permission bundle; no Research Manager bundle is to be invented.
 4. Documented ethics review, participant notice, privacy/retention/deletion and disclosure-risk controls.
