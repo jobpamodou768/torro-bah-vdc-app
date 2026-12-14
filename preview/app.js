@@ -584,7 +584,7 @@ async function verifyPublicMembershipCard(token){
   const row=Array.isArray(result.data)?result.data[0]:result.data;
   if(!row){target.innerHTML='<p class="membership-verification-invalid">CARD NOT FOUND</p><p>This verification code is not recognised. Contact the VDC for confirmation.</p>';return;}
   const valid=row.verification_status==="VALID";
-  target.innerHTML='<p class="'+(valid?"membership-verification-valid":"membership-verification-invalid")+'">'+(valid?"VALID MEMBERSHIP CARD":"CARD NOT VALID")+'</p><dl class="public-verification-details"><dt>VDC</dt><dd>'+escapeHtml(row.vdc_name)+'</dd><dt>Member</dt><dd>'+escapeHtml(row.member_name)+'</dd><dt>Membership number</dt><dd>'+escapeHtml(row.membership_number)+'</dd><dt>Membership status</dt><dd>'+escapeHtml(row.membership_status)+'</dd><dt>Card serial</dt><dd>'+escapeHtml(row.card_serial)+'</dd><dt>Issued</dt><dd>'+escapeHtml(new Date(row.issued_at).toLocaleDateString())+'</dd></dl>';
+  target.innerHTML='<p class="'+(valid?"membership-verification-valid":"membership-verification-invalid")+'">'+(valid?"VALID MEMBERSHIP CARD":"CARD NOT VALID")+'</p><dl class="public-verification-details"><dt>VDC</dt><dd>'+escapeHtml(row.vdc_name)+'</dd><dt>Member</dt><dd>'+escapeHtml(row.member_name)+'</dd><dt>Membership number</dt><dd>'+escapeHtml(row.membership_number)+'</dd><dt>Card serial</dt><dd>'+escapeHtml(row.card_serial)+'</dd><dt>Issued</dt><dd>'+escapeHtml(new Date(row.issued_at).toLocaleDateString())+'</dd></dl>';
  }catch(error){target.textContent="Verification could not be completed. Please try again later.";}
 }
 
