@@ -13,10 +13,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install Supabase CLI
-        uses: supabase/setup-cli@v1
-        with:
-          version: 2.67.1
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
 
       - name: Export schema-only DDL
         env:
@@ -29,35 +29,41 @@ jobs:
             exit 1
           fi
 
-          # Encode only the password component; keep the URI out of logs.
-          SUPABASE_DB_URL_ENCODED="$(python3 - <<'PY'
+          # Parse the URI once and pass the decoded password directly to libpq.
+          # This avoids the Supabase CLI URL/password handling path.
+          python3 - <<'PY'
           import os
-          from urllib.parse import quote, unquote
+          from urllib.parse import unquote, urlsplit
 
           raw = os.environ["SUPABASE_DB_URL"]
-          scheme, separator, remainder = raw.partition("://")
-          userinfo, at_sign, host_and_path = remainder.rpartition("@")
-          username, colon, password = userinfo.partition(":")
+          parsed = urlsplit(raw)
 
-          if not separator or not at_sign or not colon or not username or not password:
-              raise SystemExit("Invalid database URI structure. Check the Session Pooler URI format.")
+          if parsed.scheme not in ("postgres", "postgresql") or not parsed.hostname or not parsed.username or parsed.password is None:
+              raise SystemExit("Invalid database URI. Use the Finance Preview Session Pooler URI.")
 
-          # Supabase Session Pooler requires the project-qualified database username.
+          username = unquote(parsed.username)
+          password = unquote(parsed.password)
           if username == "postgres":
               username = "postgres.vnzqwjzqbijilppzanod"
-          # Accept either a raw password or one already URL-encoded in the saved URI.
-          password = unquote(password)
-          print(f"{scheme}://{username}:{quote(password, safe='')}@{host_and_path}", end="")
+
+          host = parsed.hostname
+          port = parsed.port or 5432
+          database = unquote(parsed.path.lstrip("/")) or "postgres"
+
+          if any("\n" in value or "\r" in value for value in (username, password, host, database)):
+              raise SystemExit("Database URI contains an unsupported line break.")
+
+          # Mask the decoded value before it is written to the runner environment.
+          print(f"::add-mask::{password}")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
+              env_file.write(f"PGHOST={host}\n")
+              env_file.write(f"PGPORT={port}\n")
+              env_file.write(f"PGDATABASE={database}\n")
+              env_file.write(f"PGUSER={username}\n")
+              env_file.write(f"PGPASSWORD={password}\n")
           PY
-          )"
-          export SUPABASE_DB_URL_ENCODED
 
-          if [ -z "$SUPABASE_DB_URL_ENCODED" ]; then
-            echo "::error::Could not prepare the database connection URI."
-            exit 1
-          fi
-
-          supabase db dump --db-url "$SUPABASE_DB_URL_ENCODED" -f preview-schema.sql
+          pg_dump --schema-only --no-owner --no-privileges --format=plain --file=preview-schema.sql
 
       - name: Upload schema-only artifact
         uses: actions/upload-artifact@v4
