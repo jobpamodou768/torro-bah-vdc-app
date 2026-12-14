@@ -92,3 +92,22 @@ test("project tables are RLS-protected and clients cannot write directly", () =>
   assert.doesNotMatch(migration, /insert into public\.role_permissions/i);
   assert.match(approvalMigration, /insert into public\.role_permissions/);
 });
+
+
+test("project status is prominent and human-readable after reload", () => {
+  assert.match(client, /research-study-status/);
+  assert.match(client, /Pending Chairperson approval/);
+  assert.match(client, /pending_approval: "Pending Chairperson approval"/);
+  assert.match(css, /research-study-status\{[^}]*font-size:14px[^}]*font-weight:850/);
+});
+
+test("successful project submission shows an accessible receipt before list refresh", () => {
+  assert.match(html, /researchStudyCreationReceipt/);
+  assert.match(html, /Project created successfully/);
+  assert.match(html, /This submission does not authorise fieldwork or respondent data collection/);
+  assert.match(client, /function showStudyCreationReceipt/);
+  assert.match(client, /showStudyCreationReceipt\(\{ code, title, id: data \}\)/);
+  assert.ok(client.indexOf("showStudyCreationReceipt({ code, title, id: data })") < client.indexOf("const refreshed = await loadStudies()"));
+  assert.match(client, /Project submission was recorded successfully, but the list could not refresh/);
+  assert.match(css, /research-study-receipt/);
+});
