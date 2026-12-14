@@ -10,7 +10,8 @@ This test harness runs only against a disposable local Supabase stack in GitHub 
 4. Applies the exact mainline assignment-eligibility, consent-capture row-lock, withdrawal lock-order and current-consent read-scope migrations (202612100016 through 202612100019).
 5. Calls the real consent-capture and withdrawal RPCs through PostgREST.
 6. Verifies anonymous access denial, current-assignment and approved-instrument checks, assignment/authorization lock ordering, own-record consent visibility, cross-enumerator and cross-VDC isolation, revoked/expired fieldwork denial, manager withdrawal after closure and Auditor visibility.
-7. Stops and discards the local stack.
+7. Verifies role separation using named VDC roles in the synthetic fixture: Secretary General can manage the consent register, Auditor retains audit visibility, and Chairperson's fieldwork-authorization permission alone does not grant consent-register read or withdrawal access.
+8. Stops and discards the local stack.
 
 ## Important boundary
 
@@ -22,3 +23,5 @@ Never point this workflow at a hosted or production Supabase project. Do not add
 ## 2026-12-12 mainline port
 
 This harness is now run from a fresh mainline-based pull request and applies all four consent lifecycle migrations in order. It is complementary to the PostgreSQL 17 runtime suite: this one validates real GoTrue JWT identity and PostgREST RLS behavior against a disposable local Supabase stack.
+
+The named-role assertions are intentionally limited to the permission paths needed by this consent lifecycle test. They do not approve or validate the complete Research permission bundle, and they do not replace hosted JWT/PostgREST testing across all Research tables and RPCs.
