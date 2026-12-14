@@ -10,6 +10,7 @@ on:
       - "tests/research-ui-browser.test.mjs"
       - "supabase/migrations/20261209000*.sql"
       - "supabase/migrations/202612100011_research_question_option_identifiers.sql"
+      - "supabase/migrations/202612140002_research_question_branch_rules.sql"
       - "supabase/migrations/202612100014_research_consent_null_input_validation.sql"
       - "supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql"
       - "supabase/migrations/202612100017_research_consent_assignment_row_lock.sql"
@@ -178,10 +179,6 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090009_research_instrument_question_labels.sql
-      - name: Test instrument schema validation and independent approval
-        env:
-          PGPASSWORD: postgres
-        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-instrument-registry-runtime.sql
       - name: Test project submission, approval, rejection and isolation
         env:
           PGPASSWORD: postgres
@@ -205,11 +202,16 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100011_research_question_option_identifiers.sql
+          psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612140002_research_question_branch_rules.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100014_research_consent_null_input_validation.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100016_research_consent_withdrawal_live_assignment_guard.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100017_research_consent_assignment_row_lock.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100018_research_withdrawal_assignment_lock_order.sql
           psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100019_research_consent_read_scope_current_authorization.sql
+      - name: Test adaptive questionnaire schema, branch rules and independent approval
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_project_test -v ON_ERROR_STOP=1 -f tests/research-instrument-registry-runtime.sql
       - name: Test stable option identifiers and server-side answer validation primitives
         env:
           PGPASSWORD: postgres
