@@ -34,8 +34,8 @@ begin
         ('vdc_documents','vdc_documents_select')
       )
       and (
-        replace(coalesce(qual, ''), '(select auth.uid())', '') like '%auth.uid()%'
-        or replace(coalesce(with_check, ''), '(select auth.uid())', '') like '%auth.uid()%'
+        replace(lower(coalesce(qual, '')), '(select auth.uid())', '') like '%auth.uid()%'
+        or replace(lower(coalesce(with_check, '')), '(select auth.uid())', '') like '%auth.uid()%'
       )
   loop
     v_using := case when p.qual is null then null
@@ -81,8 +81,8 @@ begin
         ('vdc_documents','vdc_documents_select')
       )
       and (
-        replace(coalesce(qual, ''), '(select auth.uid())', '') like '%auth.uid()%'
-        or replace(coalesce(with_check, ''), '(select auth.uid())', '') like '%auth.uid()%'
+        replace(lower(coalesce(qual, '')), '(select auth.uid())', '') like '%auth.uid()%'
+        or replace(lower(coalesce(with_check, '')), '(select auth.uid())', '') like '%auth.uid()%'
       )
   ) then
     raise exception 'RLS auth.uid() initplan optimization incomplete';
