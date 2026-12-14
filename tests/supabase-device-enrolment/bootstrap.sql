@@ -45,7 +45,7 @@ alter table public.role_permissions enable row level security;
 grant select, insert, update, delete on public.vdcs, public.permissions, public.user_accounts,
   public.members, public.roles, public.member_role_assignments, public.role_permissions to service_role;
 
-create or replace function public.has_vdc_permission(p_permission_code text,p_vdc_id uuid)
+create or replace function public.has_vdc_permission(requested_permission text,target_vdc_id uuid)
 returns boolean
 language sql stable security definer
 set search_path to ''
@@ -62,13 +62,13 @@ as $function$
       and ua.account_status='active'
       and m.user_id=ua.id
       and m.status='approved'
-      and m.vdc_id=p_vdc_id
-      and a.vdc_id=p_vdc_id
+      and m.vdc_id=target_vdc_id
+      and a.vdc_id=target_vdc_id
       and a.is_active=true
       and a.start_date<=current_date
       and (a.end_date is null or a.end_date>=current_date)
       and r.is_active=true
-      and p.permission_code=p_permission_code
+      and p.permission_code=requested_permission
   );
 $function$;
 grant usage on schema public to authenticated;
@@ -345,13 +345,13 @@ begin
     on i.id=f.instrument_id and i.vdc_id=f.vdc_id and i.study_id=f.study_id
   join public.user_accounts ua on ua.id=a.enumerator_user_id and ua.account_status='active'
   join public.members m on m.id=ua.member_id and m.user_id=ua.id
-  where a.id=p_assignment_id and a.vdc_id=p_vdc_id and a.study_id=p_study_id
+  where a.id=p_assignment_id and a.vdc_id=target_vdc_id and a.study_id=p_study_id
     and a.fieldwork_authorization_id=p_authorization_id and a.enumerator_user_id=p_actor_user_id
     and a.status='active' and current_date between a.assignment_start and a.assignment_end
     and f.status='authorized' and current_date between f.fieldwork_start and f.fieldwork_end
     and s.status in ('approved','active') and i.status='approved'
     and i.approved_by<>i.created_by and i.content_digest=f.instrument_digest
-    and m.status='approved' and m.vdc_id=p_vdc_id
+    and m.status='approved' and m.vdc_id=target_vdc_id
  ) then raise exception using errcode='42501', message='ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED'; end if;
  insert into public.research_device_registrations(
   id,user_id,status,key_version,vdc_id,study_id,fieldwork_authorization_id,assignment_id,
