@@ -190,5 +190,5 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U postgres -d research_binding_test -At -v ON_ERROR_STOP=1 -f scripts/vdc-schema-catalog-inventory.sql \\
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -At -v ON_ERROR_STOP=1 -f scripts/vdc-schema-catalog-inventory.sql \
             | jq -e '(.relations | length) > 0 and (.schemas | length) > 0 and (.security_summary | has("public_tables_without_rls"))' >/dev/null
