@@ -10,8 +10,8 @@ const worker = await readFile(new URL("../preview/sw-v98.js", import.meta.url), 
 test("Research navigation is a separate VDC workspace panel", () => {
   assert.match(html, /data-tab="research" id="researchTab"/);
   assert.match(html, /<section id="research" class="panel"/);
-  assert.match(html, /research-module\.js\?v=16/);
-  assert.match(html, /research-module\.js\?v=16/);
+  assert.match(html, /research-module\.js\?v=18/);
+  assert.match(html, /research-module\.js\?v=18/);
   for (const page of ["overview", "studies", "indicators", "fieldwork", "offline", "devices", "reports", "quality", "ai_workspace", "privacy"]) {
     assert.match(html, new RegExp(`data-research-page="${page}"`));
     assert.match(html, new RegExp(`data-research-panel="${page}"`));
@@ -52,8 +52,10 @@ test("Research access is role and permission gated and project services are back
   assert.match(moduleJs, /research_create_study/);
   assert.match(moduleJs, /researchStudyWorkspace/);
   assert.match(moduleJs, /const client = context\.supabaseClient/);
-  assert.match(moduleJs, /tab\.hidden = !canView/);
-  assert.match(moduleJs, /group\.hidden = !canView/);
+  assert.match(moduleJs, /tab\.hidden = false/);
+  assert.match(moduleJs, /group\.hidden = false/);
+  assert.match(moduleJs, /No research records or actions are enabled/);
+  assert.match(moduleJs, /activeResearchClient = null/);
   assert.match(moduleJs, /availablePages = new Set/);
   assert.match(moduleJs, /granted\.has\("create_research_projects"\)/);
   assert.match(moduleJs, /granted\.has\("collect_research"\)/);
@@ -114,7 +116,7 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 test("PWA worker caches only explicit static assets and never arbitrary same-origin data", () => {
   assert.ok(worker.includes("const STATIC_ASSET_URLS = new Set(FILES.map"));
   assert.ok(worker.includes("|| !STATIC_ASSET_URLS.has(requestUrl.href)) return;"));
-  assert.ok(worker.includes('const CACHE = CACHE_PREFIX + "v130";'));
+  assert.ok(worker.includes('const CACHE = CACHE_PREFIX + "v132";'));
   const guard = worker.indexOf("!STATIC_ASSET_URLS.has(requestUrl.href)");
   const respond = worker.indexOf("event.respondWith", guard);
   assert.ok(guard >= 0 && respond > guard, "non-manifest requests must return before cache handling");
@@ -127,9 +129,9 @@ test("PWA worker caches only explicit static assets and never arbitrary same-ori
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v130"/);
-  assert.match(worker, /research-module\.js\?v=16/);
+  assert.match(worker, /CACHE_PREFIX \+ "v132"/);
+  assert.match(worker, /research-module\.js\?v=18/);
   assert.match(worker, /research-calculation-receipts\.js\?v=1/);
-  assert.match(worker, /research-module\.js\?v=16/);
+  assert.match(worker, /research-module\.js\?v=18/);
   assert.match(app, /sw-v98\.js/);
 });
