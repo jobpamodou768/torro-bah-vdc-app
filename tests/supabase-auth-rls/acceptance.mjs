@@ -313,12 +313,6 @@ const deniedAfterRevocation = await rpc(tokenA, {
 });
 assert.equal(deniedAfterRevocation.response.status, 403, "Enumerator withdrawal must be denied after fieldwork revocation.");
 
-const managerWithdrawal = await rpc(managerToken, {
-  p_vdc_id: vdc, p_consent_id: consentBId,
-  p_scope: "future_and_existing_data_review", p_channel: "participant"
-});
-assert.ok(managerWithdrawal.response.ok, `VDC manager must retain withdrawal capability after fieldwork closure: ${JSON.stringify(managerWithdrawal.data)}`);
-
 const chairpersonRows = await rows("research_participant_consents", chairpersonToken, `select=id&vdc_id=eq.${vdc}`);
 assert.equal(chairpersonRows.length, 0, "Chairperson fieldwork-authorization permission must not grant consent-register access.");
 const chairpersonCannotWithdraw = await rpc(chairpersonToken, {
@@ -326,6 +320,12 @@ const chairpersonCannotWithdraw = await rpc(chairpersonToken, {
   p_scope: "future_collection_only", p_channel: "participant"
 });
 assert.equal(chairpersonCannotWithdraw.response.status, 403, "Chairperson fieldwork-authorization permission must not grant consent-withdrawal authority.");
+
+const managerWithdrawal = await rpc(managerToken, {
+  p_vdc_id: vdc, p_consent_id: consentBId,
+  p_scope: "future_and_existing_data_review", p_channel: "participant"
+});
+assert.ok(managerWithdrawal.response.ok, `VDC manager must retain withdrawal capability after fieldwork closure: ${JSON.stringify(managerWithdrawal.data)}`);
 
 const managerRows = await rows("research_participant_consents", managerToken, `select=id&vdc_id=eq.${vdc}`);
 assert.equal(managerRows.length, 3, "VDC assignment manager must retain VDC-wide consent register access.");
