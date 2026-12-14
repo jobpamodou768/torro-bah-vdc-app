@@ -31,10 +31,11 @@ The active Preview database was inspected without changing the study or authoriz
 - The device sync-batch table contains zero rows, has RLS enabled and is directly readable only through its restricted authenticated read grant.
 - All 31 Research tables have RLS enabled. Eight internal tables have no direct policies and no direct grants to `anon` or `authenticated`.
 - All 75 Research-related functions have an empty locked `search_path`; 49 are SECURITY DEFINER, none is executable by `anon`, and 39 are executable by `authenticated` (subject to the function's own checks).
-- The Preview migration ledger and repository contain 51 Research/security-related migration entries/files. Forty-nine migration slugs match directly; the anonymous-grant hardening migration is present under a different ledger name. One genuine gap remains: repository migration `202612140002_research_question_branch_rules.sql` is not recorded in the Preview ledger.
-- The live `research_validate_question_schema(jsonb)` function does not yet contain the `display_if` branch-rule validation added by that repository migration. The Preview schema therefore does not yet match the repository for adaptive questionnaire branching.
+- The Preview migration ledger and repository contain 51 Research/security-related migration entries/files. Forty-nine migration slugs matched directly before this correction; the anonymous-grant hardening migration is present under a different ledger name.
+- The repository migration `202612140002_research_question_branch_rules.sql` was applied to Preview as migration `research_question_branch_rules` (ledger version `20261214114441`). The live validator now delegates to the retained base validator and enforces ordered `display_if` rules.
+- Read-only function tests against Preview accepted a valid Mason-to-trade branch and rejected both a forward reference and an unknown controlling option. The test used only synthetic JSON; no instrument or response record was created.
 
-These are targeted checks, not a complete canonical schema export or full hosted Auth/JWT/PostgREST acceptance. No attempt was made to apply the missing migration during this read-only review.
+These are targeted checks, not a complete canonical schema export or full hosted Auth/JWT/PostgREST acceptance.
 
 ## Release gates still outstanding
 
