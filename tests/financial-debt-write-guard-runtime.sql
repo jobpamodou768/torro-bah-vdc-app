@@ -7,7 +7,7 @@ create role service_role bypassrls;
 create schema auth;
 create or replace function auth.uid()
 returns uuid language sql stable
-as $ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $;
+as $uid$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $uid$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
@@ -47,7 +47,7 @@ values
   ('20000000-0000-0000-0000-000000000001','payable','loan','Test lender','Draft debt',500,
    '40000000-0000-0000-0000-000000000001');
 
-do $$
+do $test$
 declare caught boolean := false;
 begin
   begin
@@ -72,7 +72,8 @@ begin
       and tablename='financial_debts' and policyname='financial_debts_update') then
     raise exception 'FAIL: obsolete debt update policy remains';
   end if;
-end $$;
+end
+$test$;
 reset role;
 
 -- Trusted backend access is retained; service_role can perform controlled
@@ -87,7 +88,7 @@ update public.financial_debts set status='settled'
 where counterparty_name='Backend lender';
 reset role;
 
-do $$
+do $test$
 begin
   if not has_table_privilege('service_role','public.financial_debts','INSERT')
      or not has_table_privilege('service_role','public.financial_debts','UPDATE')
@@ -97,6 +98,7 @@ begin
   if (select status from public.financial_debts where counterparty_name='Backend lender') <> 'settled' then
     raise exception 'FAIL: trusted backend workflow update did not work';
   end if;
-end $$;
+end
+$test$;
 
 select 'PASS: debt records are draft-only for authenticated creation; direct client mutation is blocked and service_role access is preserved' as result;
