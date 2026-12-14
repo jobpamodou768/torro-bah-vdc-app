@@ -203,7 +203,16 @@ async function startEnrolment(req: Request, dependencies: any) {
       p_expires_at: expiresAt,
     },
   );
-  if (createError || !created?.[0]) throw new Error("DEVICE_ENROLMENT_START_FAILED");
+  if (createError) {
+    // Postgres SQLSTATE 54000 is the deliberate per-user/VDC enrolment cap.
+    // Translate it to the gateway's stable client-facing 429 error without
+    // exposing database error details.
+    if (createError.code === "54000") {
+      throw new Error("DEVICE_ENROLMENT_RATE_LIMITED");
+    }
+    throw new Error("DEVICE_ENROLMENT_START_FAILED");
+  }
+  if (!created?.[0]) throw new Error("DEVICE_ENROLMENT_START_FAILED");
 
   const deviceId = created[0].device_id;
   const challengeId = created[0].challenge_id;
