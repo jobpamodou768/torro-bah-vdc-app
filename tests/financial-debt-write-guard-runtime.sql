@@ -7,7 +7,9 @@ create role service_role bypassrls;
 create schema auth;
 create or replace function auth.uid()
 returns uuid language sql stable
-as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+as $ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $;
+grant usage on schema auth to anon, authenticated, service_role;
+grant execute on function auth.uid() to anon, authenticated, service_role;
 
 create table public.financial_debts (
   id uuid primary key default gen_random_uuid(),
