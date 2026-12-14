@@ -1,4 +1,4 @@
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 
 do $roles$
 begin
@@ -40,7 +40,7 @@ returns integer language sql security definer set search_path=''
 as $fn$ select 1 $fn$;
 grant execute on all functions in schema public to anon;
 
-\\ir ../supabase/migrations/20261214101455_revoke_anon_public_schema_object_grants.sql
+\ir ../supabase/migrations/20261214101455_revoke_anon_public_schema_object_grants.sql
 
 do $assert$
 declare
