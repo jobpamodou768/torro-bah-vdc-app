@@ -131,7 +131,21 @@
       heading.textContent = study.title || "Untitled research project";
       const code = document.createElement("p");
       code.className = "research-study-meta";
-      code.textContent = (study.study_code || "No code") + " · " + (study.status || "unknown");
+      code.textContent = study.study_code || "No project code";
+      const state = document.createElement("p");
+      state.className = "research-study-status";
+      const statusLabels = {
+        pending_approval: "Pending Chairperson approval",
+        approved: "Approved",
+        rejected: "Rejected",
+        active: "Active",
+        paused: "Paused",
+        completed: "Completed",
+        archived: "Archived",
+        draft: "Draft"
+      };
+      state.textContent = statusLabels[study.status] || "Status: " + (study.status || "Unknown");
+      state.dataset.state = study.status || "unknown";
       const purpose = document.createElement("p");
       purpose.textContent = study.purpose || "No purpose recorded.";
       const dates = document.createElement("small");
@@ -139,7 +153,7 @@
         study.start_date ? "Start: " + study.start_date : "",
         study.end_date ? "End: " + study.end_date : ""
       ].filter(Boolean).join(" · ") || "No dates specified";
-      card.append(heading, code, purpose, dates);
+      card.append(heading, code, state, purpose, dates);
 
       if (study.status === "pending_approval"
         && activeResearchPermissions.has("approve_research_projects")
@@ -195,6 +209,20 @@
     );
     status("Research project registry is connected. Respondent data collection remains disabled.", "success");
     return true;
+  }
+
+  function showStudyCreationReceipt({ code, title, id }) {
+    const receipt = document.getElementById("researchStudyCreationReceipt");
+    if (!receipt) return;
+    const reference = document.getElementById("researchStudyReceiptCode");
+    const projectTitle = document.getElementById("researchStudyReceiptTitle");
+    const projectId = document.getElementById("researchStudyReceiptId");
+    if (reference) reference.textContent = code;
+    if (projectTitle) projectTitle.textContent = title;
+    if (projectId) projectId.textContent = typeof id === "string" ? id : "";
+    receipt.hidden = false;
+    receipt.setAttribute("tabindex", "-1");
+    receipt.focus({ preventScroll: false });
   }
 
   function bindStudyCreationForm() {
@@ -264,8 +292,16 @@
           return;
         }
         form.reset();
-        await loadStudies();
-        studiesMessage("Research project submitted and awaiting independent Chairperson approval.", "success");
+        showStudyCreationReceipt({ code, title, id: data });
+        studiesMessage("Project submission was recorded. The project list is being refreshed.", "success");
+        try {
+          const refreshed = await loadStudies();
+          if (!refreshed) {
+            studiesMessage("Project submission was recorded successfully, but the list could not refresh. Use Refresh or reopen the project register.", "warning");
+          }
+        } catch {
+          studiesMessage("Project submission was recorded successfully, but the list could not refresh. Reopen the project register to verify it.", "warning");
+        }
       } catch {
         studiesMessage("A connection error prevented submission. Check the project list before retrying.", "error");
       } finally {
