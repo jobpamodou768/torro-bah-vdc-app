@@ -32,9 +32,7 @@ grant select,insert,update,delete on
   public.vdc_officer_reports to authenticated;
 grant usage,select,update on sequence public.vdc_officer_acl_probe_seq to anon;
 
-create function public.verify_vdc_membership_card(card_token text)
-returns text language sql stable security definer set search_path=''
-as $fn$ select 'VALID'::text $fn$;
+-- The preceding ACL test creates the public QR verifier. Reuse it here.
 create function public.vdc_acl_probe()
 returns integer language sql security definer set search_path=''
 as $fn$ select 1 $fn$;
