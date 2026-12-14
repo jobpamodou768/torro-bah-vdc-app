@@ -282,19 +282,26 @@
     const user = context.user;
     const vdcId = context.vdcId;
     const roleCodes = Array.isArray(context.roleCodes) ? context.roleCodes : [];
-    if (!tab || !panel || !client || !user?.id || !vdcId) {
-      if (tab) tab.hidden = true;
-      if (group) group.hidden = true;
-      return;
-    }
+    if (!tab || !panel) return;
 
     const roles = new Set(roleCodes);
-    // Show the Research entry immediately to recognised governance roles.
-    // Do not make menu visibility wait for a permissions RPC that may be slow.
-    const roleCanView = roleCodes.some(role => visibleRoles.has(role));
-    if (roleCanView) {
-      tab.hidden = false;
-      if (group) group.hidden = false;
+    // The signed-in app calls this only for an active account. Keep the
+    // Research entry discoverable even when VDC context lookup is unavailable;
+    // this is navigation visibility only, never a permission grant.
+    tab.hidden = false;
+    if (group) group.hidden = false;
+
+    if (!client || !user?.id || !vdcId) {
+      // Clear any prior session state and fail closed: no records or actions
+      // may load until authenticated user, VDC and Supabase context are present.
+      activeResearchClient = null;
+      activeResearchVdcId = null;
+      activeResearchUserId = null;
+      activeResearchPermissions = new Set();
+      availablePages = new Set(["overview"]);
+      setPage("overview");
+      status("Research is visible, but this session has not confirmed the VDC membership context. No research records or actions are enabled. Sign out and sign in again; if this continues, the VDC membership link needs administrator attention.", "warning");
+      return;
     }
 
     let granted = new Set();
