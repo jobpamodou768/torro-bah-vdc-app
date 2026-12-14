@@ -75,6 +75,16 @@ async function rows(table, token, query = "select=*", key = anonKey) {
   return data;
 }
 
+async function hasVdcPermission(token, permissionCode, vdcId) {
+  const { response, data } = await request("/rest/v1/rpc/has_vdc_permission", {
+    token,
+    method: "POST",
+    body: { p_permission_code: permissionCode, p_vdc_id: vdcId }
+  });
+  assert.ok(response.ok, `Permission check RPC failed for ${permissionCode}: ${JSON.stringify(data)}`);
+  return data;
+}
+
 async function rpc(token, args) {
   return request("/rest/v1/rpc/research_withdraw_participant_consent", {
     token,
@@ -159,6 +169,17 @@ await insert("member_role_assignments", [
   { id: "d0000000-0000-4000-8000-000000000005", member_id: "c0000000-0000-4000-8000-000000000005", role_id: "b0000000-0000-4000-8000-000000000014", vdc_id: vdcB, is_active: true, start_date: date(-1), end_date: null },
   { id: "d0000000-0000-4000-8000-000000000006", member_id: "c0000000-0000-4000-8000-000000000006", role_id: "b0000000-0000-4000-8000-000000000017", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null }
 ]);
+
+assert.equal(await hasVdcPermission(managerToken, "manage_research_enumerator_assignments", vdc), true,
+  "Secretary General fixture must receive its assigned enumerator-management permission.");
+assert.equal(await hasVdcPermission(chairpersonToken, "authorize_research_fieldwork", vdc), true,
+  "Chairperson fixture must receive its assigned fieldwork-authorization permission.");
+assert.equal(await hasVdcPermission(chairpersonToken, "manage_research_enumerator_assignments", vdc), false,
+  "Chairperson must not inherit Secretary General enumerator-management permission.");
+assert.equal(await hasVdcPermission(auditorToken, "audit_research_history", vdc), true,
+  "Auditor fixture must receive its assigned Research audit permission.");
+assert.equal(await hasVdcPermission(managerToken, "audit_research_history", vdc), false,
+  "Secretary General must not inherit Auditor audit permission.");
 
 await insert("research_studies", [
   { id: study, vdc_id: vdc, status: "approved", created_by: manager.id },
