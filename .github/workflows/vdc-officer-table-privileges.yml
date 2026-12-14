@@ -1,0 +1,42 @@
+name: VDC officer table privilege allowlist
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/20261214100100_restrict_vdc_officer_authenticated_table_privileges.sql"
+      - "tests/vdc-officer-table-privileges-runtime.sql"
+      - ".github/workflows/vdc-officer-table-privileges.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20261214100100_restrict_vdc_officer_authenticated_table_privileges.sql"
+      - "tests/vdc-officer-table-privileges-runtime.sql"
+      - ".github/workflows/vdc-officer-table-privileges.yml"
+
+jobs:
+  postgres-runtime:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: vdc_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d vdc_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Verify officer table privilege allowlist
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d vdc_security_test -v ON_ERROR_STOP=1 -f tests/vdc-officer-table-privileges-runtime.sql
