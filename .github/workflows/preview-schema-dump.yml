@@ -46,8 +46,8 @@ jobs:
           if username == "postgres":
               username = "postgres.vnzqwjzqbijilppzanod"
           # Accept either a raw password or one already URL-encoded in the saved URI.
-password = unquote(password)
-print(f"{scheme}://{username}:{quote(password, safe='')}@{host_and_path}", end="")
+          password = unquote(password)
+          print(f"{scheme}://{username}:{quote(password, safe='')}@{host_and_path}", end="")
           PY
           )"
           export SUPABASE_DB_URL_ENCODED
