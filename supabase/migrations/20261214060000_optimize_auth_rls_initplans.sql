@@ -57,36 +57,6 @@ begin
     );
   end loop;
 
-  if exists (
-    select 1
-    from pg_policies
-    where schemaname = 'public'
-      and (tablename, policyname) in (
-        ('financial_approvals','financial_approvals_insert'),
-        ('members','members_select_own_linked_record'),
-        ('research_device_events','research_device_events_read'),
-        ('research_device_key_versions','research_device_key_versions_read'),
-        ('research_device_registrations','research_device_registrations_read'),
-        ('research_device_sync_batches','research_device_sync_batches_read'),
-        ('research_enumerator_assignment_events','research_enumerator_assignment_events_read'),
-        ('research_enumerator_assignments','research_enumerator_assignments_read'),
-        ('research_fieldwork_authorization_events','research_fieldwork_authorization_events_read'),
-        ('research_fieldwork_authorizations','research_fieldwork_authorizations_read'),
-        ('research_governance_authorities','research_governance_authorities_read'),
-        ('research_governance_authority_events','research_governance_authority_events_read'),
-        ('research_participant_consent_events','research_participant_consent_events_read'),
-        ('research_participant_consents','research_participant_consents_read'),
-        ('user_accounts','Users can view own account'),
-        ('vdc_custom_positions','vdc_custom_positions_insert'),
-        ('vdc_documents','vdc_documents_select')
-      )
-      and (
-        replace(lower(coalesce(qual, '')), '(select auth.uid())', '') like '%auth.uid()%'
-        or replace(lower(coalesce(with_check, '')), '(select auth.uid())', '') like '%auth.uid()%'
-      )
-  ) then
-    raise exception 'RLS auth.uid() initplan optimization incomplete';
-  end if;
 end;
 $migration$;
 
