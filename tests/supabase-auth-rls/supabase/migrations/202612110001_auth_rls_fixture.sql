@@ -49,18 +49,21 @@ on conflict do nothing;
 
 insert into public.permissions(id,permission_code,permission_name) values
  ('a0000000-0000-4000-8000-000000000001','manage_research_enumerator_assignments','Manage Research enumerator assignments'),
- ('a0000000-0000-4000-8000-000000000002','audit_research_history','Audit Research history')
+ ('a0000000-0000-4000-8000-000000000002','audit_research_history','Audit Research history'),
+ ('a0000000-0000-4000-8000-000000000003','authorize_research_fieldwork','Authorize Research fieldwork')
 on conflict(permission_code) do nothing;
 
 insert into public.roles(id,role_code,is_active) values
  ('b0000000-0000-4000-8000-000000000014','research_enumerator',true),
- ('b0000000-0000-4000-8000-000000000015','research_assignment_manager',true),
- ('b0000000-0000-4000-8000-000000000016','research_auditor',true)
+ ('b0000000-0000-4000-8000-000000000015','secretary_general',true),
+ ('b0000000-0000-4000-8000-000000000016','auditor',true),
+ ('b0000000-0000-4000-8000-000000000017','chairperson',true)
 on conflict(role_code) do nothing;
 
 insert into public.role_permissions(role_id,permission_id) values
  ('b0000000-0000-4000-8000-000000000015','a0000000-0000-4000-8000-000000000001'),
- ('b0000000-0000-4000-8000-000000000016','a0000000-0000-4000-8000-000000000002')
+ ('b0000000-0000-4000-8000-000000000016','a0000000-0000-4000-8000-000000000002'),
+ ('b0000000-0000-4000-8000-000000000017','a0000000-0000-4000-8000-000000000003')
 on conflict do nothing;
 
 create or replace function public.has_vdc_permission(p_permission_code text,p_vdc_id uuid)
