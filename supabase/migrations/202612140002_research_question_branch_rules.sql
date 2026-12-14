@@ -61,7 +61,7 @@ begin
 
    if v_parent is null or v_parent->>'type'<>'single_choice'
     or not exists(
-      select 1 from jsonb_array_elements(v_parent->'options') option_item
+      select 1 from jsonb_array_elements(v_parent->'options') as options(option_item)
       where option_item->>'label'=v_value
     ) then return false; end if;
   end if;
