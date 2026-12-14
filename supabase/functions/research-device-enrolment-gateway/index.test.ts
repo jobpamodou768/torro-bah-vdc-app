@@ -192,8 +192,8 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
   const userClient = {
     async rpc(name: string, args: Record<string, unknown>) {
       if (name !== "has_vdc_permission"
-        || args.p_permission_code !== "collect_research"
-        || args.p_vdc_id !== VDC_ID) throw new Error("UNEXPECTED_PERMISSION_RPC");
+        || args.requested_permission !== "collect_research"
+        || args.target_vdc_id !== VDC_ID) throw new Error("UNEXPECTED_PERMISSION_RPC");
       return { data: canCollect, error: null };
     },
     auth: {
