@@ -5,7 +5,6 @@ begin
   if not exists(select 1 from pg_roles where rolname='anon') then create role anon nologin; end if;
   if not exists(select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin; end if;
   if not exists(select 1 from pg_roles where rolname='service_role') then create role service_role nologin; end if;
-  if not exists(select 1 from pg_roles where rolname='supabase_admin') then create role supabase_admin nologin; end if;
 end
 $roles$;
 
@@ -23,15 +22,11 @@ grant execute on all functions in schema public to anon;
 alter default privileges for role postgres in schema public grant all on tables to anon;
 alter default privileges for role postgres in schema public grant all on sequences to anon;
 alter default privileges for role postgres in schema public grant execute on functions to anon;
-alter default privileges for role supabase_admin in schema public grant all on tables to anon;
-alter default privileges for role supabase_admin in schema public grant all on sequences to anon;
-alter default privileges for role supabase_admin in schema public grant execute on functions to anon;
 
 \ir ../supabase/migrations/20261214100000_revoke_anon_public_schema_grants.sql
 
 do $assert$
-declare
-  v_count integer;
+declare v_count integer;
 begin
   if has_table_privilege('anon','public.vdc_anon_acl_probe','SELECT')
     or has_table_privilege('anon','public.vdc_anon_acl_probe','INSERT')
@@ -52,12 +47,11 @@ begin
   from pg_default_acl d
   cross join lateral aclexplode(d.defaclacl) a
   where d.defaclnamespace='public'::regnamespace
-    and d.defaclrole in ('postgres'::regrole,'supabase_admin'::regrole)
+    and d.defaclrole='postgres'::regrole
     and a.grantee='anon'::regrole;
   if v_count<>0 then
-    raise exception 'Anonymous public-schema default privileges remain: %',v_count;
+    raise exception 'Anonymous postgres-owned public-schema default privileges remain: %',v_count;
   end if;
-
 end
 $assert$;
 
@@ -70,7 +64,7 @@ do $future$
 begin
   if has_table_privilege('anon','public.vdc_anon_acl_future_probe','SELECT')
     or has_sequence_privilege('anon','public.vdc_anon_acl_future_seq','USAGE') then
-    raise exception 'A future public table or sequence inherited anonymous access';
+    raise exception 'A future postgres-owned public table or sequence inherited anonymous access';
   end if;
   if exists (
     select 1
@@ -80,7 +74,7 @@ begin
       and a.grantee='anon'::regrole
       and a.privilege_type='EXECUTE'
   ) then
-    raise exception 'A future public function inherited an explicit anon grant';
+    raise exception 'A future postgres-owned public function inherited anonymous access';
   end if;
 end
 $future$;

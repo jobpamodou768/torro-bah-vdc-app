@@ -63,6 +63,7 @@ on:
       - "tests/research-postgres-real-permission-engine.sql"
       - "tests/research-governance-runtime.sql"
       - "tests/fixtures/research-governance-roles.sql"
+      - "docs/research/RELEASE-ACCEPTANCE-STATUS-2026-12-14.md"
       - ".github/workflows/research-project-creation.yml"
   workflow_dispatch:
 

@@ -75,6 +75,16 @@ async function rows(table, token, query = "select=*", key = anonKey) {
   return data;
 }
 
+async function hasVdcPermission(token, permissionCode, vdcId) {
+  const { response, data } = await request("/rest/v1/rpc/has_vdc_permission", {
+    token,
+    method: "POST",
+    body: { p_permission_code: permissionCode, p_vdc_id: vdcId }
+  });
+  assert.ok(response.ok, `Permission check RPC failed for ${permissionCode}: ${JSON.stringify(data)}`);
+  return data;
+}
+
 async function rpc(token, args) {
   return request("/rest/v1/rpc/research_withdraw_participant_consent", {
     token,
@@ -119,9 +129,10 @@ const enumeratorA = await createUser("enumerator-a");
 const enumeratorB = await createUser("enumerator-b");
 const manager = await createUser("manager");
 const auditor = await createUser("auditor");
+const chairperson = await createUser("chairperson");
 const otherVdcEnumerator = await createUser("other-vdc-enumerator");
-const [tokenA, tokenB, managerToken, auditorToken, otherVdcToken] = await Promise.all([
-  signIn(enumeratorA), signIn(enumeratorB), signIn(manager), signIn(auditor), signIn(otherVdcEnumerator)
+const [tokenA, tokenB, managerToken, auditorToken, chairpersonToken, otherVdcToken] = await Promise.all([
+  signIn(enumeratorA), signIn(enumeratorB), signIn(manager), signIn(auditor), signIn(chairperson), signIn(otherVdcEnumerator)
 ]);
 
 const anonymousRead = await request(`/rest/v1/research_participant_consents?select=id`, { key: anonKey, token: anonKey });
@@ -139,22 +150,49 @@ await insert("members", [
   { id: "c0000000-0000-4000-8000-000000000002", user_id: enumeratorB.id, status: "approved", vdc_id: vdc },
   { id: "c0000000-0000-4000-8000-000000000003", user_id: manager.id, status: "approved", vdc_id: vdc },
   { id: "c0000000-0000-4000-8000-000000000004", user_id: auditor.id, status: "approved", vdc_id: vdc },
-  { id: "c0000000-0000-4000-8000-000000000005", user_id: otherVdcEnumerator.id, status: "approved", vdc_id: vdcB }
+  { id: "c0000000-0000-4000-8000-000000000005", user_id: otherVdcEnumerator.id, status: "approved", vdc_id: vdcB },
+  { id: "c0000000-0000-4000-8000-000000000006", user_id: chairperson.id, status: "approved", vdc_id: vdc }
 ]);
 await insert("user_accounts", [
   { id: enumeratorA.id, member_id: "c0000000-0000-4000-8000-000000000001", account_status: "active" },
   { id: enumeratorB.id, member_id: "c0000000-0000-4000-8000-000000000002", account_status: "active" },
   { id: manager.id, member_id: "c0000000-0000-4000-8000-000000000003", account_status: "active" },
   { id: auditor.id, member_id: "c0000000-0000-4000-8000-000000000004", account_status: "active" },
-  { id: otherVdcEnumerator.id, member_id: "c0000000-0000-4000-8000-000000000005", account_status: "active" }
+  { id: otherVdcEnumerator.id, member_id: "c0000000-0000-4000-8000-000000000005", account_status: "active" },
+  { id: chairperson.id, member_id: "c0000000-0000-4000-8000-000000000006", account_status: "active" }
 ]);
 await insert("member_role_assignments", [
   { id: "d0000000-0000-4000-8000-000000000001", member_id: "c0000000-0000-4000-8000-000000000001", role_id: "b0000000-0000-4000-8000-000000000014", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null },
   { id: "d0000000-0000-4000-8000-000000000002", member_id: "c0000000-0000-4000-8000-000000000002", role_id: "b0000000-0000-4000-8000-000000000014", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null },
   { id: "d0000000-0000-4000-8000-000000000003", member_id: "c0000000-0000-4000-8000-000000000003", role_id: "b0000000-0000-4000-8000-000000000015", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null },
   { id: "d0000000-0000-4000-8000-000000000004", member_id: "c0000000-0000-4000-8000-000000000004", role_id: "b0000000-0000-4000-8000-000000000016", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null },
-  { id: "d0000000-0000-4000-8000-000000000005", member_id: "c0000000-0000-4000-8000-000000000005", role_id: "b0000000-0000-4000-8000-000000000014", vdc_id: vdcB, is_active: true, start_date: date(-1), end_date: null }
+  { id: "d0000000-0000-4000-8000-000000000005", member_id: "c0000000-0000-4000-8000-000000000005", role_id: "b0000000-0000-4000-8000-000000000014", vdc_id: vdcB, is_active: true, start_date: date(-1), end_date: null },
+  { id: "d0000000-0000-4000-8000-000000000006", member_id: "c0000000-0000-4000-8000-000000000006", role_id: "b0000000-0000-4000-8000-000000000017", vdc_id: vdc, is_active: true, start_date: date(-1), end_date: null }
 ]);
+
+const expectedRolePermissions = [
+  [managerToken, ["create_research_projects", "manage_research_enumerator_assignments", "manage_research_governance", "manage_research_indicators", "manage_research_instruments", "request_research_fieldwork"]],
+  [chairpersonToken, ["approve_research_instruments", "approve_research_projects", "authorize_research_fieldwork", "review_research_indicators"]],
+  [auditorToken, ["audit_research_history"]]
+];
+for (const [roleToken, permissions] of expectedRolePermissions) {
+  for (const permissionCode of permissions) {
+    assert.equal(await hasVdcPermission(roleToken, permissionCode, vdc), true,
+      `Named-role fixture must receive its mapped permission: ${permissionCode}`);
+  }
+}
+const roleSeparationChecks = [
+  [managerToken, "audit_research_history"],
+  [managerToken, "authorize_research_fieldwork"],
+  [chairpersonToken, "manage_research_enumerator_assignments"],
+  [chairpersonToken, "manage_research_instruments"],
+  [auditorToken, "manage_research_enumerator_assignments"],
+  [auditorToken, "approve_research_projects"]
+];
+for (const [roleToken, forbiddenPermission] of roleSeparationChecks) {
+  assert.equal(await hasVdcPermission(roleToken, forbiddenPermission, vdc), false,
+    `Role must not inherit an unrelated Research permission: ${forbiddenPermission}`);
+}
 
 await insert("research_studies", [
   { id: study, vdc_id: vdc, status: "approved", created_by: manager.id },
@@ -274,6 +312,14 @@ const deniedAfterRevocation = await rpc(tokenA, {
   p_scope: "future_collection_only", p_channel: "participant"
 });
 assert.equal(deniedAfterRevocation.response.status, 403, "Enumerator withdrawal must be denied after fieldwork revocation.");
+
+const chairpersonRows = await rows("research_participant_consents", chairpersonToken, `select=id&vdc_id=eq.${vdc}`);
+assert.equal(chairpersonRows.length, 0, "Chairperson fieldwork-authorization permission must not grant consent-register access.");
+const chairpersonCannotWithdraw = await rpc(chairpersonToken, {
+  p_vdc_id: vdc, p_consent_id: consentBId,
+  p_scope: "future_collection_only", p_channel: "participant"
+});
+assert.equal(chairpersonCannotWithdraw.response.status, 403, "Chairperson fieldwork-authorization permission must not grant consent-withdrawal authority.");
 
 const managerWithdrawal = await rpc(managerToken, {
   p_vdc_id: vdc, p_consent_id: consentBId,

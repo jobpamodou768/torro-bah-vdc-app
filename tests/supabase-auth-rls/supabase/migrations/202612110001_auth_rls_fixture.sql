@@ -49,18 +49,37 @@ on conflict do nothing;
 
 insert into public.permissions(id,permission_code,permission_name) values
  ('a0000000-0000-4000-8000-000000000001','manage_research_enumerator_assignments','Manage Research enumerator assignments'),
- ('a0000000-0000-4000-8000-000000000002','audit_research_history','Audit Research history')
+ ('a0000000-0000-4000-8000-000000000002','audit_research_history','Audit Research history'),
+ ('a0000000-0000-4000-8000-000000000003','authorize_research_fieldwork','Authorize Research fieldwork'),
+ ('a0000000-0000-4000-8000-000000000004','create_research_projects','Create Research projects'),
+ ('a0000000-0000-4000-8000-000000000005','manage_research_governance','Manage Research governance'),
+ ('a0000000-0000-4000-8000-000000000006','manage_research_indicators','Manage Research indicators'),
+ ('a0000000-0000-4000-8000-000000000007','manage_research_instruments','Manage Research instruments'),
+ ('a0000000-0000-4000-8000-000000000008','request_research_fieldwork','Request Research fieldwork'),
+ ('a0000000-0000-4000-8000-000000000009','approve_research_instruments','Approve Research instruments'),
+ ('a0000000-0000-4000-8000-000000000010','approve_research_projects','Approve Research projects'),
+ ('a0000000-0000-4000-8000-000000000011','review_research_indicators','Review Research indicators')
 on conflict(permission_code) do nothing;
 
 insert into public.roles(id,role_code,is_active) values
  ('b0000000-0000-4000-8000-000000000014','research_enumerator',true),
- ('b0000000-0000-4000-8000-000000000015','research_assignment_manager',true),
- ('b0000000-0000-4000-8000-000000000016','research_auditor',true)
+ ('b0000000-0000-4000-8000-000000000015','secretary_general',true),
+ ('b0000000-0000-4000-8000-000000000016','auditor',true),
+ ('b0000000-0000-4000-8000-000000000017','chairperson',true)
 on conflict(role_code) do nothing;
 
 insert into public.role_permissions(role_id,permission_id) values
  ('b0000000-0000-4000-8000-000000000015','a0000000-0000-4000-8000-000000000001'),
- ('b0000000-0000-4000-8000-000000000016','a0000000-0000-4000-8000-000000000002')
+ ('b0000000-0000-4000-8000-000000000016','a0000000-0000-4000-8000-000000000002'),
+ ('b0000000-0000-4000-8000-000000000017','a0000000-0000-4000-8000-000000000003'),
+ ('b0000000-0000-4000-8000-000000000015','a0000000-0000-4000-8000-000000000004'),
+ ('b0000000-0000-4000-8000-000000000015','a0000000-0000-4000-8000-000000000005'),
+ ('b0000000-0000-4000-8000-000000000015','a0000000-0000-4000-8000-000000000006'),
+ ('b0000000-0000-4000-8000-000000000015','a0000000-0000-4000-8000-000000000007'),
+ ('b0000000-0000-4000-8000-000000000015','a0000000-0000-4000-8000-000000000008'),
+ ('b0000000-0000-4000-8000-000000000017','a0000000-0000-4000-8000-000000000009'),
+ ('b0000000-0000-4000-8000-000000000017','a0000000-0000-4000-8000-000000000010'),
+ ('b0000000-0000-4000-8000-000000000017','a0000000-0000-4000-8000-000000000011')
 on conflict do nothing;
 
 create or replace function public.has_vdc_permission(p_permission_code text,p_vdc_id uuid)
