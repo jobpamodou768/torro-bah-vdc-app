@@ -71,3 +71,15 @@ The following remain separate gates and must not be marked complete merely becau
 This acceptance record does not create another study, questionnaire, instrument, fieldwork request, enumerator assignment or participant record. It does not alter the approved status of `TB-RESEARCH-001`, issue or revoke a fieldwork authorization, deploy an Edge Function, enable respondent collection, activate offline synchronization or publish statistics. One narrowly scoped hosted Preview migration was applied to correct adaptive questionnaire branch validation; this is not a production deployment or fieldwork authorization.
 
 The Chairperson's project approval is only project-level approval. Fieldwork remains separately gated by an independently approved request, approved instrument/version binding, enumerator eligibility and consent safeguards. CI success is not governance authorization.
+
+
+## Additional anonymous default-privilege reconciliation — 2026-12-14
+
+A complete catalog query identified schema-scoped default ACLs that were not represented by the earlier current-object grant check. Preview had zero direct `anon` grants on public tables, but `postgres` and the Supabase-managed `supabase_admin` owner each retained default grants for future public tables, sequences, and functions.
+
+- Updated the repository hardening migration and runtime test to target the application migration owner, `postgres`, only. The connected Preview database role is not a member of `supabase_admin`, so attempting to alter that managed owner's defaults would fail; no attempt was made to elevate privileges or change managed-role ownership.
+- Added and applied `20261214130000_revoke_anon_postgres_public_defaults.sql` to Preview. Preview ledger version: `20261214122057`.
+- Verified after application: zero `anon` default ACL entries for `postgres` in schema `public`; zero direct `anon` public-table grants; the intentionally public `verify_vdc_membership_card(text)` function remains executable by `anon`.
+- Remaining boundary: `supabase_admin`-owned schema-scoped defaults remain because this project connection cannot administer that managed role. These are not application migration defaults and were left untouched. This limitation remains documented for release review; it is not represented as fully closed.
+
+The catalog inventory is still not a canonical `pg_dump --schema-only` export. No application rows, respondent data, consent records, or fieldwork records were created or changed.
