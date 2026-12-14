@@ -15,7 +15,7 @@
 .research-progress-item small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
 .research-locked-note{border:1px dashed #c9d5cd;background:#f8faf8;border-radius:10px;padding:13px;margin:12px 0;color:var(--muted);font-size:13px}
 .research-page h3{margin-top:10px}
-@media(max-width:560px){.research-overview-grid{grid-template-columns:1fr}.research-module-status{font-size:12px}}
+@media(max-width:560px){.research-overview-grid{grid-template-columns:1fr}.research-module-status{font-size:14px;min-height:46px;padding:13px 15px}}
 
 .research-study-form{display:grid;gap:9px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:15px;margin:14px 0}
 .research-study-form h3{margin:0}
