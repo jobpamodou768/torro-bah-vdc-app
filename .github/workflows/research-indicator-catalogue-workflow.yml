@@ -9,6 +9,7 @@ on:
       - "feature/research-quality-assessment-receipts-2026-12-12"
       - "feature/research-quality-receipt-ui-2026-12-12"
       - "feature/research-source-evidence-review-2026-12-12"
+      - "security/research-device-enrolment-rate-limit-2026-12-12"
     paths:
       - "supabase/migrations/202612080001_research_project_creation.sql"
       - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
@@ -17,9 +18,25 @@ on:
       - "supabase/migrations/202612120003_research_indicator_family_retirement_concurrency_guard.sql"
       - "supabase/migrations/202612120004_research_indicator_small_cell_threshold_guard.sql"
       - "supabase/migrations/202612120005_research_calculation_draft_persistence.sql"
+      - "supabase/migrations/202612110001_research_device_sync_persistence.sql"
+      - "supabase/migrations/202612110002_research_device_enrolment_rpc.sql"
+      - "supabase/migrations/202612110006_research_device_manager_rls_alignment.sql"
+      - "supabase/migrations/202612110007_research_sync_challenge_key_version.sql"
+      - "supabase/migrations/202612110008_research_device_key_rotation_registry.sql"
+      - "supabase/migrations/202612110009_research_device_key_rotation_activation.sql"
+      - "supabase/migrations/202612120001_research_device_enrolment_rate_limit_serialization.sql"
+      - "tests/research-device-enrolment-foundation-runtime.sql"
       - "supabase/migrations/202612120006_research_indicator_quality_policy_guard.sql"
       - "supabase/migrations/202612120007_research_calculation_quality_receipts.sql"
       - "supabase/migrations/202612120008_research_calculation_source_evidence_review.sql"
+      - "supabase/migrations/202612110001_research_device_sync_persistence.sql"
+      - "supabase/migrations/202612110002_research_device_enrolment_rpc.sql"
+      - "supabase/migrations/202612110006_research_device_manager_rls_alignment.sql"
+      - "supabase/migrations/202612110007_research_sync_challenge_key_version.sql"
+      - "supabase/migrations/202612110008_research_device_key_rotation_registry.sql"
+      - "supabase/migrations/202612110009_research_device_key_rotation_activation.sql"
+      - "supabase/migrations/202612120001_research_device_enrolment_rate_limit_serialization.sql"
+      - "tests/research-device-enrolment-foundation-runtime.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
       - "tests/research-governance-authority-runtime.sql"
@@ -34,6 +51,7 @@ on:
       - "feature/research-quality-receipt-ui-2026-12-12"
       - "feature/research-source-evidence-review-2026-12-12"
       - "feature/research-quality-policy-enforcement-2026-12-12"
+      - "feature/research-device-restart-recovery-2026-12-12"
     paths:
       - "supabase/migrations/202612080001_research_project_creation.sql"
       - "supabase/migrations/202612080002_research_project_separation_of_duties.sql"
@@ -122,6 +140,17 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090012_research_delegate_capability_scope.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090013_research_delegate_authority_read_scope.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql
+      - name: Apply Research device enrolment and key lifecycle migrations
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110001_research_device_sync_persistence.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110002_research_device_enrolment_rpc.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110006_research_device_manager_rls_alignment.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110007_research_sync_challenge_key_version.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110008_research_device_key_rotation_registry.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612110009_research_device_key_rotation_activation.sql
+          psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612120001_research_device_enrolment_rate_limit_serialization.sql
       - name: Apply indicator catalogue migrations
         env:
           PGPASSWORD: postgres
@@ -151,3 +180,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f tests/research-indicator-catalogue-workflow-runtime.sql
+      - name: Test Research device enrolment, concurrency and revocation runtime
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f tests/research-device-enrolment-foundation-runtime.sql
