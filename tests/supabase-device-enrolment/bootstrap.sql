@@ -330,8 +330,9 @@ create or replace function public.research_start_device_enrolment(
 language plpgsql security definer set search_path=''
 as $function$
 declare
- d_id uuid := gen_random_uuid();
- c_id uuid := gen_random_uuid();
+ d_id uuid;
+ c_id uuid;
+ v_existing public.research_device_registrations%rowtype;
 begin
  if coalesce(auth.role(),'') <> 'service_role' then
   raise exception using errcode='42501', message='GATEWAY_ONLY';
@@ -353,15 +354,62 @@ begin
     and i.approved_by<>i.created_by and i.content_digest=f.instrument_digest
     and m.status='approved' and m.vdc_id=p_vdc_id
  ) then raise exception using errcode='42501', message='ACTIVE_APPROVED_FIELDWORK_ASSIGNMENT_REQUIRED'; end if;
- insert into public.research_device_registrations(
-  id,user_id,status,key_version,vdc_id,study_id,fieldwork_authorization_id,assignment_id,
-  device_label,platform,key_algorithm,public_key_jwk,public_key_fingerprint,
-  proof_algorithm,proof_signing_public_key_jwk,proof_signing_fingerprint,assurance_level
- ) values(
-  d_id,p_actor_user_id,'pending_proof',1,p_vdc_id,p_study_id,p_authorization_id,p_assignment_id,
-  btrim(p_device_label),p_platform,'ECDH-P256',p_agreement_public_jwk,p_agreement_fingerprint,
-  'ECDSA-P256-SHA256',p_signing_public_jwk,p_signing_fingerprint,'browser_non_hardware'
+
+ -- Mirror the production transaction lock and rolling per-user/VDC limit.
+ perform pg_advisory_xact_lock(
+  hashtextextended(p_actor_user_id::text || ':' || p_vdc_id::text, 0)
  );
+ if (select count(*) from public.research_device_enrolment_challenges c
+  where c.user_id=p_actor_user_id and c.vdc_id=p_vdc_id
+   and c.created_at>now()-interval '1 hour')>=5 then
+  raise exception using errcode='54000',message='DEVICE_ENROLMENT_RATE_LIMITED';
+ end if;
+
+ select d.* into v_existing
+ from public.research_device_registrations d
+ where d.vdc_id=p_vdc_id and d.user_id=p_actor_user_id
+  and d.study_id=p_study_id and d.assignment_id=p_assignment_id
+  and d.public_key_fingerprint=p_agreement_fingerprint
+  and d.proof_signing_fingerprint=p_signing_fingerprint
+ for update;
+ if found then
+  if v_existing.status<>'pending_proof' then
+   raise exception using errcode='55000',message='DEVICE_KEY_ALREADY_REGISTERED';
+  end if;
+  d_id:=v_existing.id;
+  update public.research_device_registrations
+   set device_label=btrim(p_device_label),platform=p_platform
+   where id=d_id;
+ else
+  if exists(
+   select 1 from public.research_device_registrations d
+   where d.vdc_id=p_vdc_id and d.user_id=p_actor_user_id
+    and d.study_id=p_study_id and d.assignment_id=p_assignment_id
+    and (d.public_key_fingerprint=p_agreement_fingerprint
+      or d.proof_signing_fingerprint=p_signing_fingerprint)
+  ) then
+   raise exception using errcode='55000',message='DEVICE_KEY_ALREADY_REGISTERED';
+  end if;
+  d_id:=gen_random_uuid();
+  insert into public.research_device_registrations(
+   id,user_id,status,key_version,vdc_id,study_id,fieldwork_authorization_id,assignment_id,
+   device_label,platform,key_algorithm,public_key_jwk,public_key_fingerprint,
+   proof_algorithm,proof_signing_public_key_jwk,proof_signing_fingerprint,assurance_level
+  ) values(
+   d_id,p_actor_user_id,'pending_proof',1,p_vdc_id,p_study_id,p_authorization_id,p_assignment_id,
+   btrim(p_device_label),p_platform,'ECDH-P256',p_agreement_public_jwk,p_agreement_fingerprint,
+   'ECDSA-P256-SHA256',p_signing_public_jwk,p_signing_fingerprint,'browser_non_hardware'
+  );
+ end if;
+
+ if exists(
+  select 1 from public.research_device_enrolment_challenges c
+  where c.device_registration_id=d_id and c.consumed_at is null and c.expires_at>now()
+ ) then
+  raise exception using errcode='55000',message='DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE';
+ end if;
+
+ c_id:=gen_random_uuid();
  insert into public.research_device_enrolment_challenges(
   id,vdc_id,user_id,study_id,assignment_id,device_registration_id,
   signing_fingerprint,agreement_fingerprint,nonce_sha256,expires_at
