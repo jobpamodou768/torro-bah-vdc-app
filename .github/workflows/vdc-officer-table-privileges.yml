@@ -11,6 +11,8 @@ on:
       - "tests/finance-member-identity-binding-runtime.sql"
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "tests/legacy-financial-approval-separation-runtime.sql"
+      - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - "tests/financial-debt-write-guard-runtime.sql"
       - ".github/workflows/vdc-officer-table-privileges.yml"
   push:
     branches: [main]
