@@ -388,4 +388,27 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     throw new Error(`DEVICE_REVOCATION_NOT_PERSISTED:${revokedDeviceState.status}:${JSON.stringify(revokedDeviceRows)}`);
   }
 
+  // Exercise the per-user/VDC hourly cap under concurrent requests. One
+  // challenge already exists from the enrolment lifecycle above, so only
+  // four of these five distinct device requests may be accepted.
+  const concurrentStarts = await Promise.all(Array.from({ length: 5 }, async (_, index) => {
+    const concurrentKeys = await generateResearchDeviceKeyPairs(crypto);
+    return await handler(new Request(`${url}/functions/v1/research-device-enrolment-gateway/enrolment/start`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${session.access_token}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        vdc_id: vdcId, study_id: enrolStudyId,
+        fieldwork_authorization_id: enrolAuthorizationId, assignment_id: enrolAssignmentId,
+        device_label: `Synthetic concurrent rate-limit device ${index + 1}`, platform: "android",
+        signing_public_jwk: concurrentKeys.signingPublicJwk,
+        agreement_public_jwk: concurrentKeys.agreementPublicJwk,
+      }),
+    }));
+  }));
+  const acceptedConcurrentStarts = concurrentStarts.filter((item) => item.status === 201).length;
+  const rateLimitedConcurrentStarts = concurrentStarts.filter((item) => item.status === 429).length;
+  if (acceptedConcurrentStarts !== 4 || rateLimitedConcurrentStarts !== 1) {
+    throw new Error(`CONCURRENT_ENROLMENT_RATE_LIMIT_NOT_ATOMIC:accepted=${acceptedConcurrentStarts}:limited=${rateLimitedConcurrentStarts}:statuses=${concurrentStarts.map((item) => item.status).join(",")}`);
+  }
+
 });
