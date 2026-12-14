@@ -46,6 +46,7 @@ on:
       - "supabase/migrations/202612120006_research_indicator_quality_policy_guard.sql"
       - "supabase/migrations/202612120007_research_calculation_quality_receipts.sql"
       - "supabase/migrations/202612120008_research_calculation_source_evidence_review.sql"
+      - "supabase/migrations/202612130001_research_indicator_separation_of_duties.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
       - "tests/research-governance-authority-runtime.sql"
@@ -156,6 +157,10 @@ jobs:
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100010_research_question_privacy_classification.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100011_research_question_option_identifiers.sql
           psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612100012_revoke_research_authority_trigger_execute.sql
+      - name: Apply indicator author and reviewer role separation
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d research_indicator_workflow_test -v ON_ERROR_STOP=1 -f supabase/migrations/202612130001_research_indicator_separation_of_duties.sql
       - name: Test indicator schema and source-binding safeguards
         env:
           PGPASSWORD: postgres
