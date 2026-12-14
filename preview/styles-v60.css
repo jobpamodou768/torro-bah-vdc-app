@@ -1091,3 +1091,13 @@ button{white-space:normal;overflow-wrap:anywhere}
  .application-status-chip,
  .signed-in-status{min-height:32px;padding:7px 11px;font-size:13px}
 }
+
+/* Membership status chips: override legacy #membership rules with the same scope. */
+#membership .membership-application-status{
+ display:inline-flex;align-items:center;justify-content:center;
+ min-height:32px;padding:7px 11px;border:1px solid #cbd8d0;border-radius:999px;
+ font-size:13px;line-height:1.25;font-weight:850;white-space:normal;overflow-wrap:anywhere;
+}
+#membership .membership-application-status.status-pending{background:#fff3d9;border-color:#e8d2a4;color:#704b08}
+#membership .membership-application-status.status-rejected{background:#fff0ee;border-color:#e8b8b2;color:#85251f}
+#membership .membership-application-status.status-approved{background:#e8f5eb;border-color:#b9d4c2;color:#145b35}
