@@ -23,7 +23,7 @@ alter default privileges for role postgres in schema public grant all on tables 
 alter default privileges for role postgres in schema public grant all on sequences to anon;
 alter default privileges for role postgres in schema public grant execute on functions to anon;
 
-\\ir ../supabase/migrations/20261214100000_revoke_anon_public_schema_grants.sql
+\ir ../supabase/migrations/20261214100000_revoke_anon_public_schema_grants.sql
 
 do $assert$
 declare v_count integer;
