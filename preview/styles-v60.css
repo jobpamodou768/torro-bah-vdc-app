@@ -1041,3 +1041,53 @@ button{white-space:normal;overflow-wrap:anywhere}
 [role="status"]:not(.action-feedback-banner):not(.research-study-receipt){line-height:1.5}
 .action-feedback-banner .feedback-copy{font-size:16px;line-height:1.5}
 @media(max-width:560px){.notice{font-size:15px;padding:14px;line-height:1.5}.action-feedback-banner{padding:13px;gap:9px}.action-feedback-banner .feedback-copy{font-size:15px}}
+
+
+/* Unified, high-visibility status indicators across app modules.
+   Scoped to existing status components; does not style generic labels or buttons. */
+.appointment-status,
+.membership-application-status,
+.application-status-chip,
+.signed-in-status{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-height:30px;
+ padding:6px 11px;
+ border:1px solid #cbd8d0;
+ border-radius:999px;
+ font-size:13px;
+ line-height:1.25;
+ font-weight:850;
+ letter-spacing:.01em;
+ white-space:normal;
+ overflow-wrap:anywhere;
+}
+.appointment-status.is-pending,
+.membership-application-status.status-pending,
+.application-status-chip.status-pending,
+.application-status-chip.status-open{
+ background:#fff3d9;
+ border-color:#e8d2a4;
+ color:#704b08;
+}
+.membership-application-status.status-rejected,
+.application-status-chip.status-rejected{
+ background:#fff0ee;
+ border-color:#e8b8b2;
+ color:#85251f;
+}
+.membership-application-status.status-approved,
+.application-status-chip.status-approved,
+.application-status-chip.status-filled,
+.application-status-chip.status-closed{
+ background:#e8f5eb;
+ border-color:#b9d4c2;
+ color:#145b35;
+}
+@media(max-width:560px){
+ .appointment-status,
+ .membership-application-status,
+ .application-status-chip,
+ .signed-in-status{min-height:32px;padding:7px 11px;font-size:13px}
+}
