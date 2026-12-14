@@ -50,6 +50,33 @@ begin
   raise exception 'Question without readable wording was accepted';
  exception when sqlstate '22023' then null;
  end;
+ -- Adaptive branch validation: Mason reveals the trade-specific path.
+ perform public.research_create_instrument(v_vdc,v_study,'TB-BRANCH-01','1.0',
+  'Synthetic adaptive occupation questionnaire','Synthetic branching test; no respondent answers are collected.',
+  '[
+   {"id":"occupation","label":"What is the person occupation?","type":"single_choice","required":true,"options":["Mason","Farmer","Trader"]},
+   {"id":"construction_trade","label":"Which construction trade do you practise?","type":"single_choice","required":true,"options":["Block laying","Plastering","Roofing"],"display_if":{"question_id":"occupation","operator":"equals","value":"Mason"}}
+  ]'::jsonb);
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'TB-BRANCH-BAD','1.0',
+   'Invalid forward branch','A branch must never depend on a question that appears later.',
+   '[
+    {"id":"construction_trade","label":"Which construction trade do you practise?","type":"single_choice","required":true,"options":["Block laying","Plastering"],"display_if":{"question_id":"occupation","operator":"equals","value":"Mason"}},
+    {"id":"occupation","label":"What is the person occupation?","type":"single_choice","required":true,"options":["Mason","Farmer"]}
+   ]'::jsonb);
+  raise exception 'Forward questionnaire branch was accepted';
+ exception when sqlstate '22023' then null;
+ end;
+ begin
+  perform public.research_create_instrument(v_vdc,v_study,'TB-BRANCH-BAD2','1.0',
+   'Invalid branch answer','A branch answer must be one of the controlling question options.',
+   '[
+    {"id":"occupation","label":"What is the person occupation?","type":"single_choice","required":true,"options":["Mason","Farmer"]},
+    {"id":"construction_trade","label":"Which construction trade do you practise?","type":"single_choice","required":true,"options":["Block laying","Plastering"],"display_if":{"question_id":"occupation","operator":"equals","value":"Doctor"}}
+   ]'::jsonb);
+  raise exception 'Unknown questionnaire branch answer was accepted';
+ exception when sqlstate '22023' then null;
+ end;
  perform public.research_submit_instrument(v_vdc,v_instrument);
  select count(*) into v_count from public.research_instruments where id=v_instrument and status='submitted';
  if v_count<>1 then raise exception 'Instrument submission did not persist'; end if;
