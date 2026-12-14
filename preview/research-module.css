@@ -43,3 +43,9 @@
 .research-study-receipt p{margin:7px 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
 .research-study-receipt-note{font-weight:700}
 .research-study-receipt small{display:none}
+
+.research-instrument-workspace .research-question-editor{min-width:0;border:1px solid var(--line);border-radius:11px;padding:13px;margin:10px 0;background:#fbfcfb}
+.research-instrument-workspace .research-question-editor legend{font-weight:850;color:var(--green2);padding:0 5px}
+.research-instrument-workspace .research-question-editor label{display:grid;gap:5px;margin:9px 0;font-size:13px;font-weight:700}
+.research-instrument-workspace .research-question-editor input:not([type=checkbox]),.research-instrument-workspace .research-question-editor textarea,.research-instrument-workspace .research-question-editor select{width:100%;max-width:100%;min-height:42px;box-sizing:border-box}
+.research-instrument-workspace .research-question-editor textarea{min-height:72px}
