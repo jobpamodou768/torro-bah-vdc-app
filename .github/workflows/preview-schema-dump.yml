@@ -18,7 +18,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
-      - name: Export schema-only DDL
+      - name: Prepare secure database connection
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         shell: bash
@@ -72,6 +72,10 @@ jobs:
               env_file.write(f"PGPASSWORD={password}\n")
           PY
 
+      - name: Export schema-only DDL
+        shell: bash
+        run: |
+          set +x
           pg_dump --schema-only --no-owner --no-privileges --format=plain --file=preview-schema.sql
 
       - name: Upload schema-only artifact
