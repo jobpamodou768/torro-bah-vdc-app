@@ -1,6 +1,16 @@
 name: Research device enrolment Auth and PostgREST integration
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "supabase/functions/research-device-enrolment-gateway/**"
+      - "supabase/functions/_shared/research-device-crypto.mjs"
+      - "supabase/migrations/*research_device_enrolment*"
+      - "tests/research-device-enrolment-auth-http.integration.ts"
+      - "tests/supabase-device-enrolment/**"
+      - ".github/workflows/research-device-enrolment-auth-http.yml"
   pull_request:
     branches:
       - main
