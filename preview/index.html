@@ -302,6 +302,14 @@
             </div>
             <button id="researchCreateStudyButton" type="submit" class="primary">Create project</button>
           </form>
+          <section id="researchStudyCreationReceipt" class="research-study-receipt" role="status" aria-live="polite" aria-labelledby="researchStudyReceiptHeading" hidden>
+            <h3 id="researchStudyReceiptHeading">Project created successfully</h3>
+            <p><strong>Project reference:</strong> <span id="researchStudyReceiptCode"></span></p>
+            <p><strong>Project:</strong> <span id="researchStudyReceiptTitle"></span></p>
+            <p class="research-study-status" data-state="pending_approval">Pending Chairperson approval</p>
+            <p class="research-study-receipt-note">This submission does not authorise fieldwork or respondent data collection.</p>
+            <small id="researchStudyReceiptId" hidden></small>
+          </section>
           <p id="researchStudiesMessage" class="notice" role="status" aria-live="polite"></p>
           <div>
             <h3>Research projects</h3>
