@@ -77,7 +77,7 @@ async function verifyCurrentAssignment(
 ) {
   const { data: canCollect, error: permissionError } = await userClient.rpc(
     "has_vdc_permission",
-    { p_permission_code: "collect_research", p_vdc_id: vdcId },
+    { requested_permission: "collect_research", target_vdc_id: vdcId },
   );
   if (permissionError || canCollect !== true) {
     throw new Error("ACTIVE_RESEARCH_COLLECTION_PERMISSION_REQUIRED");
