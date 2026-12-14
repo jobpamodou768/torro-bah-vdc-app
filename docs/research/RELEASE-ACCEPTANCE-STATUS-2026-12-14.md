@@ -12,7 +12,7 @@ This record groups the existing Research project, instrument, fieldwork, enumera
 
 The existing workflow `.github/workflows/research-project-creation.yml` already applies the Research migrations in dependency order to a disposable PostgreSQL 17 database and runs the associated runtime tests. It also runs the Chromium/browser contracts and JavaScript syntax checks.
 
-The latest current-head PR run is commit `ff2732386f11aa09718ddd9f8c5ac5f7990fe6a0`. All four required checks passed: `postgres-runtime`, `static-and-browser`, `officer-vacancy-search-path` and `approved-member-account-provisioning`.
+The earlier consolidated PR run recorded here was commit `ff2732386f11aa09718ddd9f8c5ac5f7990fe6a0`. The later current-head verification is recorded in the final section below.
 
 - `postgres-runtime`: passed the migration sequence and tests for project submission/approval/rejection, independent fieldwork authorization and revocation, enumerator assignment and eligibility, instrument registry and independent approval, governance audit/VDC isolation, adaptive questionnaire rules, stable option identifiers, consent read-scope and current authorization, relational instrument binding, upload deadlines and question privacy safeguards.
 - `static-and-browser`: passed project contracts, Research shell/browser tests and JavaScript syntax checks. The assignment-only browser test opens the Fieldwork panel before checking its assignment form; the earlier hidden-panel assertion issue is resolved in the tested ancestor.
@@ -111,4 +111,31 @@ Supabase's CLI dump excludes Supabase-managed internal schemas; this provides th
 
 ## Synthetic named-role JWT separation checks — 14 Dec 2026
 
-Expanded the isolated local Auth/JWT/PostgREST consent harness to use the named VDC roles Secretary General, Chairperson and Auditor in its synthetic permission fixture. The test now verifies all 6 observed Secretary General permissions, all 4 observed Chairperson permissions, and the Auditor's observed audit permission through authenticated JWTs, plus cross-role denials for unrelated permissions. The consent lifecycle checks additionally verify that Chairperson's fieldwork-authorization permission alone does not grant consent-register read or consent-withdrawal authority. This is a targeted separation-of-duties check for the consent lifecycle, not approval of the full role bundle and not full coverage of all 31 hosted Research tables or RPCs. The earlier run was superseded when the permission matrix was expanded; the current branch head is `b8b590781cd2540ba4dca582456dfb7eaf1f8bd2`, and its CI verification is pending. All accounts and records are synthetic and created only in the disposable local CI stack; no hosted Preview data or credentials are used.
+Expanded the isolated local Auth/JWT/PostgREST consent harness to use the named VDC roles Secretary General, Chairperson and Auditor in its synthetic permission fixture. The test now verifies all 6 observed Secretary General permissions, all 4 observed Chairperson permissions, and the Auditor's observed audit permission through authenticated JWTs, plus cross-role denials for unrelated permissions. The consent lifecycle checks additionally verify that Chairperson's fieldwork-authorization permission alone does not grant consent-register read or consent-withdrawal authority. This is a targeted separation-of-duties check for the consent lifecycle, not approval of the full role bundle and not full coverage of all 31 hosted Research tables or RPCs. The earlier run was superseded when the permission matrix was expanded. All accounts and records are synthetic and created only in the disposable local CI stack; no hosted Preview data or credentials are used.
+
+
+## Latest consolidated CI result — 14 Dec 2026
+
+**Verified head:** `e7df80b30db9da9dd1ca93c0d210634ae74580d7`  
+**Pull request:** [#181](https://github.com/jobpamodou768/torro-bah-vdc-app/pull/181) — draft, open, not merged.
+
+All 10 check runs on this exact head completed successfully:
+
+- CodeQL security analysis.
+- Real local Supabase Auth sign-in, JWT identity and PostgREST RLS acceptance for the synthetic named-role and consent-separation harness.
+- Officer-vacancy SECURITY DEFINER search-path regression.
+- Anonymous public-schema grant regression.
+- Approved-member account-provisioning regression.
+- Research trigger-function privilege guard.
+- Supabase migration-version guard.
+- Research project-creation PostgreSQL runtime checks.
+- Static/browser acceptance.
+- JavaScript/TypeScript analysis.
+
+The previous Auth/JWT run on the parent revision failed because the Chairperson denial assertion was attempted only after the Secretary General test had already withdrawn the same synthetic consent. That made the consent inactive and returned a lifecycle error (HTTP 400) before the permission-denial assertion could be evaluated. The test order was corrected so the Chairperson denial is checked while the consent is still active. The rerun on the verified head passed. This was a test-sequencing correction; the expected authorization denial was retained.
+
+**What this proves:** the listed automated checks pass on the exact commit above in the configured CI environments. It does not prove complete hosted Preview JWT/PostgREST coverage across all 31 Research tables, every RPC, or every formally approved VDC role bundle.
+
+**Still outstanding:** canonical schema-only Preview export and full DDL comparison; full hosted role-by-role Auth/JWT/PostgREST acceptance; formal VDC approval of role/permission bundles; ethics/privacy/retention review; real-device enrolment and recovery drills; respondent capture implementation and independent acceptance; and explicit VDC authorization before live fieldwork or publication.
+
+No live fieldwork or respondent collection was enabled by these tests. No hosted Preview data or credentials were used by the local Auth/JWT harness. PR #181 remains unmerged; merge requires explicit user approval.
