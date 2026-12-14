@@ -12,12 +12,12 @@ This record groups the existing Research project, instrument, fieldwork, enumera
 
 The existing workflow `.github/workflows/research-project-creation.yml` already applies the Research migrations in dependency order to a disposable PostgreSQL 17 database and runs the associated runtime tests. It also runs the Chromium/browser contracts and JavaScript syntax checks.
 
-The latest verified green run available during this review was workflow run [49241077842](https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/49241077842), on ancestor commit `98249744faccad46e7209e8e5ba4a47910d88ca0`. Both jobs passed:
+The latest current-head PR run is commit `ff2732386f11aa09718ddd9f8c5ac5f7990fe6a0`. All four required checks passed: `postgres-runtime`, `static-and-browser`, `officer-vacancy-search-path` and `approved-member-account-provisioning`.
 
 - `postgres-runtime`: passed the migration sequence and tests for project submission/approval/rejection, independent fieldwork authorization and revocation, enumerator assignment and eligibility, instrument registry and independent approval, governance audit/VDC isolation, adaptive questionnaire rules, stable option identifiers, consent read-scope and current authorization, relational instrument binding, upload deadlines and question privacy safeguards.
 - `static-and-browser`: passed project contracts, Research shell/browser tests and JavaScript syntax checks. The assignment-only browser test opens the Fieldwork panel before checking its assignment form; the earlier hidden-panel assertion issue is resolved in the tested ancestor.
 
-**Important:** this run is evidence from synthetic fixtures and a disposable CI database, not hosted Auth/JWT/PostgREST acceptance. The branch created for this record adds the document to the workflow's pull-request path filter so the complete suite is rerun against the current mainline base before this record is considered checked.
+**Important:** these checks use synthetic fixtures and disposable CI environments; they are not full hosted Auth/JWT/PostgREST acceptance. A separate local Supabase Auth/JWT/PostgREST harness exists for consent capture, withdrawal, current authorization, enumerator isolation and manager/auditor read scope. It uses synthetic accounts and data. Its present scope is limited and does not cover every Research table, RPC and approved role; its workflow path filters did not cause it to run on this PR revision.
 
 ## Read-only hosted Preview verification
 
@@ -34,6 +34,7 @@ The active Preview database was inspected without changing the study or authoriz
 - The Preview migration ledger and repository contain 51 Research/security-related migration entries/files. Forty-nine migration slugs matched directly before this correction; the anonymous-grant hardening migration is present under a different ledger name.
 - The repository migration `202612140002_research_question_branch_rules.sql` was applied to Preview as migration `research_question_branch_rules` (ledger version `20261214114441`). The live validator now delegates to the retained base validator and enforces ordered `display_if` rules.
 - Read-only function tests against Preview accepted a valid Mason-to-trade branch and rejected both a forward reference and an unknown controlling option. The test used only synthetic JSON; no instrument or response record was created.
+- Supabase security lint reported no critical-severity issues. Warning findings include the deliberately public QR membership-card verifier, disabled leaked-password protection (previously deferred without a paid upgrade), and 72 authenticated-executable SECURITY DEFINER functions across the full public schema. The latter is a generic linter finding, not proof that each function is vulnerable; it requires a function-by-function authorization review. Research functions were separately verified to use an empty locked search path. No blanket privilege change was made in response to these warnings.
 
 These are targeted checks, not a complete canonical schema export or full hosted Auth/JWT/PostgREST acceptance.
 
@@ -41,7 +42,7 @@ These are targeted checks, not a complete canonical schema export or full hosted
 
 The following remain separate gates and must not be marked complete merely because CI passes:
 
-1. Reconcile the identified questionnaire-branch migration drift, then complete canonical hosted-schema baseline reconciliation and migration-drift review.
+1. Complete canonical hosted-schema baseline reconciliation and review any remaining migration-history/definition drift. The identified questionnaire-branch migration gap has been corrected and verified.
 2. Full hosted Auth/JWT/PostgREST acceptance across Research tables, RPCs and all approved role/permission combinations.
 3. Formal VDC approval of any additional role or permission bundle; no Research Manager bundle is to be invented.
 4. Documented ethics review, participant notice, privacy/retention/deletion and disclosure-risk controls.
@@ -51,6 +52,6 @@ The following remain separate gates and must not be marked complete merely becau
 
 ## Explicit no-change boundary
 
-This acceptance record does not create another study, questionnaire, instrument, fieldwork request, enumerator assignment or participant record. It does not alter the approved status of `TB-RESEARCH-001`, issue or revoke a fieldwork authorization, deploy an Edge Function, apply a hosted migration, enable respondent collection, activate offline synchronization or publish statistics.
+This acceptance record does not create another study, questionnaire, instrument, fieldwork request, enumerator assignment or participant record. It does not alter the approved status of `TB-RESEARCH-001`, issue or revoke a fieldwork authorization, deploy an Edge Function, enable respondent collection, activate offline synchronization or publish statistics. One narrowly scoped hosted Preview migration was applied to correct adaptive questionnaire branch validation; this is not a production deployment or fieldwork authorization.
 
 The Chairperson's project approval is only project-level approval. Fieldwork remains separately gated by an independently approved request, approved instrument/version binding, enumerator eligibility and consent safeguards. CI success is not governance authorization.
