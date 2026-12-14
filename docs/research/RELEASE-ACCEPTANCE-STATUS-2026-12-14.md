@@ -83,3 +83,18 @@ A complete catalog query identified schema-scoped default ACLs that were not rep
 - Remaining boundary: `supabase_admin`-owned schema-scoped defaults remain because this project connection cannot administer that managed role. These are not application migration defaults and were left untouched. This limitation remains documented for release review; it is not represented as fully closed.
 
 The catalog inventory is still not a canonical `pg_dump --schema-only` export. No application rows, respondent data, consent records, or fieldwork records were created or changed.
+
+
+## Hosted Research role/policy ACL matrix — read-only verification (14 Dec 2026)
+
+A fresh read-only Preview catalog audit checked all 31 `public.research_*` tables, their RLS state, direct API-role grants, SELECT policies, and Research SECURITY DEFINER functions. No data rows were read or changed.
+
+- All 31/31 Research tables have RLS enabled.
+- Neither `anon` nor `authenticated` has direct table write privileges (INSERT, UPDATE, DELETE) on any Research table. No direct `anon` table privileges were found.
+- Every Research table with direct authenticated SELECT access has an explicit SELECT policy. The 23 current SELECT policies use user identity, VDC permission, active enumerator assignment, and/or current authorization scope. The remaining Research tables are not directly exposed through authenticated table SELECT grants.
+- Research function inventory: 76 functions; 49 SECURITY DEFINER; zero executable by `anon`; 39 executable by `authenticated`; zero SECURITY DEFINER functions without an empty pinned `search_path`.
+- The live permission mapping currently observed is: Secretary General — create research projects, manage governance, instruments, enumerator assignments and indicators, and request fieldwork; Chairperson — approve research projects and instruments, authorize fieldwork and review indicators; Auditor — audit Research history. This is a catalog observation, not formal approval of the role bundle.
+
+**Acceptance boundary:** these checks validate the hosted catalog's current grants and policy definitions, not actual hosted user JWT/PostgREST behavior for every Research role. The existing isolated local Auth/JWT harness exercises consent lifecycle and cross-user/VDC access using synthetic users; it is not a full hosted schema clone. A complete role-by-role hosted acceptance run remains outstanding and must not be inferred from catalog checks or CI success.
+
+No fieldwork authorization, participant consent, instrument, enumerator assignment, respondent or response record was created. The existing study status and fieldwork gate were not changed.
