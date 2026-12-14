@@ -98,3 +98,12 @@ A fresh read-only Preview catalog audit checked all 31 `public.research_*` table
 **Acceptance boundary:** these checks validate the hosted catalog's current grants and policy definitions, not actual hosted user JWT/PostgREST behavior for every Research role. The existing isolated local Auth/JWT harness exercises consent lifecycle and cross-user/VDC access using synthetic users; it is not a full hosted schema clone. A complete role-by-role hosted acceptance run remains outstanding and must not be inferred from catalog checks or CI success.
 
 No fieldwork authorization, participant consent, instrument, enumerator assignment, respondent or response record was created. The existing study status and fieldwork gate were not changed.
+
+
+## Reproducible schema-only export path
+
+Added manual workflow `.github/workflows/preview-schema-dump.yml` on this branch. It runs Supabase CLI `db dump` against the Preview database URL stored as the GitHub Actions secret `SUPABASE_DB_URL`, uploads only `preview-schema.sql` as a private-repository workflow artifact, and retains the artifact for seven days. It does not export table data, request or print the connection string, apply migrations, or modify the database.
+
+To use it, an authorized repository administrator must add the Preview database connection string as Actions secret `SUPABASE_DB_URL` (Settings → Secrets and variables → Actions → New repository secret), then run Actions → Export Preview schema-only baseline → Run workflow, selecting this branch. If the secret is absent, the workflow stops with a clear setup error and no database action occurs. Download the artifact and attach it in this conversation for DDL comparison. Treat the connection string as a password: store it only as a GitHub secret and never paste it into chat, issues, source files or workflow logs.
+
+Supabase's CLI dump excludes Supabase-managed internal schemas; this provides the canonical application-schema baseline for repository reconciliation, not a full backup of Auth/Storage internals or project settings.
