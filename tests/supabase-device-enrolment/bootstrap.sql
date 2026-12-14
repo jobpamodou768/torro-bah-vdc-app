@@ -509,6 +509,15 @@ begin
    where id=d.id;
   insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,event_data)
    values(p_vdc_id,d.id,actor_id,'approval_granted',jsonb_build_object('decision','approve'));
+ elsif p_decision='reject' then
+  if d.status not in ('pending_proof','pending_approval') then
+   raise exception using errcode='55000',message='DEVICE_NOT_PENDING_DECISION';
+  end if;
+  update public.research_device_registrations
+   set status='rejected',approval_reason=btrim(p_reason)
+   where id=d.id;
+  insert into public.research_device_events(vdc_id,device_registration_id,actor_user_id,event_type,event_data)
+   values(p_vdc_id,d.id,actor_id,'approval_rejected',jsonb_build_object('decision','reject','reason',btrim(p_reason)));
  elsif p_decision='revoke' then
   if d.status<>'active' then raise exception using errcode='55000',message='ACTIVE_DEVICE_REQUIRED_FOR_REVOCATION'; end if;
   update public.research_device_registrations
