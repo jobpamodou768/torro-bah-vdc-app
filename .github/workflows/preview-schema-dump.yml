@@ -1,0 +1,39 @@
+name: Export Preview schema-only baseline
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  export-schema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: 2.67.1
+
+      - name: Export schema-only DDL
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set +x
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Repository secret SUPABASE_DB_URL is not configured. Add the Preview database connection string as an Actions secret, then rerun this workflow."
+            exit 1
+          fi
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f preview-schema.sql
+
+      - name: Upload schema-only artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: torro-bah-preview-schema-only
+          path: preview-schema.sql
+          if-no-files-found: error
+          retention-days: 7
