@@ -3,13 +3,13 @@ name: VDC anonymous public-schema grants
 on:
   pull_request:
     paths:
-      - "supabase/migrations/20261214070100_revoke_anon_public_schema_grants.sql"
+      - "supabase/migrations/20261214100000_revoke_anon_public_schema_grants.sql"
       - "tests/vdc-anon-public-schema-grants-runtime.sql"
       - ".github/workflows/vdc-anon-public-schema-grants.yml"
   push:
     branches: [main]
     paths:
-      - "supabase/migrations/20261214070100_revoke_anon_public_schema_grants.sql"
+      - "supabase/migrations/20261214100000_revoke_anon_public_schema_grants.sql"
       - "tests/vdc-anon-public-schema-grants-runtime.sql"
       - ".github/workflows/vdc-anon-public-schema-grants.yml"
 
