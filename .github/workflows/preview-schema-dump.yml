@@ -29,8 +29,8 @@ jobs:
             exit 1
           fi
 
-          # Encode the password portion safely without displaying the secret.
-          python3 - <<'PY'
+          # Encode only the password component; keep the URI out of logs.
+          SUPABASE_DB_URL_ENCODED="$(python3 - <<'PY'
           import os
           from urllib.parse import quote
 
@@ -42,12 +42,15 @@ jobs:
           if not separator or not at_sign or not colon or not username or not password:
               raise SystemExit("Invalid database URI structure. Check the Session Pooler URI format.")
 
-          encoded_password = quote(password, safe="")
-          encoded_url = f"{scheme}://{username}:{encoded_password}@{host_and_path}"
-
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
-              env_file.write("SUPABASE_DB_URL_ENCODED=" + encoded_url + "\\n")
+          print(f"{scheme}://{username}:{quote(password, safe='')}@{host_and_path}", end="")
           PY
+          )"
+          export SUPABASE_DB_URL_ENCODED
+
+          if [ -z "$SUPABASE_DB_URL_ENCODED" ]; then
+            echo "::error::Could not prepare the database connection URI."
+            exit 1
+          fi
 
           supabase db dump --db-url "$SUPABASE_DB_URL_ENCODED" -f preview-schema.sql
 
