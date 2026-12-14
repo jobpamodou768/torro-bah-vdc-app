@@ -1,4 +1,4 @@
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 
 create role anon;
 create role authenticated;
@@ -34,7 +34,7 @@ create policy financial_debts_update on public.financial_debts
   for update to authenticated
   using (true) with check (true);
 
-\\i supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql
+\i supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql
 
 -- Authenticated users may create their own draft only.
 set role authenticated;
