@@ -506,8 +506,14 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}`,
     { method: "DELETE", headers: clientWriteHeaders },
   );
-  if (directDeviceUpdate.ok || directDeviceDelete.ok) {
-    throw new Error(`DIRECT_CLIENT_DEVICE_WRITE_NOT_DENIED:update=${directDeviceUpdate.status}:delete=${directDeviceDelete.status}`);
+  const directUpdateRows = directDeviceUpdate.ok ? await directDeviceUpdate.json() : [];
+  const directDeleteRows = directDeviceDelete.ok ? await directDeviceDelete.json() : [];
+  // PostgREST may return HTTP 200 with an empty representation when RLS
+  // filters every target row. Assert that no row was changed or deleted,
+  // rather than treating an empty successful response as a write.
+  if (directDeviceUpdate.ok && (!Array.isArray(directUpdateRows) || directUpdateRows.length !== 0)
+    || directDeviceDelete.ok && (!Array.isArray(directDeleteRows) || directDeleteRows.length !== 0)) {
+    throw new Error(`DIRECT_CLIENT_DEVICE_WRITE_NOT_DENIED:update=${directDeviceUpdate.status}:${JSON.stringify(directUpdateRows)}:delete=${directDeviceDelete.status}:${JSON.stringify(directDeleteRows)}`);
   }
   const clientWriteState = await fetch(
     `${url}/rest/v1/research_device_registrations?id=eq.${enrolStartPayload.device_id}&select=id,status,device_label`,
