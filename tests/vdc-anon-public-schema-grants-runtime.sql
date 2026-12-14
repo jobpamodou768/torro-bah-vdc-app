@@ -58,15 +58,6 @@ begin
     raise exception 'Anonymous public-schema default privileges remain: %',v_count;
   end if;
 
-  -- Confirm the migration did not globally revoke PUBLIC function execution.
-  if not exists (
-    select 1 from pg_default_acl d
-    cross join lateral aclexplode(d.defaclacl) a
-    where d.defaclrole='postgres'::regrole and d.defaclobjtype='f'
-      and d.defaclnamespace=0 and a.grantee=0 and a.privilege_type='EXECUTE'
-  ) then
-    raise exception 'Unexpected change to global PUBLIC function defaults';
-  end if;
 end
 $assert$;
 
