@@ -34,8 +34,8 @@ begin
         ('vdc_documents','vdc_documents_select')
       )
       and (
-        coalesce(qual, '') like '%auth.uid()%'
-        or coalesce(with_check, '') like '%auth.uid()%'
+        regexp_replace(coalesce(qual, ''), '\\(select auth\\.uid\\(\\)\\)', '', 'g') like '%auth.uid()%'
+        or regexp_replace(coalesce(with_check, ''), '\\(select auth\\.uid\\(\\)\\)', '', 'g') like '%auth.uid()%'
       )
   loop
     v_using := case when p.qual is null then null
@@ -81,8 +81,8 @@ begin
         ('vdc_documents','vdc_documents_select')
       )
       and (
-        coalesce(qual, '') like '%auth.uid()%'
-        or coalesce(with_check, '') like '%auth.uid()%'
+        regexp_replace(coalesce(qual, ''), '\\(select auth\\.uid\\(\\)\\)', '', 'g') like '%auth.uid()%'
+        or regexp_replace(coalesce(with_check, ''), '\\(select auth\\.uid\\(\\)\\)', '', 'g') like '%auth.uid()%'
       )
   ) then
     raise exception 'RLS auth.uid() initplan optimization incomplete';
