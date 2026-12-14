@@ -43,6 +43,7 @@ on:
       - "tests/research-device-sync-schema-runtime.sql"
       - "tests/research-rpc-execute-privileges.sql"
       - "scripts/research-schema-inventory.sql"
+      - "scripts/vdc-schema-catalog-inventory.sql"
       - "supabase/functions/research-device-enrolment-gateway/**"
       - "supabase/functions/_shared/research-device-crypto.mjs"
       - ".github/workflows/research-instrument-consent-binding.yml"
@@ -183,3 +184,9 @@ jobs:
         run: |
           psql -h 127.0.0.1 -U postgres -d research_binding_test -At -v ON_ERROR_STOP=1 -f scripts/research-schema-inventory.sql \
             | jq -e '(.relations | length) > 0 and (.functions | length) > 0 and (.policies | length) > 0' >/dev/null
+      - name: Generate read-only full VDC catalog inventory in the disposable database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d research_binding_test -At -v ON_ERROR_STOP=1 -f scripts/vdc-schema-catalog-inventory.sql \
+            | jq -e '(.relations | length) > 0 and (.schemas | length) > 0 and (.security_summary | has("public_tables_without_rls"))' >/dev/null
