@@ -4,8 +4,10 @@ on:
   pull_request:
     branches:
       - main
+      - "feature/research-device-restart-recovery-2026-12-12"
     paths:
       - "supabase/functions/research-device-enrolment-gateway/**"
+      - "supabase/migrations/202612120001_research_device_enrolment_rate_limit_serialization.sql"
       - "supabase/functions/_shared/research-device-crypto.mjs"
       - "tests/research-device-enrolment-auth-http.integration.ts"
       - "tests/supabase-device-enrolment/**"

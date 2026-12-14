@@ -203,7 +203,16 @@ async function startEnrolment(req: Request, dependencies: any) {
       p_expires_at: expiresAt,
     },
   );
-  if (createError || !created?.[0]) throw new Error("DEVICE_ENROLMENT_START_FAILED");
+  if (createError) {
+    const knownRpcErrors = new Set([
+      "DEVICE_ENROLMENT_RATE_LIMITED",
+      "DEVICE_KEY_ALREADY_REGISTERED",
+      "DEVICE_ENROLMENT_CHALLENGE_ALREADY_ACTIVE",
+    ]);
+    const rpcMessage = typeof createError.message === "string" ? createError.message : "";
+    throw new Error(knownRpcErrors.has(rpcMessage) ? rpcMessage : "DEVICE_ENROLMENT_START_FAILED");
+  }
+  if (!created?.[0]) throw new Error("DEVICE_ENROLMENT_START_FAILED");
 
   const deviceId = created[0].device_id;
   const challengeId = created[0].challenge_id;
