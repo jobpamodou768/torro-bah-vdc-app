@@ -11,6 +11,8 @@ on:
       - "tests/finance-member-identity-binding-runtime.sql"
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "tests/legacy-financial-approval-separation-runtime.sql"
+      - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - "tests/financial-debt-write-guard-runtime.sql"
       - ".github/workflows/vdc-officer-table-privileges.yml"
   push:
     branches: [main]
@@ -24,6 +26,8 @@ on:
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "tests/legacy-financial-approval-separation-runtime.sql"
       - ".github/workflows/vdc-officer-table-privileges.yml"
+      - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - "tests/financial-debt-write-guard-runtime.sql"
 
 jobs:
   officer-table-postgres-runtime:
@@ -133,3 +137,30 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d legacy_finance_test -v ON_ERROR_STOP=1 -f tests/legacy-financial-approval-separation-runtime.sql
+
+  financial-debt-write-guard-postgres-runtime:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: financial_debt_guard_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d financial_debt_guard_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Verify financial debt write guard
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d financial_debt_guard_test -v ON_ERROR_STOP=1 -f tests/financial-debt-write-guard-runtime.sql
