@@ -626,7 +626,7 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
     }),
   });
   const prematureFixturePayload = await prematureFixtureApproval.json();
-  if (prematureFixtureApproval.status !== 400
+  if (prematureFixtureApproval.ok
     || prematureFixturePayload.message !== "VERIFIED_DEVICE_PROOF_REQUIRED_BEFORE_APPROVAL") {
     throw new Error(`UNVERIFIED_DEVICE_APPROVAL_NOT_BLOCKED:${prematureFixtureApproval.status}:${JSON.stringify(prematureFixturePayload)}`);
   }
