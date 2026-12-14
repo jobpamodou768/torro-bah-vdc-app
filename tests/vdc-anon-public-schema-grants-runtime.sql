@@ -27,7 +27,7 @@ alter default privileges for role supabase_admin in schema public grant all on t
 alter default privileges for role supabase_admin in schema public grant all on sequences to anon;
 alter default privileges for role supabase_admin in schema public grant execute on functions to anon;
 
-\\ir ../supabase/migrations/20261214070000_revoke_anon_public_schema_grants.sql
+\\ir ../supabase/migrations/20261214070100_revoke_anon_public_schema_grants.sql
 
 do $assert$
 declare
