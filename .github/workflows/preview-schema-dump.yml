@@ -32,7 +32,7 @@ jobs:
           # Encode only the password component; keep the URI out of logs.
           SUPABASE_DB_URL_ENCODED="$(python3 - <<'PY'
           import os
-          from urllib.parse import quote
+          from urllib.parse import quote, unquote
 
           raw = os.environ["SUPABASE_DB_URL"]
           scheme, separator, remainder = raw.partition("://")
@@ -45,7 +45,9 @@ jobs:
           # Supabase Session Pooler requires the project-qualified database username.
           if username == "postgres":
               username = "postgres.vnzqwjzqbijilppzanod"
-          print(f"{scheme}://{username}:{quote(password, safe='')}@{host_and_path}", end="")
+          # Accept either a raw password or one already URL-encoded in the saved URI.
+password = unquote(password)
+print(f"{scheme}://{username}:{quote(password, safe='')}@{host_and_path}", end="")
           PY
           )"
           export SUPABASE_DB_URL_ENCODED
