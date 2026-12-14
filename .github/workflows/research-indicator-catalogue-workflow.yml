@@ -3,6 +3,7 @@ name: Research statistical indicator catalogue workflow
 on:
   push:
     branches:
+      - main
       - "feature/research-indicator-catalogue-db-mainline-2026-12-12"
       - "feature/research-calculation-draft-backend-2026-12-12"
       - "integration/research-quality-evidence-mainline-2026-12-13"
@@ -19,6 +20,7 @@ on:
       - "supabase/migrations/202612120006_research_indicator_quality_policy_guard.sql"
       - "supabase/migrations/202612120007_research_calculation_quality_receipts.sql"
       - "supabase/migrations/202612120008_research_calculation_source_evidence_review.sql"
+      - "supabase/migrations/202612130001_research_indicator_separation_of_duties.sql"
       - "tests/research-indicator-catalogue-schema-runtime.sql"
       - "tests/research-indicator-catalogue-workflow-runtime.sql"
       - "tests/research-governance-authority-runtime.sql"
