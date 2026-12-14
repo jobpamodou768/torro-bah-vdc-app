@@ -114,7 +114,7 @@ test("Governance Decision Register is dynamically permission-gated and refreshes
 test("PWA worker caches only explicit static assets and never arbitrary same-origin data", () => {
   assert.ok(worker.includes("const STATIC_ASSET_URLS = new Set(FILES.map"));
   assert.ok(worker.includes("|| !STATIC_ASSET_URLS.has(requestUrl.href)) return;"));
-  assert.ok(worker.includes('const CACHE = CACHE_PREFIX + "v129";'));
+  assert.ok(worker.includes('const CACHE = CACHE_PREFIX + "v130";'));
   const guard = worker.indexOf("!STATIC_ASSET_URLS.has(requestUrl.href)");
   const respond = worker.indexOf("event.respondWith", guard);
   assert.ok(guard >= 0 && respond > guard, "non-manifest requests must return before cache handling");
@@ -127,8 +127,9 @@ test("PWA worker caches only explicit static assets and never arbitrary same-ori
 });
 
 test("PWA worker caches the Research UI assets under a new cache version", () => {
-  assert.match(worker, /CACHE_PREFIX \+ "v129"/);
+  assert.match(worker, /CACHE_PREFIX \+ "v130"/);
   assert.match(worker, /research-module\.js\?v=16/);
+  assert.match(worker, /research-calculation-receipts\.js\?v=1/);
   assert.match(worker, /research-module\.js\?v=16/);
   assert.match(app, /sw-v98\.js/);
 });
