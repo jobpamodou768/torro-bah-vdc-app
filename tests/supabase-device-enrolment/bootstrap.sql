@@ -24,7 +24,7 @@ grant select, insert, update on public.research_device_key_versions to service_r
 -- Minimal copy of the real VDC permission-engine contract for Auth/PostgREST
 -- integration. Synthetic rows are inserted by the Deno test through service_role.
 create table public.vdcs (id uuid primary key);
-create table public.permissions (id uuid primary key, permission_code text not null unique);
+create table public.permissions (id uuid primary key, permission_code text not null unique, permission_name text not null, description text);
 create table public.user_accounts (id uuid primary key, member_id uuid, account_status text not null);
 create table public.members (id uuid primary key, user_id uuid not null, status text not null, vdc_id uuid not null);
 create table public.roles (id uuid primary key, role_code text not null, is_active boolean not null default true);
@@ -35,6 +35,8 @@ create table public.member_role_assignments (
 create table public.role_permissions (
   role_id uuid not null, permission_id uuid not null, primary key(role_id,permission_id)
 );
+
+\\i ../../supabase/migrations/20261215100000_research_device_enrolment_collect_permission.sql
 alter table public.vdcs enable row level security;
 alter table public.permissions enable row level security;
 alter table public.user_accounts enable row level security;
