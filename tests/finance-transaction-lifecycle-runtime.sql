@@ -367,9 +367,9 @@ SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000002
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
 SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000002','verified',NULL);
 
--- Only the valid delegation passes; expired, revoked, wrong-currency and over-limit fail.
+-- Validate positive and negative delegation cases while transaction 2 is pending approval.
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000008',true);
-DO $
+DO $$
 DECLARE ok boolean;
 BEGIN
   SELECT public.can_use_financial_transaction_delegation(
@@ -380,12 +380,18 @@ BEGIN
     'approve_payments'
   ) INTO ok;
   IF NOT ok THEN RAISE EXCEPTION 'Valid approval delegation was rejected.'; END IF;
+END
+$$;
 
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000009',true);
+DO $$
+DECLARE ok boolean;
+BEGIN
   SELECT public.can_use_financial_transaction_delegation(
     '10000000-0000-4000-8000-000000000001',
     '30000000-0000-4000-8000-000000000002',
     '90000000-0000-4000-8000-000000000002',
-    '20000000-0000-4000-8000-000000000008',
+    '20000000-0000-4000-8000-000000000009',
     'approve_payments'
   ) INTO ok;
   IF ok THEN RAISE EXCEPTION 'Expired delegation was accepted.'; END IF;
@@ -394,30 +400,66 @@ BEGIN
     '10000000-0000-4000-8000-000000000001',
     '30000000-0000-4000-8000-000000000002',
     '90000000-0000-4000-8000-000000000003',
-    '20000000-0000-4000-8000-000000000008',
+    '20000000-0000-4000-8000-000000000009',
+    'approve_payments'
+  ) INTO ok;
+  IF NOT ok THEN RAISE EXCEPTION 'Valid revocation-test delegation was rejected before revocation.'; END IF;
+END
+$$;
+
+-- Revoke the valid test delegation through the controlled revocation trigger.
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
+UPDATE public.financial_delegations
+SET status='revoked',revoked_by='20000000-0000-4000-8000-000000000003',
+    revoked_at=now(),revocation_reason='Synthetic CI revocation test'
+WHERE id='90000000-0000-4000-8000-000000000003';
+
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000009',true);
+DO $$
+DECLARE ok boolean;
+BEGIN
+  SELECT public.can_use_financial_transaction_delegation(
+    '10000000-0000-4000-8000-000000000001',
+    '30000000-0000-4000-8000-000000000002',
+    '90000000-0000-4000-8000-000000000003',
+    '20000000-0000-4000-8000-000000000009',
     'approve_payments'
   ) INTO ok;
   IF ok THEN RAISE EXCEPTION 'Revoked delegation was accepted.'; END IF;
+END
+$$;
 
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000010',true);
+DO $$
+DECLARE ok boolean;
+BEGIN
   SELECT public.can_use_financial_transaction_delegation(
     '10000000-0000-4000-8000-000000000001',
     '30000000-0000-4000-8000-000000000002',
     '90000000-0000-4000-8000-000000000004',
-    '20000000-0000-4000-8000-000000000008',
+    '20000000-0000-4000-8000-000000000010',
     'approve_payments'
   ) INTO ok;
   IF ok THEN RAISE EXCEPTION 'Wrong-currency delegation was accepted.'; END IF;
+END
+$$;
 
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000011',true);
+DO $$
+DECLARE ok boolean;
+BEGIN
   SELECT public.can_use_financial_transaction_delegation(
     '10000000-0000-4000-8000-000000000001',
     '30000000-0000-4000-8000-000000000002',
     '90000000-0000-4000-8000-000000000005',
-    '20000000-0000-4000-8000-000000000008',
+    '20000000-0000-4000-8000-000000000011',
     'approve_payments'
   ) INTO ok;
   IF ok THEN RAISE EXCEPTION 'Over-limit delegation was accepted.'; END IF;
 END
-$;
+$$;
 
 -- Valid delegated approval records the delegated actor and delegation ID.
 SELECT public.record_financial_transaction_decision(
@@ -605,8 +647,8 @@ INSERT INTO public.financial_delegations(
  'Synthetic revocation-test delegation','TEST-RESOLUTION-001',current_date,current_date+1,
  'active','20000000-0000-4000-8000-000000000003','approve_payments',1000,'GMD'),
 ('90000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001',
- '20000000-0000-4000-8000-000000000010','20000000-0000-4000-8000-000000000010',
- 'placeholder','TEST-RESOLUTION-USD',current_date,current_date+1,
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000010',
+ 'Synthetic wrong currency delegation','TEST-RESOLUTION-USD',current_date,current_date+1,
  'active','20000000-0000-4000-8000-000000000003','approve_payments',1000,'USD'),
 ('90000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001',
  '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000011',
