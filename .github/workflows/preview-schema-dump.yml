@@ -9,6 +9,8 @@ on:
       - "supabase/migrations/**"
       - ".github/workflows/preview-schema-dump.yml"
       - "tests/finance-preview-schema-contract.sh"
+      - "tests/finance-runtime-bootstrap.sql"
+      - "tests/finance-preview-schema-restore-smoke.sh"
 
 permissions:
   contents: read
