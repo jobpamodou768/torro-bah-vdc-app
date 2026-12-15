@@ -132,3 +132,5 @@ GitHub Actions workflow run #27 (49636269664) completed successfully on commit 2
 - Added offline queue checks cover AES-256-GCM round-trip, context substitution rejection, ciphertext tampering rejection, and matching non-extractable keys derived by two devices using P-256 ECDH/HKDF.
 
 This verifies the tested cryptographic helper behaviours in the local test runtime only. It does not validate durable browser key storage, hardware-backed Android assurance, a production response schema, signed batch acceptance, trusted offline collection time, hosted role behaviour, or full sync conflict/replay semantics. Those remain release gates.
+
+Run #28 (49636662861), commit 3d21f2007f798339563cc29d637b8e3715856a48, also completed successfully. It ran 8 gateway/cryptography unit tests and 1 local Auth/PostgREST integration test: 9 passed, 0 failed. The additional test verifies that independently derived queue keys work for the matching VDC/key version but fail closed for a different VDC or key version. The local Supabase stack started, installed the synthetic schema, exercised tests and shut down successfully.
