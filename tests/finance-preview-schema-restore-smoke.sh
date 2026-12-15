@@ -43,5 +43,7 @@ END
 $$;
 SQL
 
+psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f tests/finance-transaction-lifecycle-runtime.sql
+
 echo "Finance Preview schema restore smoke test: PASS"
 echo "Scope: current application schema restored into disposable PostgreSQL 17 with minimal local Auth stubs; no Preview writes."
