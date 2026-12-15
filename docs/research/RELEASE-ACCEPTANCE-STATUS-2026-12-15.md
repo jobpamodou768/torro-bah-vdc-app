@@ -376,3 +376,37 @@ The workflow now retains future schema-only artifacts for 90 days. Verified arti
 - application schema + ACL artifact `16927519624`, expires 15 March 2027.
 
 This is a static schema-contract gate only. It does not execute the transaction RPCs, create ledger rows, simulate authenticated PostgREST/JWT roles, or prove live workflow behavior. The isolated runtime lifecycle harness remains the next finance acceptance task.
+
+
+### Finance transaction lifecycle runtime suite — first full local pass — 15 December 2026
+
+Added `tests/finance-runtime-bootstrap.sql`, `tests/finance-preview-schema-restore-smoke.sh`, and `tests/finance-transaction-lifecycle-runtime.sql`. The Preview application-schema export is restored into a disposable PostgreSQL 17 service. Only minimal local `auth.uid()`, `auth.jwt()`, `auth.role()` and `auth.users` stubs are supplied; all six finance lifecycle/eligibility function definitions, table structures, RLS policies, triggers and grants are taken from the current Preview application-schema export. The fixture uses synthetic identities, two synthetic VDCs, a synthetic cashbook, one synthetic approval limit and one synthetic transaction. The entire fixture runs inside a transaction and is rolled back.
+
+Workflow run #49646309036 passed:
+https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/49646309036
+
+Verified in this run:
+- full current application schema restored successfully into PostgreSQL 17;
+- synthetic Treasurer submission succeeds;
+- creator self-verification is rejected;
+- Secretary General verification succeeds;
+- verifier attempting final approval is rejected;
+- posting before approval is rejected;
+- separate Chairperson approval succeeds under a valid synthetic approval limit;
+- creator and approver are ineligible to post;
+- Assistant Treasurer fallback is eligible when no distinct eligible Treasurer remains;
+- Assistant Treasurer posting succeeds and produces exactly one posting row, one ledger row and the expected lifecycle receipts;
+- duplicate posting attempt is rejected by the status-first guard after the transaction is posted;
+- authenticated direct ledger insert/update/delete and direct posting insert are denied;
+- same-VDC Auditor can read the transaction while another VDC's Auditor cannot;
+- owner-level ledger update/delete are rejected by the immutable-ledger trigger.
+
+The first runtime attempt failed only because the test expected the duplicate-posting-record message, while the production RPC correctly checks the transaction status first and returns `Only approved transactions can be posted.` The assertion was corrected to match the observed production control; the next run passed. No production function was changed to satisfy the test.
+
+**Scope boundary:** this is an actual-function local PostgreSQL runtime test with minimal Auth stubs. It is not a hosted Supabase Auth/JWT/PostgREST test and does not prove hosted token validation, gateway behavior or production network access. Remaining finance runtime coverage includes explicit Assistant Treasurer denial when another eligible Treasurer exists, delegation positive/negative expiry/revocation/currency/amount cases, rejection flows, transaction concurrency/atomicity and hosted five-role JWT/RLS acceptance.
+
+Artifacts from the passing run, retained 90 days until 15 March 2027:
+- full schema: `16929566936`;
+- application schema + ACLs: `16931105607`.
+
+No Preview or production transaction was created or changed. All runtime transaction records existed only in the disposable local test database and were rolled back.
