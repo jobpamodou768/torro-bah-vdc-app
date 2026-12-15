@@ -184,3 +184,36 @@ Two items remain for follow-up rather than being changed by assumption:
 2. The officer-appointment decision function permits an authorised `approve_members` officer to decide an appointment in one decision, whereas membership approval explicitly requires separate Secretary General and Chairperson approvals. Whether officer appointments require the same two-officer separation is a VDC governance rule that must be confirmed before changing the workflow.
 
 This was a read-only Preview review. No data, grants, policies or functions were changed. Full hosted role-by-role execution tests remain necessary; function-definition and catalog review alone do not prove all runtime paths.
+
+
+## 15. Finance & accountability security review — 15 December 2026
+
+Read-only review of the connected Preview schema, RLS policies, role-permission catalogue and critical workflow function definitions completed. All reviewed finance tables have RLS enabled. Authenticated direct table grants are limited to the intended workflow surfaces: payment-request and draft transaction creation/update, finance configuration/account maintenance for authorised finance managers, approval-limit/delegation recording, and SELECT-only access to approvals, postings, ledger entries and receipts. No authenticated direct INSERT/UPDATE/DELETE grants were found on financial ledger entries, transaction approvals, transaction postings or transaction action receipts. `anon` has no grants on the reviewed finance tables.
+
+The current role catalogue matches the intended separation:
+- Treasurer: `manage_finances` and `create_payment_requests`.
+- Secretary General: `verify_payments`.
+- Chairperson: `approve_payments` and `reject_payments`.
+- Assistant Treasurer: `post_financial_transactions` and `view_finances`, not `manage_finances`.
+- Auditor: `audit_records` and `view_finances`.
+
+Verified workflow safeguards in the inspected function definitions:
+- Financial submission is limited to the transaction creator, draft status and an authorised finance manager; required amount/date/description, enabled currency and same-VDC active source/destination accounts are checked.
+- Verification requires `verify_payments`, rejects the transaction creator and prevents a second verification decision.
+- Approval/rejection is a separate decision path with the relevant approval/rejection permission and separation checks; decisions are recorded in approval history and status transitions are controlled through SECURITY DEFINER workflow functions.
+- Posting is a separate SECURITY DEFINER workflow. It requires approved status, an existing verification and approval by recorded officers, disqualifies the creator/verifier/approver, checks active same-VDC accounts and enabled currency, creates immutable ledger entries and a posting record, and marks the transaction posted. Duplicate posting is rejected.
+- The Assistant Treasurer posting exception is restricted: it applies only when the caller has the active Assistant Treasurer role and posting permission, and no eligible active Treasurer remains who is distinct from the transaction creator, verifier and approver. If an eligible Treasurer exists, the Assistant Treasurer cannot post. Other posters require `manage_finances`.
+- `has_vdc_financial_permission` is SECURITY DEFINER with an empty pinned `search_path`, and checks the authenticated active account, approved member, active VDC role assignment, active role and permission mapping.
+- Financial transaction records cannot be deleted; non-draft transactions cannot be edited except for controlled status/update fields. Ledger entries are protected against modification/deletion. Approval-limit records are immutable and require an authorised Chairperson, positive amount, enabled currency and formal resolution details.
+- Critical financial workflow functions are executable by `authenticated`, not `anon` or `PUBLIC`; the reviewed SECURITY DEFINER functions pin an empty `search_path`.
+
+Preview currently contains 1 financial transaction, 1 payment request, 2 transaction approval records, 4 transaction action receipts, 1 approval-limit record, and no transaction posting or ledger-entry records. The existing synthetic transaction has not been posted; no test posting or real financial mutation was performed during this review.
+
+### Finance follow-up items
+1. The financial permission helper treats a NULL role-assignment `start_date` as currently effective, whereas the general VDC permission helper requires `start_date <= current_date`. Current Preview role assignments have no NULL start dates, so no present assignment was found to exploit this difference. Confirm the intended NULL-date policy and, if NULL is not a valid effective date, align the helper and add regression tests before changing it.
+2. Complete hosted Auth/JWT/PostgREST positive and negative tests for Treasurer, Secretary General, Chairperson, Assistant Treasurer, Auditor and cross-VDC users. Function-definition and catalog review is not a substitute for runtime testing.
+3. Exercise the Assistant Treasurer fallback using disposable synthetic identities and transactions, proving both allowed (no eligible Treasurer) and denied (eligible Treasurer exists) cases, plus creator/verifier/approver self-post denial. Do not use the existing Preview transaction for this.
+4. Verify delegation expiry, revocation, amount/currency caps and actor separation under runtime tests; no active financial delegation records exist in Preview.
+5. Confirm the application UI does not expose draft editing, finance administration, approval, verification or posting controls to roles that lack the corresponding permission.
+
+This was a read-only Preview review. No Preview data, grants, policies or functions were changed. No financial transaction was posted.
