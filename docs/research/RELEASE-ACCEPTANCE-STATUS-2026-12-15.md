@@ -303,3 +303,16 @@ The Assistant Treasurer synthetic test passed its specified cases: fallback allo
 **Acceptance boundary:** this completes the four available isolated regression tests only. It does not complete the overall Finance & Accountability security acceptance. Outstanding tests remain for the real transaction verification/decision/posting RPC lifecycle, actual ledger creation and immutability, authenticated PostgREST/JWT/RLS five-role matrix, cross-VDC finance isolation, and delegation amount/currency/expiry/revocation. The Assistant Treasurer test uses a stubbed permission helper and does not replace tests of the production helper/RPC under authenticated roles.
 
 No Preview or production financial data was modified. No real or Preview transaction was posted.
+
+
+### Transaction lifecycle RPC review and acceptance plan — 15 December 2026
+
+Read-only inspection completed for the current Preview definitions of `submit_financial_transaction`, `record_financial_transaction_verification`, `record_financial_transaction_decision`, `post_financial_transaction`, `can_post_financial_transaction`, and `can_use_financial_transaction_delegation`.
+
+Observed code-level controls include creator-only draft submission; permission and state checks; required rejection comments; creator/verifier/approver separation; one-time decision stages; delegation validation; revalidation of VDC-enabled currencies and active same-VDC accounts; posting row lock; duplicate-posting guard; ledger entry creation; posting record creation; and final status transition. These are definition-level observations, not runtime acceptance evidence.
+
+Added `tests/finance-transaction-lifecycle-acceptance-plan.md` (commit `e01851142c6dc07759e02a8123f600e27738b7b0`) specifying the isolated positive/negative workflow matrix, role separation, VDC isolation, ledger atomicity/immutability, delegation constraints and concurrency tests.
+
+Next implementation work is to build the disposable PostgreSQL lifecycle harness from the current production function definitions and minimal faithful schema fixtures, then run it in CI. The harness must distinguish exact production function bodies from stubbed permission/identity helpers. Hosted PostgREST/JWT acceptance remains a separate gate requiring an explicitly authorised isolated synthetic Preview tenant.
+
+No Preview or production writes, RPC invocations, transaction postings, or ledger mutations were performed during this review.
