@@ -1,0 +1,58 @@
+name: Finance security regression tests
+
+on:
+  push:
+    branches:
+      - "security/lock-member-role-assignment-writes"
+    paths:
+      - "tests/finance-member-identity-binding-runtime.sql"
+      - "tests/financial-debt-write-guard-runtime.sql"
+      - "tests/legacy-financial-approval-separation-runtime.sql"
+      - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
+      - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
+      - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - ".github/workflows/finance-security-regression.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finance-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: member-identity-binding
+            test: tests/finance-member-identity-binding-runtime.sql
+          - name: legacy-approval-separation
+            test: tests/legacy-financial-approval-separation-runtime.sql
+          - name: financial-debt-write-guard
+            test: tests/financial-debt-write-guard-runtime.sql
+    name: ${{ matrix.name }}
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: finance_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d finance_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Run isolated finance regression test
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d finance_security_test -v ON_ERROR_STOP=1 -f "${{ matrix.test }}"
