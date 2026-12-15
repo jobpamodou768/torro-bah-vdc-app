@@ -55,3 +55,5 @@ AS $$
 $$;
 
 DROP SCHEMA public CASCADE;
+CREATE SCHEMA extensions;
+CREATE EXTENSION pgcrypto WITH SCHEMA extensions;
