@@ -697,7 +697,7 @@ INSERT INTO public.financial_delegations(
  'active','20000000-0000-4000-8000-000000000003','approve_payments',100,'GMD'),
 ('90000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001',
  '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
- 'Synthetic valid rejection delegation','TEST-RESOLUTION-REJECT',current_date,current_date+1,
+ 'Synthetic valid rejection delegation','TEST-RESOLUTION-001',current_date,current_date+1,
  'active','20000000-0000-4000-8000-000000000003','reject_payments',NULL,'GMD');
 COMMIT;
 
