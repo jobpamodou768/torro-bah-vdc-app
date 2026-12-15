@@ -88,3 +88,19 @@ Implementation rule: the CI harness must load or faithfully extract the exact fu
 The first current-schema contract gate is now implemented in `tests/finance-preview-schema-contract.sh` and runs after each Preview schema export. Workflow #49644344528 passed all assertions against the current Preview exports. This pins the required lifecycle function definitions, SECURITY DEFINER/search_path posture, separation checks, delegation limits, Assistant Treasurer fallback, posting/ledger constraints, RLS and API grants.
 
 This gate is deliberately not counted as a runtime lifecycle test. The next step is to restore the application-schema dump into a disposable PostgreSQL 17 database with clearly labelled minimal Supabase Auth stubs, seed synthetic users/VDCs/accounts/roles, and execute the actual production RPC definitions through a synthetic role matrix. No Preview transaction or real financial data is to be used.
+
+
+## First isolated runtime suite result — 15 December 2026
+
+The actual current Preview application schema and six lifecycle/eligibility RPC definitions were restored into a disposable PostgreSQL 17 database. The local fixture uses synthetic records only and is fully rolled back. Minimal local Auth stubs are used; this is not hosted Auth/PostgREST acceptance.
+
+Workflow #49646309036 passed. Runtime coverage currently includes submission, verification, approval, posting, self-verification denial, verifier/approver separation, pre-approval posting denial, Assistant Treasurer fallback allowed when no distinct eligible Treasurer remains, duplicate post rejection, authenticated direct ledger/posting write denial, same-VDC Auditor visibility, cross-VDC Auditor isolation, immutable ledger update/delete and lifecycle receipts.
+
+Next additions to this SQL suite:
+- Assistant Treasurer fallback denied when another distinct eligible Treasurer exists;
+- valid delegated approval and invalid/expired/revoked/wrong-currency/over-limit delegation cases;
+- verification and approval rejection with mandatory written reasons;
+- duplicate/concurrent posting and atomicity assertions;
+- broader role matrix negative RPC tests.
+
+Hosted Supabase Auth/JWT/PostgREST tests remain separate and require an explicitly approved synthetic Preview tenant. No live Preview or production transaction is used by this local test suite.
