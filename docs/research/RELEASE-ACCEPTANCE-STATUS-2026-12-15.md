@@ -410,3 +410,12 @@ Artifacts from the passing run, retained 90 days until 15 March 2027:
 - application schema + ACLs: `16931105607`.
 
 No Preview or production transaction was created or changed. All runtime transaction records existed only in the disposable local test database and were rolled back.
+
+
+### Finance transaction lifecycle runtime execution — 15 December 2026
+
+The exact Preview application schema has now been restored into disposable PostgreSQL 17 and the existing comprehensive `tests/finance-transaction-lifecycle-runtime.sql` is being executed in CI. It covers the actual current RPC definitions, synthetic authenticated identities, submit → verify → approve → post, separation of duties, ledger/posting immutability, duplicate posting, cross-VDC Auditor visibility, written rejection reasons, and delegation validity/expiry/revocation/currency/amount controls. The entire synthetic fixture is enclosed in a transaction and rolled back; it does not write to Preview.
+
+The first integrated run reached the delegated-approval test and correctly rejected the test fixture because the synthetic Vice Chairperson role had no `approve_payments`/`reject_payments` role-permission links. This was a fixture omission, not a reason to weaken the production delegation guard. The fixture now explicitly grants those two permissions to the synthetic Vice Chairperson role, matching the delegated authority being tested. The follow-up run is pending; do not count runtime acceptance as passed until that run completes successfully.
+
+An additional isolated Assistant Treasurer posting test was added to verify the fallback is denied when a distinct eligible Treasurer exists, allowed when no eligible Treasurer exists, and that creator/verifier/approver remain disqualified. It asserts exactly one ledger entry, one posting row and one posting receipt, and rejects a second post. This is synthetic local PostgreSQL-only evidence; hosted Auth/JWT/PostgREST/RLS acceptance remains separate and outstanding.
