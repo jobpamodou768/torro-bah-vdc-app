@@ -309,7 +309,12 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   const selfManagerAssignmentId = crypto.randomUUID();
   const managerPermission = await fetch(`${url}/rest/v1/permissions`, {
     method: "POST", headers: restHeaders,
-    body: JSON.stringify({ id: managerPermissionId, permission_code: "manage_research_devices" }),
+    body: JSON.stringify({
+      id: managerPermissionId,
+      permission_code: "manage_research_devices",
+      permission_name: "Manage Research Devices",
+      description: "Synthetic local integration-test permission; never assigned in Preview.",
+    }),
   });
   if (!managerPermission.ok) throw new Error(`DEVICE_MANAGER_PERMISSION_FIXTURE_FAILED:${await managerPermission.text()}`);
   const selfManagerRows = [
