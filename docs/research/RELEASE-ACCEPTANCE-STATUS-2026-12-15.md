@@ -56,7 +56,7 @@ These are database-catalog checks. They do not replace full role-by-role hosted 
 
 The current schema intentionally has no respondent-response or interview tables, no respondent submission RPC and no deployed sync Edge gateway.
 
-`research_device_sync_batches` stores batch metadata, payload digest, saved count, revision and receipt data; it does not store respondent answers. Device registration and key rotation are not themselves a response-ingestion path. The `collect_research` and `manage_research_devices` permissions exist but have no approved role assignments in Preview, so device enrolment and approval are not operational. Do not assign these permissions by assumption; obtain VDC governance approval first.
+`research_device_sync_batches` stores batch metadata, payload digest, saved count, revision and receipt data; it does not store respondent answers. Device registration and key rotation are not themselves a response-ingestion path. The `manage_research_devices` permission exists but has no role assignment. The gateway also checks `collect_research`, but that permission code is absent from the Preview catalogue. Consequently, device enrolment fails closed and no role can currently collect research. Do not add role mappings by assumption; the VDC must approve the collection permission and the officers authorised to approve/revoke devices first.
 
 The old offline-sync prototype in draft PR #36 uses legacy questionnaire and assignment tables that do not match the current `research_instruments`, `research_fieldwork_authorizations`, `research_enumerator_assignments` and `research_participant_consents` model. **Do not merge that prototype wholesale or treat its isolated tests as current-schema acceptance.**
 
