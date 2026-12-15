@@ -514,6 +514,7 @@ BEGIN
   END IF;
 END
 $finance$;
+SET ROLE authenticated;
 
 -- Assistant Treasurer fallback must be denied when a distinct eligible Treasurer exists.
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000004',true);
