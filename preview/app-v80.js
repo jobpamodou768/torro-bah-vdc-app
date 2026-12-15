@@ -576,6 +576,7 @@ async function openUserAccount(user) {
 
 async function initializeUserContext(user) {
   currentVdcId = null;
+  currentMemberId = null;
   currentMemberFullName = "";
   currentRoleCodes = new Set();
   mayManageVdcCurrencies = false;
@@ -989,7 +990,7 @@ async function loadOfficerTerminationRequests(){
   const appointment=membershipAppointmentRequests.find(x=>x.id===request.appointment_id);
   const officer=appointment?.members?.full_name||"Officer record unavailable";
   const position=appointment?.roles?.role_name||appointment?.vdc_custom_positions?.position_name||"Position unavailable";
-  const mayDecide=request.status==="pending"&&canApproveMembership&&request.requested_by!==currentUser?.id&&appointment?.member_id!==currentMemberId;
+  const mayDecide=!!appointment&&request.status==="pending"&&canApproveMembership&&request.requested_by!==currentUser?.id&&appointment.member_id!==currentMemberId;
   const actions=mayDecide?'<div class="button-row"><button type="button" class="primary" data-decide-officer-end="'+escapeHtml(request.id)+'" data-decision="approved">Approve termination</button><button type="button" class="danger" data-decide-officer-end="'+escapeHtml(request.id)+'" data-decision="rejected">Reject request</button></div>':'';
   return '<article class="record-card"><strong>'+escapeHtml(officer)+' — '+escapeHtml(position)+'</strong><small>'+escapeHtml(request.request_type.toUpperCase())+' • '+escapeHtml(request.status.toUpperCase())+' • '+escapeHtml(new Date(request.requested_at).toLocaleString())+'</small><p>'+escapeHtml(request.reason)+'</p>'+(request.decision_reason?'<p class="hint">Decision reason: '+escapeHtml(request.decision_reason)+'</p>':'')+actions+'</article>';
  }).join(""):'<p class="empty-state">No officer resignation or removal requests have been recorded.</p>';
