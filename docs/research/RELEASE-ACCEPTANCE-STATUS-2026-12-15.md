@@ -97,7 +97,7 @@ The Preview/security branch now contains migration `20261215092236_revoke_direct
 - trusted database-owned membership provisioning remains enabled;
 - 8 member records, 5 user accounts, 3 account-history records and 4 membership-verification records remain intact.
 
-The migration filename was reconciled to the exact version recorded in the Preview migration ledger. PostgreSQL 17 regression, migration-version guard and Research trigger-function privilege workflows passed. PRs #182 and #183 were merged into `security/lock-member-role-assignment-writes` only. No `main` or production changes were made.
+The migration filename was reconciled to the exact Preview version `20261215092236`. A further reconciliation matched all 14 Preview migrations dated 2026-12-15 to unique repository filename versions; the 12 mismatched filenames were corrected without changing SQL contents. PostgreSQL 17 regression, migration-version guard and Research trigger-function privilege workflows passed. PRs #182, #183 and #184 were merged into `security/lock-member-role-assignment-writes` only. No `main` or production changes were made.
 
 ## 7. Storage and file integrity checks
 
@@ -108,7 +108,7 @@ The migration filename was reconciled to the exact version recorded in the Previ
 
 ## 8. Schema export limitation
 
-The successful schema-export workflow run #11 predates later Preview security migrations, including the membership-status correction. Its artifact is therefore not the final current Preview baseline. A fresh schema-only export is required before final DDL reconciliation and release sign-off.
+Schema-export workflow run #12 completed successfully after the Preview security migrations. Its application-schema artifact contains 79 tables, 100 policies and 162 functions with ACLs; the full schema-only artifact contains 120 tables, 107 policies and 211 functions. Compared with run #11, the application-schema diff shows the new officer-termination request table and RPCs, the appointment-to-role-assignment link, removal of direct role-assignment INSERT/UPDATE policies, updated membership/finance/document/report security definitions, and default-privilege changes. The run #12 artifact is the current Preview baseline; subsequent changes to the security branch were filename/documentation-only and did not change the database.
 
 ## 9. Release gates still open
 
