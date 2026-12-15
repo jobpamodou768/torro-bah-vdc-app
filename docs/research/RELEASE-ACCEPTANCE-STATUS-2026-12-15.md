@@ -262,3 +262,18 @@ The current Preview schema declares `member_role_assignments.start_date` as NOT 
 Before expanding the end-to-end transaction harness, capture the exact current definitions and dependencies for `record_financial_transaction_verification`, `record_financial_transaction_decision`, `post_financial_transaction`, `can_post_financial_transaction`, and `can_use_financial_transaction_delegation`. Build the fixture only from those reviewed definitions and the exact current table constraints/triggers, in disposable PostgreSQL. Keep hosted Preview runtime acceptance separate and read-only until a specifically authorised synthetic test tenant is available.
 
 No Preview or production writes were performed for the regression run or schema clarification. No transaction was posted.
+
+
+### Assistant Treasurer posting fallback test added — 15 December 2026
+
+Added `tests/assistant-treasurer-posting-fallback-runtime.sql` and included it as a fourth isolated job in `.github/workflows/finance-security-regression.yml`.
+
+The new synthetic fixture uses the current reviewed `can_post_financial_transaction(uuid)` logic and checks:
+- Assistant Treasurer with posting permission can qualify only when no other eligible Treasurer exists;
+- fallback is denied when a distinct eligible Treasurer exists;
+- creator, verifier and approver cannot post the same transaction;
+- only approved, not-yet-posted transactions qualify.
+
+Workflow run #49641855902 was created for the expanded four-job matrix and was still running when this record was updated. Its Assistant Treasurer job has not yet reported a result; do not count the new test as passed until the run completes. This test isolates the posting-eligibility helper; it does not call the posting RPC or create ledger entries, and it is not a full authenticated PostgREST/RLS test.
+
+No Preview or production data was modified.
