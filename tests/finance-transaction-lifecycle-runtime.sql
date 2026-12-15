@@ -466,7 +466,7 @@ SELECT public.record_financial_transaction_decision(
   '30000000-0000-4000-8000-000000000002','approved',NULL,
   '90000000-0000-4000-8000-000000000001'
 );
-DO $
+DO $finance$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.financial_transaction_approvals
@@ -479,11 +479,11 @@ BEGIN
     RAISE EXCEPTION 'Delegated approval audit record is incomplete.';
   END IF;
 END
-$;
+$finance$;
 
 -- Assistant Treasurer fallback must be denied when a distinct eligible Treasurer exists.
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000004',true);
-DO $
+DO $finance$
 BEGIN
   IF public.can_post_financial_transaction('30000000-0000-4000-8000-000000000002') THEN
     RAISE EXCEPTION 'Assistant Treasurer fallback was allowed despite another eligible Treasurer.';
@@ -496,7 +496,7 @@ BEGIN
     IF position('not eligible to post' in SQLERRM) = 0 THEN RAISE; END IF;
   END;
 END
-$;
+$finance$;
 RESET ROLE;
 
 -- Transaction 3: verification rejection requires a written reason and never reaches the ledger.
@@ -514,7 +514,7 @@ SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
 SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000003');
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
-DO $
+DO $finance$
 BEGIN
   BEGIN
     PERFORM public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000003','rejected',NULL);
@@ -524,7 +524,7 @@ BEGIN
     IF position('Rejection comments are required' in SQLERRM) = 0 THEN RAISE; END IF;
   END;
 END
-$;
+$finance$;
 SELECT public.record_financial_transaction_verification(
   '30000000-0000-4000-8000-000000000003','rejected','Synthetic verification rejection reason'
 );
@@ -547,7 +547,7 @@ SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000004
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
 SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000004','verified',NULL);
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
-DO $
+DO $finance$
 BEGIN
   BEGIN
     PERFORM public.record_financial_transaction_decision('30000000-0000-4000-8000-000000000004','rejected',NULL,NULL);
@@ -557,7 +557,7 @@ BEGIN
     IF position('Rejection comments are required' in SQLERRM) = 0 THEN RAISE; END IF;
   END;
 END
-$;
+$finance$;
 SELECT public.record_financial_transaction_decision(
   '30000000-0000-4000-8000-000000000004','rejected',
   'Synthetic Chairperson rejection reason',NULL
@@ -581,7 +581,7 @@ SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000005
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
 SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000005','verified',NULL);
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000008',true);
-DO $
+DO $finance$
 DECLARE ok boolean;
 BEGIN
   SELECT public.can_use_financial_transaction_delegation(
@@ -593,7 +593,7 @@ BEGIN
   ) INTO ok;
   IF NOT ok THEN RAISE EXCEPTION 'Valid delegated rejection was rejected.'; END IF;
 END
-$;
+$finance$;
 SELECT public.record_financial_transaction_decision(
   '30000000-0000-4000-8000-000000000005','rejected',
   'Synthetic delegated rejection reason',
@@ -602,7 +602,7 @@ SELECT public.record_financial_transaction_decision(
 RESET ROLE;
 
 -- Rejected/delegated-approved transactions must never create ledger or posting rows.
-DO $
+DO $finance$
 DECLARE tx uuid; tx_status text;
 BEGIN
   FOREACH tx IN ARRAY ARRAY[
@@ -623,7 +623,7 @@ BEGIN
     RAISE EXCEPTION 'One or more rejection workflows did not finish in rejected state.';
   END IF;
 END
-$;
+$finance$;
 
 ROLLBACK;
 
@@ -668,7 +668,7 @@ SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000
 
 -- Only the valid delegation passes; expired, revoked, wrong-currency and over-limit fail.
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000008',true);
-DO $
+DO $finance$
 DECLARE ok boolean;
 BEGIN
   SELECT public.can_use_financial_transaction_delegation(
@@ -716,14 +716,14 @@ BEGIN
   ) INTO ok;
   IF ok THEN RAISE EXCEPTION 'Over-limit delegation was accepted.'; END IF;
 END
-$;
+$finance$;
 
 -- Valid delegated approval records the delegated actor and delegation ID.
 SELECT public.record_financial_transaction_decision(
   '30000000-0000-4000-8000-000000000002','approved',NULL,
   '90000000-0000-4000-8000-000000000001'
 );
-DO $
+DO $finance$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM public.financial_transaction_approvals
@@ -736,11 +736,11 @@ BEGIN
     RAISE EXCEPTION 'Delegated approval audit record is incomplete.';
   END IF;
 END
-$;
+$finance$;
 
 -- Assistant Treasurer fallback must be denied when a distinct eligible Treasurer exists.
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000004',true);
-DO $
+DO $finance$
 BEGIN
   IF public.can_post_financial_transaction('30000000-0000-4000-8000-000000000002') THEN
     RAISE EXCEPTION 'Assistant Treasurer fallback was allowed despite another eligible Treasurer.';
@@ -753,7 +753,7 @@ BEGIN
     IF position('not eligible to post' in SQLERRM) = 0 THEN RAISE; END IF;
   END;
 END
-$;
+$finance$;
 RESET ROLE;
 
 -- Transaction 3: verification rejection requires a written reason and never reaches the ledger.
@@ -771,7 +771,7 @@ SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
 SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000003');
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
-DO $
+DO $finance$
 BEGIN
   BEGIN
     PERFORM public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000003','rejected',NULL);
@@ -781,7 +781,7 @@ BEGIN
     IF position('Rejection comments are required' in SQLERRM) = 0 THEN RAISE; END IF;
   END;
 END
-$;
+$finance$;
 SELECT public.record_financial_transaction_verification(
   '30000000-0000-4000-8000-000000000003','rejected','Synthetic verification rejection reason'
 );
@@ -804,7 +804,7 @@ SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000004
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
 SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000004','verified',NULL);
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
-DO $
+DO $finance$
 BEGIN
   BEGIN
     PERFORM public.record_financial_transaction_decision('30000000-0000-4000-8000-000000000004','rejected',NULL,NULL);
@@ -814,7 +814,7 @@ BEGIN
     IF position('Rejection comments are required' in SQLERRM) = 0 THEN RAISE; END IF;
   END;
 END
-$;
+$finance$;
 SELECT public.record_financial_transaction_decision(
   '30000000-0000-4000-8000-000000000004','rejected',
   'Synthetic Chairperson rejection reason',NULL
@@ -838,7 +838,7 @@ SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000005
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
 SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000005','verified',NULL);
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000008',true);
-DO $
+DO $finance$
 DECLARE ok boolean;
 BEGIN
   SELECT public.can_use_financial_transaction_delegation(
@@ -850,7 +850,7 @@ BEGIN
   ) INTO ok;
   IF NOT ok THEN RAISE EXCEPTION 'Valid delegated rejection was rejected.'; END IF;
 END
-$;
+$finance$;
 SELECT public.record_financial_transaction_decision(
   '30000000-0000-4000-8000-000000000005','rejected',
   'Synthetic delegated rejection reason',
@@ -859,7 +859,7 @@ SELECT public.record_financial_transaction_decision(
 RESET ROLE;
 
 -- Rejected/delegated-approved transactions must never create ledger or posting rows.
-DO $
+DO $finance$
 DECLARE tx uuid; tx_status text;
 BEGIN
   FOREACH tx IN ARRAY ARRAY[
@@ -880,7 +880,7 @@ BEGIN
     RAISE EXCEPTION 'One or more rejection workflows did not finish in rejected state.';
   END IF;
 END
-$;
+$finance$;
 
 ROLLBACK;
 
