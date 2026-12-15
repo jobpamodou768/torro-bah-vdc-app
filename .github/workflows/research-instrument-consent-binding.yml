@@ -5,6 +5,7 @@ on:
     branches:
       - "feature/research-instrument-consent-binding-2026-12-09"
       - "feature/research-question-privacy-classification-2026-12-10"
+      - "security/lock-member-role-assignment-writes"
     paths:
       - "supabase/migrations/202612090014_research_instrument_consent_relational_binding.sql"
       - "supabase/migrations/202612100009_research_explicit_offline_upload_deadline.sql"
