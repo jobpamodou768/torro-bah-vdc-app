@@ -81,3 +81,10 @@ Use the successful schema-only Preview export from workflow run #49643028929 as 
 The dump includes the exact effective Preview definitions for all six named lifecycle/eligibility functions and the related public schema. It is schema-only, not a data backup. The initial bulk migration SQL that created the core finance tables/functions/policies/triggers is still not recovered as a discrete source. Nineteen later/supporting historical migrations are preserved separately in the non-executable Markdown archive under `docs/research/recovered-sources/`.
 
 Implementation rule: the CI harness must load or faithfully extract the exact function definitions from this pinned baseline, and must clearly label any stubbed external dependency (such as `auth.uid()` or permission helper). It must not silently replace a production function body with a hand-rewritten equivalent. Build the harness in a disposable PostgreSQL 17 environment and use only synthetic identities, VDCs, accounts and transactions.
+
+
+## Static schema contract gate
+
+The first current-schema contract gate is now implemented in `tests/finance-preview-schema-contract.sh` and runs after each Preview schema export. Workflow #49644344528 passed all assertions against the current Preview exports. This pins the required lifecycle function definitions, SECURITY DEFINER/search_path posture, separation checks, delegation limits, Assistant Treasurer fallback, posting/ledger constraints, RLS and API grants.
+
+This gate is deliberately not counted as a runtime lifecycle test. The next step is to restore the application-schema dump into a disposable PostgreSQL 17 database with clearly labelled minimal Supabase Auth stubs, seed synthetic users/VDCs/accounts/roles, and execute the actual production RPC definitions through a synthetic role matrix. No Preview transaction or real financial data is to be used.
