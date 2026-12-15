@@ -68,3 +68,16 @@ A hosted PostgREST/JWT test requires a specifically authorised disposable Previe
 ## Known limitations of existing four-job regression suite
 
 The Assistant Treasurer job reproduces the reviewed eligibility helper in its fixture and stubs `has_vdc_financial_permission`; it is not an execution of the exact production helper or posting RPC. The other three tests cover member identity binding, legacy approval separation and debt write guards. None of the four executes the full new transaction lifecycle or proves authenticated PostgREST/RLS role isolation.
+
+
+## Source baseline for isolated test implementation — 15 December 2026
+
+Use the successful schema-only Preview export from workflow run #49643028929 as the effective-schema reference:
+- full schema artifact ID: `16926879219`;
+- application schema + ACL artifact ID: `16928782105`;
+- full SQL SHA-256: `e6371606325fc7dd7f2ddd88176953518dbc7131b1c670121427c3f432e312cd`;
+- application SQL SHA-256: `c0064209e6f6f1ff2f8fab8b5aaa14dfc4f677b6f8f70ace51d8997b2e9631a2`.
+
+The dump includes the exact effective Preview definitions for all six named lifecycle/eligibility functions and the related public schema. It is schema-only, not a data backup. The initial bulk migration SQL that created the core finance tables/functions/policies/triggers is still not recovered as a discrete source. Nineteen later/supporting historical migrations are preserved separately in the non-executable Markdown archive under `docs/research/recovered-sources/`.
+
+Implementation rule: the CI harness must load or faithfully extract the exact function definitions from this pinned baseline, and must clearly label any stubbed external dependency (such as `auth.uid()` or permission helper). It must not silently replace a production function body with a hand-rewritten equivalent. Build the harness in a disposable PostgreSQL 17 environment and use only synthetic identities, VDCs, accounts and transactions.
