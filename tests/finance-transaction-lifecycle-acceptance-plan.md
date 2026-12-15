@@ -64,7 +64,22 @@ The existing Torro Bah Finance Preview project was confirmed active on PostgreSQ
 
 Supabase reports 74 SECURITY DEFINER functions executable by authenticated users. A targeted catalog review found that the inspected SECURITY DEFINER functions have an empty pinned `search_path`; this is a positive hardening measure. The main finance lifecycle RPCs inspected derive the acting identity from `auth.uid()` and apply VDC-specific permission checks before changing transaction state. The read helper functions also apply finance permission checks before returning account or actor labels.
 
-The linter warning is therefore a review queue, not proof that all 74 functions are exploitable. Do not blanket-revoke EXECUTE or convert every function to SECURITY INVOKER: that could break intended RPCs and trigger functions. Continue a function-by-function audit of caller identity, VDC scope, permission checks, returned data and grants before changing any ACL.
+A broader read-only catalog scan covered 112 SECURITY DEFINER functions in the public schema:
+- 74 are executable by `authenticated`.
+- 1 is executable by `anon` (the public membership-card QR verifier, addressed separately above).
+- 0 grant EXECUTE to the PostgreSQL `PUBLIC` role.
+- 0 lacked a function-level pinned `search_path`; the inspected functions pin it to an empty path.
+- 0 authenticated-executable functions matched the simple static pattern for a mutating function without an `auth.uid()` reference.
+- 14 authenticated-executable functions did not match the small set of named permission-helper strings used by the scan. This is a heuristic flag only, not proof that they lack authorisation; several use explicit VDC membership, ownership, role, authority or delegation checks instead.
+
+Targeted body inspection confirmed the following examples use explicit controls:
+- `post_financial_transaction`: requires a signed-in actor, approved transaction, eligibility through `can_post_financial_transaction`, distinct creator/verifier/approver/poster, and same-VDC active account/currency checks before ledger writes.
+- `record_financial_transaction_decision`: requires a signed-in actor, pending-approval state, non-creator approver, prior verification, and validates any delegation before recording a decision.
+- `research_governance_record_admin_decision_v2`: requires an active approved member of the exact VDC and a currently active, independently approved, action-scoped authority delegated to that actor.
+- Officer-report submission/resubmission is restricted to the report creator and a still-active matching VDC role; report review checks active approved VDC membership, separates author from reviewer, and limits decisions to Secretary General / Chairperson workflow stages.
+- `can_view_pending_user_account` delegates the access decision to `has_vdc_permission('approve_accounts', ...)`, which resolves the current actor through the permission system.
+
+These checks reduce concern about a blanket privilege failure, but do not substitute for a complete semantic audit of all 74 callable functions and their dependencies. The linter warning remains a review queue, not proof that all 74 functions are exploitable. Do not blanket-revoke EXECUTE or convert every function to SECURITY INVOKER: that could break intended RPCs and trigger functions. Continue function-by-function review of caller identity, VDC scope, permission checks, returned data and grants before changing any ACL.
 
 ### Public membership-card verification RPC
 
