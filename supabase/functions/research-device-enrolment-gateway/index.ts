@@ -8,17 +8,34 @@ import {
   canonicalizeResearchEnvelope,
 } from "../_shared/research-device-crypto.mjs";
 
-const corsHeaders = {
-  "access-control-allow-origin": "*",
+const baseCorsHeaders = {
   "access-control-allow-headers": "authorization, apikey, content-type",
   "access-control-allow-methods": "POST, OPTIONS",
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
+  "vary": "Origin",
 };
 const MAX_BODY_BYTES = 128 * 1024;
 
-function response(status: number, payload: Record<string, unknown>) {
-  return new Response(JSON.stringify(payload), { status, headers: corsHeaders });
+function corsForRequest(req: Request, envReader: (name: string) => string | undefined) {
+  const origin = req.headers.get("origin");
+  if (!origin) return { allowed: true, headers: baseCorsHeaders };
+  const allowedOrigin = (envReader("RESEARCH_DEVICE_ENROLMENT_ALLOWED_ORIGIN") ?? "").trim();
+  if (!allowedOrigin || origin !== allowedOrigin) {
+    return { allowed: false, headers: baseCorsHeaders };
+  }
+  return {
+    allowed: true,
+    headers: { ...baseCorsHeaders, "access-control-allow-origin": allowedOrigin },
+  };
+}
+
+function response(
+  status: number,
+  payload: Record<string, unknown>,
+  headers: HeadersInit = baseCorsHeaders,
+) {
+  return new Response(JSON.stringify(payload), { status, headers });
 }
 
 function requiredString(value: unknown, max = 200): string {
@@ -244,7 +261,7 @@ async function startEnrolment(req: Request, dependencies: any) {
     challenge_id: challengeId,
     signed_envelope: signedEnvelope,
     status: "pending_proof",
-  });
+  }, dependencies.responseHeaders);
 }
 
 async function completeEnrolment(req: Request, dependencies: any) {
@@ -333,7 +350,7 @@ async function completeEnrolment(req: Request, dependencies: any) {
       device_id: device.id,
       status: device.status,
       message: "The device proof was already verified. Its current approval state is unchanged.",
-    });
+    }, dependencies.responseHeaders);
   }
   const { data: completed, error: completionError } = await serviceClient.rpc(
     "research_complete_device_enrolment_proof",
@@ -351,7 +368,7 @@ async function completeEnrolment(req: Request, dependencies: any) {
     device_id: completed,
     status: "pending_approval",
     message: "Device proof verified. Independent VDC approval is still required.",
-  });
+  }, dependencies.responseHeaders);
 }
 
 
@@ -363,13 +380,16 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
     cryptoImpl: overrides.cryptoImpl ?? crypto,
   };
   return async (req: Request) => {
-    if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-    if (req.method !== "POST") return response(405, { error: "METHOD_NOT_ALLOWED" });
+    const cors = corsForRequest(req, dependencies.envReader);
+    if (!cors.allowed) return response(403, { error: "ORIGIN_NOT_ALLOWED" }, cors.headers);
+    const requestDependencies = { ...dependencies, responseHeaders: cors.headers };
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors.headers });
+    if (req.method !== "POST") return response(405, { error: "METHOD_NOT_ALLOWED" }, cors.headers);
     try {
       const path = new URL(req.url).pathname;
-      if (path.endsWith("/enrolment/start")) return await startEnrolment(req, dependencies);
-      if (path.endsWith("/enrolment/verify")) return await completeEnrolment(req, dependencies);
-      return response(404, { error: "ROUTE_NOT_FOUND" });
+      if (path.endsWith("/enrolment/start")) return await startEnrolment(req, requestDependencies);
+      if (path.endsWith("/enrolment/verify")) return await completeEnrolment(req, requestDependencies);
+      return response(404, { error: "ROUTE_NOT_FOUND" }, cors.headers);
     } catch (error) {
       const message = error instanceof Error ? error.message : "REQUEST_FAILED";
       const conflictErrors = new Set([
@@ -399,7 +419,7 @@ export function createResearchDeviceGatewayHandler(overrides: any = {}) {
         : conflictErrors.has(message) ? 409
         : forbiddenErrors.has(message) ? 403
         : safeClientError !== "REQUEST_FAILED" ? 400 : 500;
-      return response(status, { error: safeClientError });
+      return response(status, { error: safeClientError }, cors.headers);
     }
   };
 }
