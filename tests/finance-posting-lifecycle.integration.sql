@@ -184,5 +184,6 @@ CREATE TABLE public.finance_posting_race_ready (
   session_name text PRIMARY KEY,
   ready_at timestamptz NOT NULL DEFAULT clock_timestamp()
 );
+GRANT INSERT ON public.finance_posting_race_ready TO authenticated;
 
 SELECT 'Finance synthetic posting lifecycle: PASS' AS result;
