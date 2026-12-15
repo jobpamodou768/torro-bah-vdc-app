@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - security/lock-member-role-assignment-writes
     paths:
       - "supabase/functions/research-device-enrolment-gateway/**"
       - "supabase/functions/_shared/research-device-crypto.mjs"
@@ -14,6 +15,7 @@ on:
   pull_request:
     branches:
       - main
+      - security/lock-member-role-assignment-writes
     paths:
       - "supabase/functions/research-device-enrolment-gateway/**"
       - "supabase/functions/_shared/research-device-crypto.mjs"
@@ -56,8 +58,8 @@ jobs:
             echo "SUPABASE_ANON_KEY=$(supabase status -o env | sed -n 's/^ANON_KEY=//p' | tr -d '"')"
             echo "SUPABASE_SERVICE_ROLE_KEY=$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY=//p' | tr -d '"')"
           } >> "$GITHUB_ENV"
-      - name: Exercise enrolment gateway through real local Auth and PostgREST
-        run: deno test --allow-net --allow-env tests/research-device-enrolment-auth-http.integration.ts
+      - name: Exercise gateway unit and real local Auth/PostgREST integration
+        run: deno test --allow-net --allow-env supabase/functions/research-device-enrolment-gateway/index.test.ts tests/research-device-enrolment-auth-http.integration.ts
       - name: Stop isolated local Supabase stack
         if: always()
         working-directory: tests/supabase-device-enrolment
