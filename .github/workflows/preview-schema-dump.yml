@@ -2,6 +2,12 @@ name: Export Preview schema-only baseline
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - security/lock-member-role-assignment-writes
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/preview-schema-dump.yml"
 
 permissions:
   contents: read
