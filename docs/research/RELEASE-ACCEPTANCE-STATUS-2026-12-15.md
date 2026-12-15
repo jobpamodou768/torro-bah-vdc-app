@@ -121,3 +121,14 @@ Schema-export workflow run #12 completed successfully after the Preview security
 7. Obtain the required formal VDC approvals and a separate release decision before any live fieldwork or publication.
 
 **No real-data fieldwork, respondent collection, public release or publication is enabled.**
+
+## 10. Local gateway and offline-cryptography regression — 15 December 2026
+
+GitHub Actions workflow run #27 (49636269664) completed successfully on commit 2603b4007a11bb10682aec3b6892d9b0662a5e74. The isolated local Supabase Auth/PostgREST environment started, installed the synthetic enrolment schema, ran the tests and shut down successfully.
+
+- 7 gateway/cryptography unit tests passed.
+- 1 local Auth/PostgREST integration test passed.
+- Total: 8 passed, 0 failed.
+- Added offline queue checks cover AES-256-GCM round-trip, context substitution rejection, ciphertext tampering rejection, and matching non-extractable keys derived by two devices using P-256 ECDH/HKDF.
+
+This verifies the tested cryptographic helper behaviours in the local test runtime only. It does not validate durable browser key storage, hardware-backed Android assurance, a production response schema, signed batch acceptance, trusted offline collection time, hosted role behaviour, or full sync conflict/replay semantics. Those remain release gates.
