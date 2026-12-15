@@ -60,11 +60,23 @@ The schema-only export is not a data backup. The disposable restore uses minimal
 
 The existing Torro Bah Finance Preview project was confirmed active on PostgreSQL 17. Read-only inspection found RLS enabled on all 15 finance-related tables returned by the targeted table review. The legacy `public.delegations` table has RLS enabled but no policies; its intended use and direct-access posture should remain under review rather than adding broad policies.
 
-Supabase security checks also report:
-- 74 SECURITY DEFINER functions executable by authenticated users. Several are intended application RPCs; this is not proof that all are vulnerable. Their caller checks and grants require a deliberate function-by-function review, not blanket revocation.
-- One SECURITY DEFINER membership-card verification RPC executable by anon. Its current return fields include member full name and membership number; confirm that this public disclosure is appropriate for the intended QR verification experience.
-- Leaked-password protection is disabled in Supabase Auth; enablement remains a separate security configuration task requiring an authorised settings change.
-- Additional RLS-enabled/no-policy findings exist outside the finance transaction tables and should be triaged separately.
+### SECURITY DEFINER RPC review
+
+Supabase reports 74 SECURITY DEFINER functions executable by authenticated users. A targeted catalog review found that the inspected SECURITY DEFINER functions have an empty pinned `search_path`; this is a positive hardening measure. The main finance lifecycle RPCs inspected derive the acting identity from `auth.uid()` and apply VDC-specific permission checks before changing transaction state. The read helper functions also apply finance permission checks before returning account or actor labels.
+
+The linter warning is therefore a review queue, not proof that all 74 functions are exploitable. Do not blanket-revoke EXECUTE or convert every function to SECURITY INVOKER: that could break intended RPCs and trigger functions. Continue a function-by-function audit of caller identity, VDC scope, permission checks, returned data and grants before changing any ACL.
+
+### Public membership-card verification RPC
+
+The only anon-executable SECURITY DEFINER function found is `public.verify_vdc_membership_card(card_token text)`. It is SQL/STABLE and pins an empty `search_path`. It accepts a bearer verification token and returns card serial, VDC name, member full name, membership number, validity status and issue timestamp. Because it does not require sign-in, anyone possessing a valid QR/token can retrieve those fields.
+
+This may be intentional for public QR verification, but the membership number is not necessary to communicate whether a card is valid. Recommended privacy-minimising design for a reviewed future change: return only the minimum verification information needed (for example, card serial, VDC identity, validity status and issue date), and explicitly decide whether showing the member's name is required for visual identity matching. Do not revoke anon access blindly until the intended QR verification journey is confirmed; that would disable public verification.
+
+### Supabase Auth setting
+
+The Supabase security check reports leaked-password protection is disabled. Enabling it is recommended, but this requires a separate authorised Auth configuration change. The setting was not changed during this read-only review.
+
+Additional RLS-enabled/no-policy findings exist outside the finance transaction tables and should be triaged separately.
 
 No settings, policies, functions, keys, user records or financial records were changed during this inspection.
 
@@ -72,8 +84,10 @@ No settings, policies, functions, keys, user records or financial records were c
 
 1. Hosted Auth/JWT/PostgREST/RLS acceptance in a disposable synthetic-only Supabase environment. This was not run because the isolated branch has a quoted hourly cost and the user declined it due to lack of a payment card.
 2. Independent review of PR #186.
-3. Resolve or explicitly accept the Preview security findings listed above, including public membership-card data disclosure and Auth leaked-password protection.
-4. Recheck all required CI checks and PR state before any release decision.
+3. Confirm the intended public QR disclosure fields; consider removing membership number from anonymous verification output while preserving the required verification experience.
+4. Enable leaked-password protection after an authorised settings change.
+5. Triage the remaining RLS/no-policy findings outside the finance tables.
+6. Recheck all required CI checks and PR state before any release decision.
 
 ## Safety and release rule
 
