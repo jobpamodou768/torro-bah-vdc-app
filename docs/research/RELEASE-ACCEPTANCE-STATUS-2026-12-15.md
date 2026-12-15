@@ -134,3 +134,10 @@ GitHub Actions workflow run #27 (49636269664) completed successfully on commit 2
 This verifies the tested cryptographic helper behaviours in the local test runtime only. It does not validate durable browser key storage, hardware-backed Android assurance, a production response schema, signed batch acceptance, trusted offline collection time, hosted role behaviour, or full sync conflict/replay semantics. Those remain release gates.
 
 Run #28 (49636662861), commit 3d21f2007f798339563cc29d637b8e3715856a48, also completed successfully. It ran 8 gateway/cryptography unit tests and 1 local Auth/PostgREST integration test: 9 passed, 0 failed. The additional test verifies that independently derived queue keys work for the matching VDC/key version but fail closed for a different VDC or key version. The local Supabase stack started, installed the synthetic schema, exercised tests and shut down successfully.
+
+
+## 11. Preview device/sync persistence privilege verification — 15 December 2026
+
+Read-only catalog verification against the Preview project confirmed RLS is enabled on all five device/sync persistence tables. `authenticated` has SELECT only on device registrations, device events and accepted batch receipts; it has no INSERT, UPDATE or DELETE on any of the five tables. The two challenge tables expose no direct authenticated table privileges. `anon` has no SELECT privilege on any of the five tables. The sync batch table contains metadata, a payload digest, saved count, revision and receipt JSON; it is not a respondent-answer store.
+
+This confirms the current direct-table privilege boundary, not the complete RLS behaviour under every hosted user JWT. Role-by-role hosted tests and trusted gateway-mediated writes remain open. No Preview data was changed during these checks.
