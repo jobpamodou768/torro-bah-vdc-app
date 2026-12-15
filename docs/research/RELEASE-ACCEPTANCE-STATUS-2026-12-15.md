@@ -217,3 +217,24 @@ Preview currently contains 1 financial transaction, 1 payment request, 2 transac
 5. Confirm the application UI does not expose draft editing, finance administration, approval, verification or posting controls to roles that lack the corresponding permission.
 
 This was a read-only Preview review. No Preview data, grants, policies or functions were changed. No financial transaction was posted.
+
+
+## 16. Finance regression workflow preparation — 15 December 2026
+
+A dedicated GitHub Actions workflow, `.github/workflows/finance-security-regression.yml`, has been added on the active security branch (commit `0e8cbf8684c4705e47b35a75ca275ee1d7236977`). It provisions a fresh PostgreSQL 17 service independently for each existing SQL regression test and runs:
+- `tests/finance-member-identity-binding-runtime.sql`;
+- `tests/legacy-financial-approval-separation-runtime.sql`; and
+- `tests/financial-debt-write-guard-runtime.sql`.
+
+Each test gets its own disposable database service so cluster-global roles created by one fixture cannot collide with another. The workflow has a manual `workflow_dispatch` trigger and push path filters for the tests and migrations. The workflow file has been committed, but no run result is available yet; these tests must not be described as passed until GitHub Actions reports a completed successful run.
+
+### Scope limitation — current transaction workflow still needs a dedicated harness
+
+The three existing regression tests cover:
+- authenticated account/member identity matching for the financial permission helper;
+- the legacy payment-request verification/final-approval separation, approval limits, rejection reasons and RPC-only client insert boundary; and
+- draft-only authenticated creation and protection against direct update/delete of financial debt records.
+
+They do **not** exercise the current financial transaction lifecycle end-to-end. In particular, the new workflow does not yet prove the five-role runtime matrix, VDC-isolated transaction visibility, submission/verification/approval/posting separation, immutable ledger posting, Assistant Treasurer fallback, or delegation expiry/revocation/currency/amount limits. The existing full transaction functions and schema are present in the connected Preview database, but their complete source migrations and a matching disposable fixture are not currently wired into this test workflow. The next test expansion must use an independently reconstructed, reviewed synthetic fixture based on the inspected Preview definitions, or restore the exact source migrations into version control before claiming end-to-end coverage.
+
+No Preview or production data, grants, policies or functions were changed for this workflow preparation. No transaction was posted.
