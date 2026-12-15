@@ -4,12 +4,16 @@ on:
   pull_request:
     paths:
       - "supabase/migrations/20261214100000_revoke_anon_public_schema_grants.sql"
+      - "supabase/migrations/20261214101455_revoke_anon_public_schema_object_grants.sql"
+      - "tests/vdc-anon-public-schema-object-grants-runtime.sql"
       - "tests/vdc-anon-public-schema-grants-runtime.sql"
       - ".github/workflows/vdc-anon-public-schema-grants.yml"
   push:
     branches: [main]
     paths:
       - "supabase/migrations/20261214100000_revoke_anon_public_schema_grants.sql"
+      - "supabase/migrations/20261214101455_revoke_anon_public_schema_object_grants.sql"
+      - "tests/vdc-anon-public-schema-object-grants-runtime.sql"
       - "tests/vdc-anon-public-schema-grants-runtime.sql"
       - ".github/workflows/vdc-anon-public-schema-grants.yml"
 
@@ -40,3 +44,4 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d vdc_security_test -v ON_ERROR_STOP=1 -f tests/vdc-anon-public-schema-grants-runtime.sql
+          psql -h 127.0.0.1 -U postgres -d vdc_security_test -v ON_ERROR_STOP=1 -f tests/vdc-anon-public-schema-object-grants-runtime.sql
