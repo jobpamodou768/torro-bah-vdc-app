@@ -15,14 +15,11 @@ permissions:
 jobs:
   export-schema:
     runs-on: ubuntu-latest
+    container:
+      image: postgres:17
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install PostgreSQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
 
       - name: Export schema-only DDL
         env:
