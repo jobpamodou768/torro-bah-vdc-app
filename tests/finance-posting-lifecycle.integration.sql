@@ -51,15 +51,14 @@ BEGIN
     (creator_role,'treasurer','Treasurer'),
     (verifier_role,'secretary_general','Secretary General'),
     (approver_role,'chairperson','Chairperson'),
-    (poster_role,'assistant_treasurer','Assistant Treasurer'),
-    (treasurer_role,'treasurer_ci_extra','Additional Treasurer test role');
+    (poster_role,'assistant_treasurer','Assistant Treasurer');
 
   INSERT INTO public.member_role_assignments(member_id,role_id,vdc_id,is_active,start_date) VALUES
     (creator_member,creator_role,vdc,true,current_date),
     (verifier_member,verifier_role,vdc,true,current_date),
     (approver_member,approver_role,vdc,true,current_date),
     (poster_member,poster_role,vdc,true,current_date),
-    (treasurer_member,treasurer_role,vdc,true,current_date);
+    (treasurer_member,creator_role,vdc,true,current_date);
 
   INSERT INTO public.permissions(id,permission_code,permission_name) VALUES
     ('70000000-0000-4000-8000-000000000001','manage_finances','Manage finances'),
@@ -92,11 +91,14 @@ BEGIN
   -- Superuser fixture setup simulates the post-approval state. Production workflow
   -- functions are separately pinned and inspected by the static schema contract.
   UPDATE public.financial_transactions SET status='approved' WHERE id=txn;
+  PERFORM set_config('request.jwt.claim.sub',verifier::text,true);
   INSERT INTO public.financial_transaction_approvals(
     transaction_id,vdc_id,approval_stage,decision,officer_id
-  ) VALUES
-    (txn,vdc,'verification','verified',verifier),
-    (txn,vdc,'approval','approved',approver);
+  ) VALUES(txn,vdc,'verification','verified',verifier);
+  PERFORM set_config('request.jwt.claim.sub',approver::text,true);
+  INSERT INTO public.financial_transaction_approvals(
+    transaction_id,vdc,approval_stage,decision,officer_id
+  ) VALUES(txn,vdc,'approval','approved',approver);
 
   -- The eligible Treasurer blocks the Assistant Treasurer fallback.
   PERFORM set_config('request.jwt.claim.sub',poster::text,true);
