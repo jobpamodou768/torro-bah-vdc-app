@@ -121,3 +121,12 @@ Recover a canonical schema-only baseline through an explicitly approved, read-on
 The 2026-12-11 table above is retained as a dated historical snapshot. A fresh GitHub repository listing on 2026-12-12 found **42** SQL migration files on `main`, compared with the 40-file Research development-branch count recorded in the original snapshot. The hosted migration ledger remains at **96** entries and still ends at `20261209173116` (`research_delegate_authority_read_scope`). The newly merged mainline Research migrations are therefore repository-only relative to the currently inspected hosted migration ledger.
 
 This updated count does not change the safety conclusion: filename counts are not schema equivalence, and no migration replay or ledger repair is authorized.
+
+
+## Fresh Preview ledger refresh — 15 Dec 2026
+
+The historical 11-Dec inventory above is retained unchanged as a dated snapshot. A fresh read-only query on 15-Dec reports **158 hosted ledger entries**, first version `20261130112921`, latest version `20261215200339`. The active security branch now contains **90 SQL migration files**. These totals are not directly comparable as a migration parity score: the Preview ledger contains initial bulk schema/function/policy/trigger baseline entries and manually normalized migration names, while the repository has separately versioned SQL files.
+
+Finance-specific early ledger entries include the original bulk base tables/functions/policies/triggers and the subsequent multi-currency, transfer snapshot, delegation currency, transaction submission/posting, receipt, account visibility and precision changes. The initial bulk SQL bodies are not present in the active branch. Nineteen supporting migration files were recovered from historical branch `feature/finance-review-receipts` and archived (not executable) at `docs/research/recovered-sources/finance-review-receipts-branch-migrations-2026-12-15.md`.
+
+A fresh schema-only export was completed by workflow run #49643028929. Artifacts: full Preview schema `16926879219`; application schemas with ACLs `16928782105`. These represent the effective current schema and are the reference for isolated test construction, not a substitute for missing historical migration bodies. No ledger repair, migration replay, or Preview DDL/DML was performed.
