@@ -1,16 +1,20 @@
-name: Membership application self-review guard
+name: Membership application self-review and status-write guards
 
 on:
   pull_request:
     paths:
       - "supabase/migrations/20261214100200_guard_membership_application_self_review.sql"
       - "tests/membership-self-review-guard-runtime.sql"
+      - "supabase/migrations/20261215090000_revoke_direct_member_status_writes.sql"
+      - "tests/member-status-direct-write-guard-runtime.sql"
       - ".github/workflows/membership-self-review-guard.yml"
   push:
     branches: [main]
     paths:
       - "supabase/migrations/20261214100200_guard_membership_application_self_review.sql"
       - "tests/membership-self-review-guard-runtime.sql"
+      - "supabase/migrations/20261215090000_revoke_direct_member_status_writes.sql"
+      - "tests/member-status-direct-write-guard-runtime.sql"
       - ".github/workflows/membership-self-review-guard.yml"
 
 jobs:
@@ -40,3 +44,8 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h 127.0.0.1 -U postgres -d membership_security_test -v ON_ERROR_STOP=1 -f tests/membership-self-review-guard-runtime.sql
+      - name: Verify member status direct-write guard
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d membership_security_test -v ON_ERROR_STOP=1 -f tests/member-status-direct-write-guard-runtime.sql
