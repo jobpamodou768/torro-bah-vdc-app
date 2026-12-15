@@ -664,6 +664,63 @@ BEGIN
 END
 $finance$;
 
+-- Transaction 6: a posting-time account failure must leave no partial financial effects.
+-- The transaction is fully submitted, verified and approved before the cashbook is
+-- disabled. The real posting RPC must fail atomically and leave the approved state intact.
+RESET ROLE;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+INSERT INTO public.financial_transactions(
+  id,vdc_id,transaction_type,account_type,cashbook_id,amount,currency,
+  transaction_date,description,status,created_by
+) VALUES (
+  '30000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001',
+  'expense','cashbook','70000000-0000-4000-8000-000000000001',
+  225,'GMD',current_date,'Synthetic posting atomicity failure test','draft',
+  '20000000-0000-4000-8000-000000000001'
+);
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000006');
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000006','verified',NULL);
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
+SELECT public.record_financial_transaction_decision('30000000-0000-4000-8000-000000000006','approved',NULL,NULL);
+RESET ROLE;
+
+UPDATE public.vdc_cashbooks SET is_active=false
+WHERE id='70000000-0000-4000-8000-000000000001';
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000007',true);
+DO $finance$
+BEGIN
+  BEGIN
+    PERFORM public.post_financial_transaction('30000000-0000-4000-8000-000000000006');
+    RAISE EXCEPTION 'TEST_EXPECTED_INACTIVE_ACCOUNT_POST_DENIAL_NOT_RAISED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'TEST_EXPECTED_INACTIVE_ACCOUNT_POST_DENIAL_NOT_RAISED' THEN RAISE; END IF;
+  END;
+END
+$finance$;
+RESET ROLE;
+UPDATE public.vdc_cashbooks SET is_active=true
+WHERE id='70000000-0000-4000-8000-000000000001';
+
+DO $finance$
+DECLARE tx_status text; posting_count integer; ledger_count integer;
+BEGIN
+  SELECT status INTO tx_status FROM public.financial_transactions
+  WHERE id='30000000-0000-4000-8000-000000000006';
+  SELECT count(*) INTO posting_count FROM public.financial_transaction_postings
+  WHERE transaction_id='30000000-0000-4000-8000-000000000006';
+  SELECT count(*) INTO ledger_count FROM public.financial_ledger_entries
+  WHERE transaction_id='30000000-0000-4000-8000-000000000006';
+  IF tx_status <> 'approved' OR posting_count <> 0 OR ledger_count <> 0 THEN
+    RAISE EXCEPTION 'Posting failure was not atomic: status %, postings %, ledger %',
+      tx_status,posting_count,ledger_count;
+  END IF;
+END
+$finance$;
+
 ROLLBACK;
 
 SELECT 'finance transaction lifecycle runtime: PASS (synthetic local fixture rolled back)' AS result;
