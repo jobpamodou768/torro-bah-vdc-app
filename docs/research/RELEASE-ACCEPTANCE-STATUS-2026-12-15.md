@@ -316,3 +316,10 @@ Added `tests/finance-transaction-lifecycle-acceptance-plan.md` (commit `e0185114
 Next implementation work is to build the disposable PostgreSQL lifecycle harness from the current production function definitions and minimal faithful schema fixtures, then run it in CI. The harness must distinguish exact production function bodies from stubbed permission/identity helpers. Hosted PostgREST/JWT acceptance remains a separate gate requiring an explicitly authorised isolated synthetic Preview tenant.
 
 No Preview or production writes, RPC invocations, transaction postings, or ledger mutations were performed during this review.
+
+
+### Migration-source reconciliation finding
+
+The active branch's `supabase/migrations` directory listing contains no migration filename for the current core transaction lifecycle RPCs or their transaction/posting/ledger schema (the finance-related filenames present cover Secretary General read-only visibility and the three recent finance hardening migrations). The current function definitions are present in Preview, but a corresponding authoritative migration source was not located in the branch migration directory during this pass.
+
+This is a reproducibility and release-integrity gap. Do not create a test harness by copying live function definitions into a new migration or silently treating Preview as the source of truth. Next, reconcile the repository's full schema/migration history against the Preview schema export and identify the authoritative source/commit for these functions and tables. Only then should the lifecycle fixture be built from version-controlled definitions. No schema changes were made.
