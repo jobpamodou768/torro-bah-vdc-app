@@ -13,7 +13,7 @@
 - Question-level privacy classification: protected/encrypted by default; sensitive questions must be optional, declinable and justified; aggregate-only is restricted to low-risk closed-choice questions with written justification.
 - Exact instrument ID, version and content-digest binding to fieldwork authorizations and participant consent.
 - Separate fieldwork authorization/revocation, enumerator assignment/suspension/revocation, participant consent and consent withdrawal.
-- Device enrolment, proof, independent device approval/revocation and key-version rotation foundations.
+- Device enrolment gateway, proof verification, independent device approval/revocation and key-version rotation backend foundations. The gateway now rejects browser origins unless they exactly match `RESEARCH_DEVICE_ENROLMENT_ALLOWED_ORIGIN`; unit and local Auth/PostgREST integration tests pass. The function has not been deployed, and the Devices & recovery UI remains a locked placeholder.
 - Indicator definitions, metadata rule sets, validation and calculation-draft foundations.
 - Metadata quality checks and governance/audit event foundations.
 
@@ -56,7 +56,7 @@ These are database-catalog checks. They do not replace full role-by-role hosted 
 
 The current schema intentionally has no respondent-response or interview tables, no respondent submission RPC and no deployed sync Edge gateway.
 
-`research_device_sync_batches` stores batch metadata, payload digest, saved count, revision and receipt data; it does not store respondent answers. Device registration and key rotation are not themselves a response-ingestion path.
+`research_device_sync_batches` stores batch metadata, payload digest, saved count, revision and receipt data; it does not store respondent answers. Device registration and key rotation are not themselves a response-ingestion path. The `collect_research` and `manage_research_devices` permissions exist but have no approved role assignments in Preview, so device enrolment and approval are not operational. Do not assign these permissions by assumption; obtain VDC governance approval first.
 
 The old offline-sync prototype in draft PR #36 uses legacy questionnaire and assignment tables that do not match the current `research_instruments`, `research_fieldwork_authorizations`, `research_enumerator_assignments` and `research_participant_consents` model. **Do not merge that prototype wholesale or treat its isolated tests as current-schema acceptance.**
 
