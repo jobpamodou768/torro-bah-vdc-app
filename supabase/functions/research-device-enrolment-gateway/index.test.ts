@@ -506,3 +506,55 @@ Deno.test("offline queue key agreement derives matching non-extractable keys", a
     throw new Error("ECDH_QUEUE_KEY_AGREEMENT_FAILED");
   }
 });
+
+
+Deno.test("offline queue key derivation is isolated by VDC and key version", async () => {
+  const {
+    deriveResearchQueueEncryptionKey,
+    encryptResearchQueueItem,
+    decryptResearchQueueItem,
+  } = await import("../_shared/research-device-crypto.mjs");
+  const deviceA = await generateResearchDeviceKeyPairs(crypto);
+  const deviceB = await generateResearchDeviceKeyPairs(crypto);
+  const salt = crypto.getRandomValues(new Uint8Array(32));
+  const context = {
+    user_id: USER_ID,
+    vdc_id: VDC_ID,
+    study_id: STUDY_ID,
+    assignment_id: ASSIGNMENT_ID,
+    device_id: DEVICE_ID,
+    queue_item_id: "scope-isolation-check",
+    schema_version: 1,
+    key_version: 4,
+  };
+  const keyA = await deriveResearchQueueEncryptionKey(
+    crypto, deviceA.agreementPrivateKey, deviceB.agreementPublicJwk, salt, context,
+  );
+  const peerKey = await deriveResearchQueueEncryptionKey(
+    crypto, deviceB.agreementPrivateKey, deviceA.agreementPublicJwk, salt, context,
+  );
+  const wrongVdcKey = await deriveResearchQueueEncryptionKey(
+    crypto, deviceB.agreementPrivateKey, deviceA.agreementPublicJwk, salt,
+    { ...context, vdc_id: "30000000-0000-4000-8000-000000000003" },
+  );
+  const wrongVersionKey = await deriveResearchQueueEncryptionKey(
+    crypto, deviceB.agreementPrivateKey, deviceA.agreementPublicJwk, salt,
+    { ...context, key_version: 5 },
+  );
+  const encrypted = await encryptResearchQueueItem(
+    crypto, keyA, "synthetic VDC-scoped payload", context,
+  );
+  for (const candidate of [wrongVdcKey, wrongVersionKey]) {
+    let rejected = false;
+    try {
+      await decryptResearchQueueItem(crypto, candidate, encrypted, context);
+    } catch {
+      rejected = true;
+    }
+    if (!rejected) throw new Error("CROSS_SCOPE_OR_KEY_VERSION_DECRYPTION_ACCEPTED");
+  }
+  const decrypted = await decryptResearchQueueItem(crypto, peerKey, encrypted, context);
+  if (new TextDecoder().decode(decrypted) !== "synthetic VDC-scoped payload") {
+    throw new Error("MATCHING_SCOPE_PEER_DECRYPTION_FAILED");
+  }
+});
