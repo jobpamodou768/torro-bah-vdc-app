@@ -44,7 +44,7 @@ values (
   'Allows an approved VDC member to submit Research responses only while an approved study and instrument, active enumerator assignment, valid fieldwork authorization, participant consent and approved device are all in force. This permission alone never authorizes collection.'
 )
 on conflict (permission_code) do nothing;
-do $
+do $assert$
 declare permission_uuid uuid;
 begin
   select id into permission_uuid from public.permissions
@@ -56,7 +56,7 @@ begin
     raise exception 'RESEARCH_COLLECTION_PERMISSION_MUST_REMAIN_UNASSIGNED';
   end if;
 end;
-$;
+$assert$;
 alter table public.vdcs enable row level security;
 alter table public.permissions enable row level security;
 alter table public.user_accounts enable row level security;
