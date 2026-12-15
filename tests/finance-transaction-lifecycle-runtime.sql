@@ -307,6 +307,11 @@ INSERT INTO auth.users(id,email) VALUES
 INSERT INTO public.roles(id,role_code,role_name,is_active)
 VALUES ('50000000-0000-4000-8000-000000000006','vice_chairperson','Synthetic Vice Chairperson',true);
 
+-- The delegated officer must hold the delegated permission in the active VDC role catalogue.
+INSERT INTO public.role_permissions(role_id,permission_id) VALUES
+('50000000-0000-4000-8000-000000000006','60000000-0000-4000-8000-000000000003'),
+('50000000-0000-4000-8000-000000000006','60000000-0000-4000-8000-000000000004');
+
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
 INSERT INTO public.members(id,full_name,category,status,membership_id,user_id,vdc_id) VALUES
 ('40000000-0000-4000-8000-000000000007','Synthetic Second Treasurer','vdc_executive_member','approved','TEST-FIN-007','20000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000001'),
