@@ -11,6 +11,7 @@ on:
       - "tests/finance-preview-schema-contract.sh"
       - "tests/finance-runtime-bootstrap.sql"
       - "tests/finance-preview-schema-restore-smoke.sh"
+      - "tests/finance-transaction-lifecycle-runtime.sql"
 
 permissions:
   contents: read
