@@ -8,8 +8,9 @@ PGDATABASE="${PGDATABASE:-finance_schema_smoke}"
 export PGPASSWORD="${PGPASSWORD:-postgres}"
 
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f tests/finance-runtime-bootstrap.sql
-psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f "$APP_SCHEMA"
-psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pgcrypto WITH SCHEMA extensions;"
+RESTORE_SCHEMA="${APP_SCHEMA%.sql}.restore.sql"
+sed '/^CREATE SCHEMA extensions;$/d' "$APP_SCHEMA" > "$RESTORE_SCHEMA"
+psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f "$RESTORE_SCHEMA"
 
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 <<'SQL'
 DO $$
