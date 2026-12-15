@@ -91,7 +91,29 @@ A corrective migration, `20261215210000_reduce_public_membership_card_verificati
 
 The Supabase security check reports leaked-password protection is disabled. Enabling it is recommended, but this requires a separate authorised Auth configuration change. The setting was not changed during this read-only review.
 
-Additional RLS-enabled/no-policy findings exist outside the finance transaction tables and should be triaged separately.
+### RLS-enabled tables with no policies — read-only triage
+
+A fresh catalog query identified 12 public-schema tables with RLS enabled and no policies:
+- `delegations`
+- `membership_card_issues`
+- `membership_categories`
+- `research_calculation_draft_chain_heads`
+- `research_calculation_draft_quality_receipts`
+- `research_calculation_drafts`
+- `research_calculation_source_evidence_reviews`
+- `research_device_enrolment_challenges`
+- `research_device_key_rotation_challenges`
+- `research_device_sync_challenges`
+- `research_indicator_metadata_rule_sets`
+- `test_table`
+
+The inspected table ACLs show only `postgres` and `service_role` have table-level SELECT/INSERT/UPDATE/DELETE grants; no `anon` or `authenticated` table grants were returned for these 12 tables. This means the absence of policies is not, by itself, evidence of client-role exposure. It may be an intentional server-only boundary, especially for research device challenges and internal calculation-chain tables. Keep RLS enabled and do not add broad policies.
+
+Two items still need schema-owner confirmation:
+- `public.delegations`: legacy finance delegation table with no policies; confirm whether it is superseded by the newer finance delegation model or deliberately service-only.
+- `public.test_table`: name suggests a possible test artefact; inspect its columns/dependencies and remove only through a reviewed migration if confirmed unused.
+
+No policy, grant or table was changed during this triage.
 
 No settings, policies, functions, keys, user records or financial records were changed during this inspection.
 
