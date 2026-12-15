@@ -238,3 +238,27 @@ The three existing regression tests cover:
 They do **not** exercise the current financial transaction lifecycle end-to-end. In particular, the new workflow does not yet prove the five-role runtime matrix, VDC-isolated transaction visibility, submission/verification/approval/posting separation, immutable ledger posting, Assistant Treasurer fallback, or delegation expiry/revocation/currency/amount limits. The existing full transaction functions and schema are present in the connected Preview database, but their complete source migrations and a matching disposable fixture are not currently wired into this test workflow. The next test expansion must use an independently reconstructed, reviewed synthetic fixture based on the inspected Preview definitions, or restore the exact source migrations into version control before claiming end-to-end coverage.
 
 No Preview or production data, grants, policies or functions were changed for this workflow preparation. No transaction was posted.
+
+
+### Results — isolated finance regression run #49641337417
+
+GitHub Actions completed all three isolated PostgreSQL 17 jobs successfully:
+- `member-identity-binding`: success;
+- `legacy-approval-separation`: success;
+- `financial-debt-write-guard`: success.
+
+Run URL: https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/49641337417
+
+The tests exercise their actual migration definitions against disposable fixture tables. The legacy approval test verifies separate verification and final approval, request-state sequencing, valid approval limit use, rejection/write-boundary controls; the identity test verifies the account/member identity match and helper execution grants; the debt test verifies authenticated draft-only creation and direct update/delete denial while preserving trusted backend writes.
+
+**Important scope limitation:** these fixtures are focused regression harnesses, not a complete hosted Supabase role/RLS/PostgREST simulation and not an end-to-end test of the newer `financial_transactions` lifecycle. They do not prove all five role behaviours, VDC-scoped read isolation, submission/verification/approval/posting sequence, duplicate posting rejection, ledger immutability, Assistant Treasurer fallback, or transaction-delegation amount/currency/expiry/revocation controls.
+
+### Finance schema clarification
+
+The current Preview schema declares `member_role_assignments.start_date` as NOT NULL. Therefore, the previously noted possibility of a NULL start date is not present in the current schema; the NULL branch in `has_vdc_financial_permission` is redundant under this schema, but it does not create a current NULL-date bypass. No change is warranted solely on that earlier concern.
+
+### Next finance test gate
+
+Before expanding the end-to-end transaction harness, capture the exact current definitions and dependencies for `record_financial_transaction_verification`, `record_financial_transaction_decision`, `post_financial_transaction`, `can_post_financial_transaction`, and `can_use_financial_transaction_delegation`. Build the fixture only from those reviewed definitions and the exact current table constraints/triggers, in disposable PostgreSQL. Keep hosted Preview runtime acceptance separate and read-only until a specifically authorised synthetic test tenant is available.
+
+No Preview or production writes were performed for the regression run or schema clarification. No transaction was posted.
