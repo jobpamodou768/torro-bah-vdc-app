@@ -20,6 +20,7 @@ trap cleanup EXIT
 # announced readiness and are blocked on the corresponding shared lock.
 psql "${CONNECTION[@]}" >"$HOLDER_LOG" 2>&1 <<SQL &
 SELECT pg_advisory_lock($LOCK_KEY);
+SELECT 'RACE_GATE_LOCK_HELD';
 DO \$gate\$
 DECLARE
   attempts integer := 0;
