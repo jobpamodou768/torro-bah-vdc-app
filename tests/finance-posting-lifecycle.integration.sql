@@ -75,6 +75,8 @@ BEGIN
   INSERT INTO public.vdc_cashbooks(id,vdc_id,cashbook_name,currency,created_by)
     VALUES(account_id,vdc,'Synthetic GMD Cashbook','GMD',creator);
 
+  -- The approval-limit audit trigger requires the recording officer's JWT identity.
+  PERFORM set_config('request.jwt.claim.sub',creator::text,true);
   INSERT INTO public.financial_approval_limits(
     vdc_id,maximum_amount,currency,resolution_reference,resolution_date,
     effective_from,approved_by,recorded_by
