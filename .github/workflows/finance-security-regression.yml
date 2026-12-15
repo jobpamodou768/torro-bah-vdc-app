@@ -21,6 +21,8 @@ permissions:
 jobs:
   finance-regression:
     runs-on: ubuntu-latest
+    container:
+      image: postgres:17
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -50,12 +52,8 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - name: Install PostgreSQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
       - name: Run isolated finance regression test
         env:
           PGPASSWORD: postgres
         run: |
-          psql -h 127.0.0.1 -U postgres -d finance_security_test -v ON_ERROR_STOP=1 -f "${{ matrix.test }}"
+          psql -h postgres -U postgres -d finance_security_test -v ON_ERROR_STOP=1 -f "${{ matrix.test }}"
