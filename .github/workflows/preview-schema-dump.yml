@@ -38,3 +38,24 @@ jobs:
           path: preview-schema.sql
           if-no-files-found: error
           retention-days: 7
+
+
+      # This filtered export is the application-schema audit/rebuild candidate.
+      # Keep ACLs so table/function grants and default privileges can be reviewed.
+      # Supabase-managed schemas are deliberately excluded.
+      - name: Export application schemas with access privileges
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set +x
+          echo "::add-mask::${SUPABASE_DB_URL}"
+          pg_dump --dbname="${SUPABASE_DB_URL}" --schema-only --no-owner --schema=public --schema=private --schema=extensions --format=plain --file=preview-application-schema.sql
+
+      - name: Upload application-schema audit artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: torro-bah-preview-application-schema
+          path: preview-application-schema.sql
+          if-no-files-found: error
+          retention-days: 7
