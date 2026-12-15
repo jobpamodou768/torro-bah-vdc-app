@@ -7,22 +7,13 @@ on:
       - finance/runtime-verification-mainline
       - main
     paths:
-      - ".github/workflows/preview-schema-dump.yml"
-      - "tests/finance-preview-schema-contract.sh"
-      - "tests/finance-runtime-bootstrap.sql"
-      - "tests/finance-preview-schema-restore-smoke.sh"
-      - "tests/finance-transaction-lifecycle-runtime.sql"
-      - "tests/finance-posting-lifecycle.integration.sql"
-  push:
-    branches:
-      - security/lock-member-role-assignment-writes
-    paths:
       - "supabase/migrations/**"
       - ".github/workflows/preview-schema-dump.yml"
       - "tests/finance-preview-schema-contract.sh"
       - "tests/finance-runtime-bootstrap.sql"
       - "tests/finance-preview-schema-restore-smoke.sh"
       - "tests/finance-transaction-lifecycle-runtime.sql"
+      - "tests/finance-posting-lifecycle.integration.sql"
 
 permissions:
   contents: read
