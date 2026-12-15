@@ -18,64 +18,21 @@ jobs:
           sudo apt-get update
           sudo apt-get install --yes postgresql-client
 
-      - name: Prepare secure database connection
+      - name: Export schema-only DDL
         env:
-          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PGHOST: aws-0-eu-west-1.pooler.supabase.com
+          PGPORT: "5432"
+          PGDATABASE: postgres
+          PGUSER: postgres.vnzqwjzqbijilppzanod
+          PGPASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
         shell: bash
         run: |
           set +x
-          if [ -z "$SUPABASE_DB_URL" ]; then
-            echo "::error::Repository secret SUPABASE_DB_URL is not configured."
+          if [ -z "${PGPASSWORD:-}" ]; then
+            echo "::error::Repository secret SUPABASE_DB_PASSWORD is not configured."
             exit 1
           fi
-
-          # Parse the authority without URL-parser assumptions about bracketed hostnames.
-          python3 - <<'PY'
-          import os
-          from urllib.parse import unquote
-
-          raw = os.environ["SUPABASE_DB_URL"]
-          scheme, sep, remainder = raw.partition("://")
-          userinfo, at, host_and_path = remainder.rpartition("@")
-          username, colon, password = userinfo.partition(":")
-          if scheme not in ("postgres", "postgresql") or not sep or not at or not colon or not username or password == "":
-              raise SystemExit("Invalid database URI structure. Check the Finance Preview Session Pooler URI format.")
-
-          host_port, slash, database_path = host_and_path.partition("/")
-          # Some copied connection strings wrap the DNS hostname in square brackets.
-          if host_port.startswith("[") and "]" in host_port:
-              close = host_port.find("]")
-              host_port = host_port[1:close] + host_port[close + 1:]
-
-          if ":" in host_port:
-              host, port = host_port.rsplit(":", 1)
-          else:
-              host, port = host_port, "5432"
-
-          database = unquote(database_path.split("?", 1)[0]) if slash else "postgres"
-          username = unquote(username)
-          password = unquote(password)
-          if username == "postgres":
-              username = "postgres.vnzqwjzqbijilppzanod"
-
-          if not host or not port.isdigit() or not database:
-              raise SystemExit("The database URI host, port, or database name is invalid.")
-          if any("\n" in value or "\r" in value for value in (username, password, host, database)):
-              raise SystemExit("Database URI contains an unsupported line break.")
-
-          print(f"::add-mask::{password}")
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env_file:
-              env_file.write(f"PGHOST={host}\n")
-              env_file.write(f"PGPORT={port}\n")
-              env_file.write(f"PGDATABASE={database}\n")
-              env_file.write(f"PGUSER={username}\n")
-              env_file.write(f"PGPASSWORD={password}\n")
-          PY
-
-      - name: Export schema-only DDL
-        shell: bash
-        run: |
-          set +x
+          echo "::add-mask::${PGPASSWORD}"
           pg_dump --schema-only --no-owner --no-privileges --format=plain --file=preview-schema.sql
 
       - name: Upload schema-only artifact
