@@ -70,8 +70,7 @@ BEGIN
     (creator_role,'70000000-0000-4000-8000-000000000001'),
     (verifier_role,'70000000-0000-4000-8000-000000000002'),
     (approver_role,'70000000-0000-4000-8000-000000000003'),
-    (poster_role,'70000000-0000-4000-8000-000000000004'),
-    (treasurer_role,'70000000-0000-4000-8000-000000000001');
+    (poster_role,'70000000-0000-4000-8000-000000000004');
 
   INSERT INTO public.vdc_cashbooks(id,vdc_id,cashbook_name,currency,created_by)
     VALUES(account_id,vdc,'Synthetic GMD Cashbook','GMD',creator);
