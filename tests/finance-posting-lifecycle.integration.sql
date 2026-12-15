@@ -91,17 +91,16 @@ BEGIN
   ) VALUES(txn,vdc,'expense','cashbook',account_id,500,'GMD',current_date,
     'Synthetic lifecycle acceptance transaction','draft',creator);
 
-  -- Superuser fixture setup simulates the post-approval state. Production workflow
-  -- functions are separately pinned and inspected by the static schema contract.
-  UPDATE public.financial_transactions SET status='approved' WHERE id=txn;
+  -- Exercise the real RPC lifecycle; do not forge an approved status or
+  -- insert approval rows directly. Each decision is made by its own officer.
+  SET ROLE authenticated;
+  PERFORM set_config('request.jwt.claim.sub',creator::text,true);
+  PERFORM public.submit_financial_transaction(txn);
   PERFORM set_config('request.jwt.claim.sub',verifier::text,true);
-  INSERT INTO public.financial_transaction_approvals(
-    transaction_id,vdc_id,approval_stage,decision,officer_id
-  ) VALUES(txn,vdc,'verification','verified',verifier);
+  PERFORM public.record_financial_transaction_verification(txn,'verified',NULL);
   PERFORM set_config('request.jwt.claim.sub',approver::text,true);
-  INSERT INTO public.financial_transaction_approvals(
-    transaction_id,vdc_id,approval_stage,decision,officer_id
-  ) VALUES(txn,vdc,'approval','approved',approver);
+  PERFORM public.record_financial_transaction_decision(txn,'approved',NULL,NULL);
+  RESET ROLE;
 
   -- The eligible Treasurer blocks the Assistant Treasurer fallback.
   PERFORM set_config('request.jwt.claim.sub',poster::text,true);
