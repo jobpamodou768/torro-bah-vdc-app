@@ -141,3 +141,27 @@ Run #28 (49636662861), commit 3d21f2007f798339563cc29d637b8e3715856a48, also com
 Read-only catalog verification against the Preview project confirmed RLS is enabled on all five device/sync persistence tables. `authenticated` has SELECT only on device registrations, device events and accepted batch receipts; it has no INSERT, UPDATE or DELETE on any of the five tables. The two challenge tables expose no direct authenticated table privileges. `anon` has no SELECT privilege on any of the five tables. The sync batch table contains metadata, a payload digest, saved count, revision and receipt JSON; it is not a respondent-answer store.
 
 This confirms the current direct-table privilege boundary, not the complete RLS behaviour under every hosted user JWT. Role-by-role hosted tests and trusted gateway-mediated writes remain open. No Preview data was changed during these checks.
+
+
+## 12. Authenticated-role device registry RLS runtime tests — 15 December 2026
+
+GitHub Actions workflow run #49637928045 completed successfully on commit `609173492006e9034b8ec30dc367493e7ce1b095` (job `postgres-runtime`; 53 steps completed, no failed steps). The disposable PostgreSQL workflow exercised the actual `authenticated` database role and passed the device registry RLS, grants and least-privilege role-assignment test, in addition to the existing Research relational safeguards and device gateway checks.
+
+The synthetic role matrix deliberately separates:
+- device owner: sees their own device registration, device events and accepted sync receipt;
+- Secretary General: retains enumerator-assignment authority but cannot approve device registration or key rotation and cannot view another user's device/receipt solely by virtue of that office;
+- dedicated device manager: receives device-management authority and can access the VDC-scoped device records/events/receipt;
+- Auditor: receives VDC-scoped audit visibility; and
+- a user belonging to another VDC: cannot see the first VDC's device history or receipt.
+
+The dedicated device-manager identity is a test fixture, not a production role grant. The test does not assign `manage_research_devices` or `collect_research` to any real Preview role and does not approve devices or collect respondent data. The test receipt contains metadata only, not respondent answers.
+
+The same run also passed 8 gateway/cryptography unit tests (8 passed, 0 failed), including signature verification, tamper rejection, permission re-checks, exact-origin CORS, queue encryption context binding and VDC/key-version key isolation. Gateway type-check, Research RPC EXECUTE-grant checks and both schema inventory checks also completed successfully.
+
+This is automated disposable-database evidence for the tested role and policy paths; it is not a substitute for hosted Preview Auth/JWT/PostgREST acceptance, Android device assurance, a production response-ingestion path, or independent privacy/security review. No Preview or production deployment occurred. No real-data fieldwork, respondent collection or publication is enabled.
+
+## 13. Platform-wide VDC governance principle — confirmed 15 December 2026
+
+NEXUS is to be developed as a multi-VDC platform, not a Torro Bah-only system. Platform development, synthetic-data testing, security testing, documentation and workflow implementation may continue without waiting for an individual VDC's governance approval. Activation and use of controlled capabilities remain separately gated for each VDC.
+
+Each VDC must independently record and verify its authorised governance decisions for research-device management, study/fieldwork authorisation and respondent collection. Approval by one VDC does not grant authority over another VDC, and platform ownership or system-administrator status does not substitute for VDC approval. The application must enforce the recorded VDC-specific scope, authorised officers, approval evidence, effective dates and audit history. Until the relevant approvals and technical release gates are satisfied, live device activation and respondent collection remain fail-closed.
