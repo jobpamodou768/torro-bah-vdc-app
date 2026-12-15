@@ -209,6 +209,7 @@ function makeHarness(overrides: Record<string, unknown> = {}) {
       SUPABASE_URL: "https://example.supabase.co",
       SUPABASE_ANON_KEY: "anon-key",
       SUPABASE_SERVICE_ROLE_KEY: "service-key",
+      RESEARCH_DEVICE_ENROLMENT_ALLOWED_ORIGIN: "https://research.test",
     } as Record<string, string>)[name],
     cryptoImpl: crypto,
   });
@@ -232,7 +233,7 @@ Deno.test("gateway issues a short-lived challenge and verifies a real P-256 sign
   const keys = await generateResearchDeviceKeyPairs(crypto);
   const start = await harness.handler(new Request("https://gateway.test/enrolment/start", {
     method: "POST",
-    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    headers: { origin: "https://research.test", authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
     body: JSON.stringify({
       vdc_id: VDC_ID,
       study_id: STUDY_ID,
@@ -245,6 +246,9 @@ Deno.test("gateway issues a short-lived challenge and verifies a real P-256 sign
     }),
   }));
   if (start.status !== 201) throw new Error("START_FAILED:" + await start.text());
+  if (start.headers.get("access-control-allow-origin") !== "https://research.test") {
+    throw new Error("ALLOWED_ORIGIN_HEADER_MISSING");
+  }
   const started = await start.json();
   const fingerprint = await researchPublicKeyFingerprint(crypto, keys.signingPublicJwk);
   if (fingerprint !== harness.challenge?.signing_fingerprint) {
@@ -253,7 +257,7 @@ Deno.test("gateway issues a short-lived challenge and verifies a real P-256 sign
   const signature = await signResearchP256Proof(crypto, keys.signingPrivateKey, started.signed_envelope);
   const verified = await harness.handler(new Request("https://gateway.test/enrolment/verify", {
     method: "POST",
-    headers: { authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
+    headers: { origin: "https://research.test", authorization: "Bearer synthetic-user-token", "content-type": "application/json" },
     body: JSON.stringify({
       challenge_id: started.challenge_id,
       nonce: started.signed_envelope.nonce,
@@ -261,6 +265,9 @@ Deno.test("gateway issues a short-lived challenge and verifies a real P-256 sign
     }),
   }));
   if (verified.status !== 200) throw new Error("VERIFY_FAILED:" + await verified.text());
+  if (verified.headers.get("access-control-allow-origin") !== "https://research.test") {
+    throw new Error("VERIFY_ALLOWED_ORIGIN_HEADER_MISSING");
+  }
   const result = await verified.json();
   if (result.status !== "pending_approval" || harness.completionCalls !== 1) {
     throw new Error("PROOF_COMPLETION_NOT_RECORDED");
@@ -380,5 +387,35 @@ Deno.test("gateway rechecks collect_research permission before device proof comp
   }));
   if (verified.status !== 403 || revokedBetweenSteps.completionCalls !== 0) {
     throw new Error("PERMISSION_REMOVAL_BETWEEN_ENROLMENT_STEPS_NOT_ENFORCED");
+  }
+});
+
+Deno.test("gateway allows only the configured browser origin and rejects wildcard CORS", async () => {
+  const harness = makeHarness();
+  const preflight = await harness.handler(new Request("https://gateway.test/enrolment/start", {
+    method: "OPTIONS",
+    headers: { origin: "https://research.test" },
+  }));
+  if (preflight.status !== 204
+    || preflight.headers.get("access-control-allow-origin") !== "https://research.test"
+    || preflight.headers.get("access-control-allow-origin") === "*"
+    || preflight.headers.get("vary") !== "Origin") {
+    throw new Error("ALLOWED_ORIGIN_PREFLIGHT_INVALID");
+  }
+
+  const denied = await harness.handler(new Request("https://gateway.test/enrolment/start", {
+    method: "POST",
+    headers: {
+      origin: "https://evil.test",
+      authorization: "Bearer synthetic-user-token",
+      "content-type": "application/json",
+    },
+    body: "{}",
+  }));
+  if (denied.status !== 403
+    || denied.headers.get("access-control-allow-origin") !== null
+    || await denied.text() !== JSON.stringify({ error: "ORIGIN_NOT_ALLOWED" })
+    || harness.challenge !== null) {
+    throw new Error("UNTRUSTED_ORIGIN_WAS_NOT_REJECTED");
   }
 });
