@@ -100,7 +100,7 @@ BEGIN
   ) VALUES(txn,vdc,'verification','verified',verifier);
   PERFORM set_config('request.jwt.claim.sub',approver::text,true);
   INSERT INTO public.financial_transaction_approvals(
-    transaction_id,vdc,approval_stage,decision,officer_id
+    transaction_id,vdc_id,approval_stage,decision,officer_id
   ) VALUES(txn,vdc,'approval','approved',approver);
 
   -- The eligible Treasurer blocks the Assistant Treasurer fallback.
