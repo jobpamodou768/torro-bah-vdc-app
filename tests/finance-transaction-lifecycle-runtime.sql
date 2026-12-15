@@ -294,6 +294,302 @@ BEGIN
 END
 $$;
 
+
+-- Add a second eligible Treasurer and a Vice Chairperson for fallback/delegation tests.
+RESET ROLE;
+INSERT INTO auth.users(id,email) VALUES
+('20000000-0000-4000-8000-000000000007','treasurer.second@test.invalid'),
+('20000000-0000-4000-8000-000000000008','vice.chairperson@test.invalid');
+
+INSERT INTO public.roles(id,role_code,role_name,is_active)
+VALUES ('50000000-0000-4000-8000-000000000006','vice_chairperson','Synthetic Vice Chairperson',true);
+
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
+INSERT INTO public.members(id,full_name,category,status,membership_id,user_id,vdc_id) VALUES
+('40000000-0000-4000-8000-000000000007','Synthetic Second Treasurer','vdc_executive_member','approved','TEST-FIN-007','20000000-0000-4000-8000-000000000007','10000000-0000-4000-8000-000000000001'),
+('40000000-0000-4000-8000-000000000008','Synthetic Vice Chairperson','vdc_executive_member','approved','TEST-FIN-008','20000000-0000-4000-8000-000000000008','10000000-0000-4000-8000-000000000001');
+
+INSERT INTO public.user_accounts(id,member_id,account_status) VALUES
+('20000000-0000-4000-8000-000000000007','40000000-0000-4000-8000-000000000007','active'),
+('20000000-0000-4000-8000-000000000008','40000000-0000-4000-8000-000000000008','active');
+
+INSERT INTO public.member_role_assignments(member_id,role_id,vdc_id,is_active,start_date) VALUES
+('40000000-0000-4000-8000-000000000007','50000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',true,current_date),
+('40000000-0000-4000-8000-000000000008','50000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001',true,current_date);
+
+INSERT INTO public.currency_catalog(currency_code,currency_name,minor_unit,is_active)
+VALUES ('USD','US dollar',2,true);
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
+INSERT INTO public.vdc_enabled_currencies(vdc_id,currency_code,is_enabled,enabled_by)
+VALUES ('10000000-0000-4000-8000-000000000001','USD',true,'20000000-0000-4000-8000-000000000003');
+
+-- Transaction 2: delegated approval; a distinct eligible Treasurer now exists.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+INSERT INTO public.financial_transactions(
+  id,vdc_id,transaction_type,account_type,cashbook_id,amount,currency,
+  transaction_date,description,status,created_by
+) VALUES (
+  '30000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001',
+  'expense','cashbook','70000000-0000-4000-8000-000000000001',
+  500,'GMD',current_date,'Synthetic delegated approval test','draft',
+  '20000000-0000-4000-8000-000000000001'
+);
+
+-- Create valid and deliberately invalid delegation records as the issuing Chairperson.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
+INSERT INTO public.financial_delegations(
+  id,vdc_id,delegating_officer,delegated_officer,delegation_reason,
+  authority_reference,start_date,end_date,status,recorded_by,
+  delegated_permission,maximum_amount,currency
+) VALUES
+('90000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
+ 'Synthetic valid approval delegation','TEST-RESOLUTION-001',current_date,current_date+1,
+ 'active','20000000-0000-4000-8000-000000000003','approve_payments',1000,'GMD'),
+('90000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
+ 'Synthetic expired approval delegation','TEST-RESOLUTION-001',current_date-10,current_date-1,
+ 'active','20000000-0000-4000-8000-000000000003','approve_payments',1000,'GMD'),
+('90000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
+ 'Synthetic revoked approval delegation','TEST-RESOLUTION-001',current_date,current_date+1,
+ 'revoked','20000000-0000-4000-8000-000000000003','approve_payments',1000,'GMD'),
+('90000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
+ 'Synthetic wrong currency delegation','TEST-RESOLUTION-USD',current_date,current_date+1,
+ 'active','20000000-0000-4000-8000-000000000003','approve_payments',1000,'USD'),
+('90000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
+ 'Synthetic over-limit delegation','TEST-RESOLUTION-001',current_date,current_date+1,
+ 'active','20000000-0000-4000-8000-000000000003','approve_payments',100,'GMD'),
+('90000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
+ 'Synthetic valid rejection delegation','TEST-RESOLUTION-REJECT',current_date,current_date+1,
+ 'active','20000000-0000-4000-8000-000000000003','reject_payments',NULL,'GMD');
+
+-- Submit and verify transaction 2 before testing delegated decision eligibility.
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000002');
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000002','verified',NULL);
+
+-- Only the valid delegation passes; expired, revoked, wrong-currency and over-limit fail.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000008',true);
+DO $
+DECLARE ok boolean;
+BEGIN
+  SELECT public.can_use_financial_transaction_delegation(
+    '10000000-0000-4000-8000-000000000001',
+    '30000000-0000-4000-8000-000000000002',
+    '90000000-0000-4000-8000-000000000001',
+    '20000000-0000-4000-8000-000000000008',
+    'approve_payments'
+  ) INTO ok;
+  IF NOT ok THEN RAISE EXCEPTION 'Valid approval delegation was rejected.'; END IF;
+
+  SELECT public.can_use_financial_transaction_delegation(
+    '10000000-0000-4000-8000-000000000001',
+    '30000000-0000-4000-8000-000000000002',
+    '90000000-0000-4000-8000-000000000002',
+    '20000000-0000-4000-8000-000000000008',
+    'approve_payments'
+  ) INTO ok;
+  IF ok THEN RAISE EXCEPTION 'Expired delegation was accepted.'; END IF;
+
+  SELECT public.can_use_financial_transaction_delegation(
+    '10000000-0000-4000-8000-000000000001',
+    '30000000-0000-4000-8000-000000000002',
+    '90000000-0000-4000-8000-000000000003',
+    '20000000-0000-4000-8000-000000000008',
+    'approve_payments'
+  ) INTO ok;
+  IF ok THEN RAISE EXCEPTION 'Revoked delegation was accepted.'; END IF;
+
+  SELECT public.can_use_financial_transaction_delegation(
+    '10000000-0000-4000-8000-000000000001',
+    '30000000-0000-4000-8000-000000000002',
+    '90000000-0000-4000-8000-000000000004',
+    '20000000-0000-4000-8000-000000000008',
+    'approve_payments'
+  ) INTO ok;
+  IF ok THEN RAISE EXCEPTION 'Wrong-currency delegation was accepted.'; END IF;
+
+  SELECT public.can_use_financial_transaction_delegation(
+    '10000000-0000-4000-8000-000000000001',
+    '30000000-0000-4000-8000-000000000002',
+    '90000000-0000-4000-8000-000000000005',
+    '20000000-0000-4000-8000-000000000008',
+    'approve_payments'
+  ) INTO ok;
+  IF ok THEN RAISE EXCEPTION 'Over-limit delegation was accepted.'; END IF;
+END
+$;
+
+-- Valid delegated approval records the delegated actor and delegation ID.
+SELECT public.record_financial_transaction_decision(
+  '30000000-0000-4000-8000-000000000002','approved',NULL,
+  '90000000-0000-4000-8000-000000000001'
+);
+DO $
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM public.financial_transaction_approvals
+    WHERE transaction_id='30000000-0000-4000-8000-000000000002'
+      AND approval_stage='approval' AND decision='approved'
+      AND officer_id='20000000-0000-4000-8000-000000000008'
+      AND acted_under_delegation=true
+      AND delegation_id='90000000-0000-4000-8000-000000000001'
+  ) THEN
+    RAISE EXCEPTION 'Delegated approval audit record is incomplete.';
+  END IF;
+END
+$;
+
+-- Assistant Treasurer fallback must be denied when a distinct eligible Treasurer exists.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000004',true);
+DO $
+BEGIN
+  IF public.can_post_financial_transaction('30000000-0000-4000-8000-000000000002') THEN
+    RAISE EXCEPTION 'Assistant Treasurer fallback was allowed despite another eligible Treasurer.';
+  END IF;
+  BEGIN
+    PERFORM public.post_financial_transaction('30000000-0000-4000-8000-000000000002');
+    RAISE EXCEPTION 'TEST_EXPECTED_ASSISTANT_FALLBACK_DENIAL_NOT_RAISED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'TEST_EXPECTED_ASSISTANT_FALLBACK_DENIAL_NOT_RAISED' THEN RAISE; END IF;
+    IF position('not eligible to post' in SQLERRM) = 0 THEN RAISE; END IF;
+  END;
+END
+$;
+RESET ROLE;
+
+-- Transaction 3: verification rejection requires a written reason and never reaches the ledger.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+INSERT INTO public.financial_transactions(
+  id,vdc_id,transaction_type,account_type,cashbook_id,amount,currency,
+  transaction_date,description,status,created_by
+) VALUES (
+  '30000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001',
+  'expense','cashbook','70000000-0000-4000-8000-000000000001',
+  150,'GMD',current_date,'Synthetic verification rejection test','draft',
+  '20000000-0000-4000-8000-000000000001'
+);
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000003');
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+DO $
+BEGIN
+  BEGIN
+    PERFORM public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000003','rejected',NULL);
+    RAISE EXCEPTION 'TEST_EXPECTED_VERIFICATION_REASON_REQUIRED_NOT_RAISED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'TEST_EXPECTED_VERIFICATION_REASON_REQUIRED_NOT_RAISED' THEN RAISE; END IF;
+    IF position('Rejection comments are required' in SQLERRM) = 0 THEN RAISE; END IF;
+  END;
+END
+$;
+SELECT public.record_financial_transaction_verification(
+  '30000000-0000-4000-8000-000000000003','rejected','Synthetic verification rejection reason'
+);
+RESET ROLE;
+
+-- Transaction 4: approval rejection requires a written reason.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+INSERT INTO public.financial_transactions(
+  id,vdc_id,transaction_type,account_type,cashbook_id,amount,currency,
+  transaction_date,description,status,created_by
+) VALUES (
+  '30000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001',
+  'expense','cashbook','70000000-0000-4000-8000-000000000001',
+  175,'GMD',current_date,'Synthetic approval rejection test','draft',
+  '20000000-0000-4000-8000-000000000001'
+);
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000004');
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000004','verified',NULL);
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
+DO $
+BEGIN
+  BEGIN
+    PERFORM public.record_financial_transaction_decision('30000000-0000-4000-8000-000000000004','rejected',NULL,NULL);
+    RAISE EXCEPTION 'TEST_EXPECTED_APPROVAL_REASON_REQUIRED_NOT_RAISED';
+  EXCEPTION WHEN OTHERS THEN
+    IF SQLERRM = 'TEST_EXPECTED_APPROVAL_REASON_REQUIRED_NOT_RAISED' THEN RAISE; END IF;
+    IF position('Rejection comments are required' in SQLERRM) = 0 THEN RAISE; END IF;
+  END;
+END
+$;
+SELECT public.record_financial_transaction_decision(
+  '30000000-0000-4000-8000-000000000004','rejected',
+  'Synthetic Chairperson rejection reason',NULL
+);
+RESET ROLE;
+
+-- Transaction 5: valid Vice Chairperson delegated rejection requires no amount cap but a reason.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+INSERT INTO public.financial_transactions(
+  id,vdc_id,transaction_type,account_type,cashbook_id,amount,currency,
+  transaction_date,description,status,created_by
+) VALUES (
+  '30000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001',
+  'expense','cashbook','70000000-0000-4000-8000-000000000001',
+  200,'GMD',current_date,'Synthetic delegated rejection test','draft',
+  '20000000-0000-4000-8000-000000000001'
+);
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+SELECT public.submit_financial_transaction('30000000-0000-4000-8000-000000000005');
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+SELECT public.record_financial_transaction_verification('30000000-0000-4000-8000-000000000005','verified',NULL);
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000008',true);
+DO $
+DECLARE ok boolean;
+BEGIN
+  SELECT public.can_use_financial_transaction_delegation(
+    '10000000-0000-4000-8000-000000000001',
+    '30000000-0000-4000-8000-000000000005',
+    '90000000-0000-4000-8000-000000000006',
+    '20000000-0000-4000-8000-000000000008',
+    'reject_payments'
+  ) INTO ok;
+  IF NOT ok THEN RAISE EXCEPTION 'Valid delegated rejection was rejected.'; END IF;
+END
+$;
+SELECT public.record_financial_transaction_decision(
+  '30000000-0000-4000-8000-000000000005','rejected',
+  'Synthetic delegated rejection reason',
+  '90000000-0000-4000-8000-000000000006'
+);
+RESET ROLE;
+
+-- Rejected/delegated-approved transactions must never create ledger or posting rows.
+DO $
+DECLARE tx uuid; tx_status text;
+BEGIN
+  FOREACH tx IN ARRAY ARRAY[
+    '30000000-0000-4000-8000-000000000002'::uuid,
+    '30000000-0000-4000-8000-000000000003'::uuid,
+    '30000000-0000-4000-8000-000000000004'::uuid,
+    '30000000-0000-4000-8000-000000000005'::uuid
+  ] LOOP
+    SELECT status INTO tx_status FROM public.financial_transactions WHERE id=tx;
+    IF EXISTS (SELECT 1 FROM public.financial_transaction_postings WHERE transaction_id=tx)
+       OR EXISTS (SELECT 1 FROM public.financial_ledger_entries WHERE transaction_id=tx) THEN
+      RAISE EXCEPTION 'Non-posted transaction % unexpectedly has ledger/posting rows.',tx;
+    END IF;
+  END LOOP;
+  IF (SELECT status FROM public.financial_transactions WHERE id='30000000-0000-4000-8000-000000000003') <> 'rejected'
+     OR (SELECT status FROM public.financial_transactions WHERE id='30000000-0000-4000-8000-000000000004') <> 'rejected'
+     OR (SELECT status FROM public.financial_transactions WHERE id='30000000-0000-4000-8000-000000000005') <> 'rejected' THEN
+    RAISE EXCEPTION 'One or more rejection workflows did not finish in rejected state.';
+  END IF;
+END
+$;
+
 ROLLBACK;
 
 SELECT 'finance transaction lifecycle runtime: PASS (synthetic local fixture rolled back)' AS result;
