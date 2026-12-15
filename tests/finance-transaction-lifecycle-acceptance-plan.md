@@ -109,9 +109,11 @@ A fresh catalog query identified 12 public-schema tables with RLS enabled and no
 
 The inspected table ACLs show only `postgres` and `service_role` have table-level SELECT/INSERT/UPDATE/DELETE grants; no `anon` or `authenticated` table grants were returned for these 12 tables. This means the absence of policies is not, by itself, evidence of client-role exposure. It may be an intentional server-only boundary, especially for research device challenges and internal calculation-chain tables. Keep RLS enabled and do not add broad policies.
 
-Two items still need schema-owner confirmation:
-- `public.delegations`: legacy finance delegation table with no policies; confirm whether it is superseded by the newer finance delegation model or deliberately service-only.
-- `public.test_table`: name suggests a possible test artefact; inspect its columns/dependencies and remove only through a reviewed migration if confirmed unused.
+Further read-only dependency checks refine the triage:
+- `public.delegations` is actively referenced by finance delegation validation and research governance authority functions (`can_use_financial_delegation*`, `validate_financial_delegation`, and research governance authority propose/decide/revoke functions). It is not safe to treat as obsolete. Its service-role-only table grants and no-policy posture may be intentional; retain it and review the SECURITY DEFINER access paths and ownership.
+- `public.membership_card_issues` is used by the membership-card issue, history and verification RPCs. No client-role table grants were found; keep the table protected behind the reviewed RPCs.
+- `public.membership_categories` had no public-schema function references in this scan. Its intended application usage and need for a server-side lookup should be checked before changing grants or policies.
+- `public.test_table` is empty (0 bytes), has only an `id integer` column, and had no public-function references or dependent application objects in the catalog scan beyond its own row type. It appears to be a test artefact, but do not drop it until migration history and repository references are checked and a reviewed cleanup migration is prepared.
 
 No policy, grant or table was changed during this triage.
 
