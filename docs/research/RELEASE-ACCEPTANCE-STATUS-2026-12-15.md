@@ -165,3 +165,22 @@ This is automated disposable-database evidence for the tested role and policy pa
 NEXUS is to be developed as a multi-VDC platform, not a Torro Bah-only system. Platform development, synthetic-data testing, security testing, documentation and workflow implementation may continue without waiting for an individual VDC's governance approval. Activation and use of controlled capabilities remain separately gated for each VDC.
 
 Each VDC must independently record and verify its authorised governance decisions for research-device management, study/fieldwork authorisation and respondent collection. Approval by one VDC does not grant authority over another VDC, and platform ownership or system-administrator status does not substitute for VDC approval. The application must enforce the recorded VDC-specific scope, authorised officers, approval evidence, effective dates and audit history. Until the relevant approvals and technical release gates are satisfied, live device activation and respondent collection remain fail-closed.
+
+
+## 14. Identity, membership and governance permission review — 15 December 2026
+
+Read-only inspection of the connected Preview confirmed RLS is enabled on the membership, member-role-assignment, membership-verification, membership-audit, officer-appointment and VDC-group-membership tables reviewed.
+
+Verified controls in the inspected database definitions:
+- `member_role_assignments` exposes authenticated SELECT only, scoped by `view_members`; no authenticated direct INSERT, UPDATE or DELETE grant was found.
+- `record_membership_verification` is a SECURITY DEFINER function with an empty pinned `search_path`. It requires the actor to hold the Secretary General or Chairperson VDC role and `approve_members`, rejects self-verification, requires a written rejection reason, prevents one account holding both verification roles for the same decision, and only finalises an approval after separate Secretary General and Chairperson approvals from different user accounts.
+- `approve_user_account` is a SECURITY DEFINER function with an empty pinned `search_path`; it rejects self-approval and requires an active approved member with `approve_accounts` in the same VDC as the pending applicant.
+- Officer appointment decisions are routed through a SECURITY DEFINER function with an empty pinned `search_path`; it checks the VDC `approve_members` permission, rejects approval by the proposer or appointed candidate, requires a written rejection reason, validates the candidate and role/position, and creates a linked role assignment only after approval.
+- Officer appointment termination is handled through separate request and decision functions; the decision function requires a different actor from the requester and prevents the appointed officer deciding their own termination.
+- The inspected role catalogue assigns `approve_members` and `approve_accounts` to Secretary General and Chairperson; `manage_members` and `manage_groups` are assigned to Secretary General. Member visibility is separately assigned to the roles shown in the permission catalogue.
+
+Two items remain for follow-up rather than being changed by assumption:
+1. Authenticated has table-level INSERT on `membership_verifications` and UPDATE on `membership_applications`, but the inspected RLS policy list contains no corresponding INSERT/UPDATE policies. RLS therefore blocks those direct paths in the current policy set; the grants are redundant and should be considered for removal as defence-in-depth after checking application call paths and regression coverage.
+2. The officer-appointment decision function permits an authorised `approve_members` officer to decide an appointment in one decision, whereas membership approval explicitly requires separate Secretary General and Chairperson approvals. Whether officer appointments require the same two-officer separation is a VDC governance rule that must be confirmed before changing the workflow.
+
+This was a read-only Preview review. No data, grants, policies or functions were changed. Full hosted role-by-role execution tests remain necessary; function-definition and catalog review alone do not prove all runtime paths.
