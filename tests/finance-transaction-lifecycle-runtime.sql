@@ -667,6 +667,8 @@ $finance$;
 ROLLBACK;
 
 SELECT 'finance transaction lifecycle runtime: PASS (synthetic local fixture rolled back)' AS result;-- Create valid, expired, revocation-test and delegated-rejection rows.
+-- Keep the issuer JWT claim and trigger-checked inserts in one transaction.
+BEGIN;
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
 INSERT INTO public.financial_delegations(
   id,vdc_id,delegating_officer,delegated_officer,delegation_reason,
@@ -697,6 +699,7 @@ INSERT INTO public.financial_delegations(
  '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
  'Synthetic valid rejection delegation','TEST-RESOLUTION-REJECT',current_date,current_date+1,
  'active','20000000-0000-4000-8000-000000000003','reject_payments',NULL,'GMD');
+COMMIT;
 
 -- Submit and verify transaction 2 before testing delegated decision eligibility.
 SET ROLE authenticated;
