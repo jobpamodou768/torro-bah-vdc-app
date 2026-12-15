@@ -1,0 +1,123 @@
+# Research & Statistics — Preview acceptance status (15 December 2026)
+
+**Scope:** supported in-progress Torro Bah VDC Management System, Preview/security work only. This status does not cover the separate interim Torro Bah Records App.
+
+**Status:** foundations substantially implemented; module is not release-complete. Real fieldwork, respondent-response capture, offline sync acceptance and publication remain disabled.
+
+## 1. Implemented foundations
+
+- VDC-scoped Research study registry and approval workflow.
+- Versioned questionnaire/instrument builder with independent approval.
+- Stable question IDs and stable option IDs.
+- Ordered branching rules tied to earlier single-choice questions.
+- Question-level privacy classification: protected/encrypted by default; sensitive questions must be optional, declinable and justified; aggregate-only is restricted to low-risk closed-choice questions with written justification.
+- Exact instrument ID, version and content-digest binding to fieldwork authorizations and participant consent.
+- Separate fieldwork authorization/revocation, enumerator assignment/suspension/revocation, participant consent and consent withdrawal.
+- Device enrolment, proof, independent device approval/revocation and key-version rotation foundations.
+- Indicator definitions, metadata rule sets, validation and calculation-draft foundations.
+- Metadata quality checks and governance/audit event foundations.
+
+These are implemented foundations, not proof that the complete end-to-end collection and publication workflows are operational.
+
+## 2. Current Preview record counts
+
+| Area | Current records |
+|---|---:|
+| Approved Research studies | 1 |
+| Research instruments | 0 |
+| Fieldwork authorizations | 0 |
+| Enumerator assignments | 0 |
+| Participant consents | 0 |
+| Registered devices | 0 |
+| Device sync receipts/batches | 0 |
+| Indicator definitions | 0 |
+| Indicator versions | 0 |
+| Indicator validation runs | 0 |
+| Indicator metadata rule sets | 2 |
+| Calculation drafts | 0 |
+
+No respondent answers or real fieldwork records exist in this Preview state.
+
+## 3. Research database security audit
+
+Read-only catalog checks on the connected Preview confirmed:
+
+- 31/31 `public.research_*` tables have RLS enabled.
+- 23 Research SELECT policies exist; all 23 use the VDC permission engine, with 7 also applying parent-record scope checks.
+- No Research table has direct INSERT, UPDATE or DELETE table privileges for `anon` or `authenticated`.
+- Research tables without a SELECT policy have no direct authenticated table or column privileges.
+- 76 Research-related functions were inventoried; 49 are SECURITY DEFINER.
+- All 49 SECURITY DEFINER functions have an empty pinned `search_path`.
+- No Research-related function is executable by `anon`; 39 are executable by `authenticated` for their defined workflows.
+
+These are database-catalog checks. They do not replace full role-by-role hosted Auth/JWT/PostgREST acceptance testing.
+
+## 4. Response capture and offline sync — not implemented
+
+The current schema intentionally has no respondent-response or interview tables, no respondent submission RPC and no deployed sync Edge gateway.
+
+`research_device_sync_batches` stores batch metadata, payload digest, saved count, revision and receipt data; it does not store respondent answers. Device registration and key rotation are not themselves a response-ingestion path.
+
+The old offline-sync prototype in draft PR #36 uses legacy questionnaire and assignment tables that do not match the current `research_instruments`, `research_fieldwork_authorizations`, `research_enumerator_assignments` and `research_participant_consents` model. **Do not merge that prototype wholesale or treat its isolated tests as current-schema acceptance.**
+
+Before any response schema or sync gateway is enabled, the implementation must:
+1. Bind each response to the exact VDC, approved study, immutable instrument version/digest, active assignment, current fieldwork authorization, consent record and approved device.
+2. Validate each answer against the approved question schema and stable option identifiers.
+3. Encrypt protected/sensitive response data; keep respondent references pseudonymous and out of audit logs.
+4. Re-check consent, fieldwork, assignment, instrument, device and permissions at acceptance time, with revocation/withdrawal races serialized.
+5. Provide atomic batch acceptance, idempotent retries, replay protection, immutable receipts and safe correction/withdrawal handling.
+6. Prove cryptographic verification in a trusted Edge gateway; never trust a browser-supplied signature-valid flag.
+7. Resolve the untrusted browser/PWA clock problem. A client timestamp or browser signature alone does not prove when an offline response was collected. Until a trusted collection-time mechanism is independently validated, post-expiry offline acceptance must remain disabled.
+8. Complete Android device assurance, recovery, key rotation, retention and independent privacy/security testing.
+
+No respondent-response storage, collection endpoint or live fieldwork is authorized by this status record.
+
+## 5. Statistics, reporting and publication — not release-complete
+
+The indicator and calculation foundations exist, but there are currently no indicator definitions, versions, validation runs or calculation drafts in Preview.
+
+The publication design is documented, but the following report-specific capabilities are not implemented:
+- reproducible respondent-data statistics engine;
+- complete data-quality and transformation provenance for results;
+- small-cell and complementary disclosure suppression across exports and releases;
+- independent technical/disclosure report review;
+- Chairperson endorsement of the exact immutable report version and digest;
+- controlled audience release, correction, withdrawal and publication history; and
+- integration of only released, endorsed aggregate outputs into the VDC development record.
+
+The Statistics & Reports area must remain a locked explanatory view until these controls are implemented and accepted. It must not display invented figures or imply that an empty dataset means zero community activity.
+
+## 6. Shared security correction completed on Preview/security branch
+
+A direct membership-status update path was found that could let a single member manager bypass the separate Secretary General and Chairperson membership-application verification workflow.
+
+The Preview/security branch now contains migration `20261215092236_revoke_direct_member_status_writes.sql`. It was applied to the Preview database and verified:
+- authenticated direct updates to member status, decision-reason fields and `updated_at` are denied;
+- profile and photograph editing privileges remain available;
+- trusted database-owned membership provisioning remains enabled;
+- 8 member records, 5 user accounts, 3 account-history records and 4 membership-verification records remain intact.
+
+The migration filename was reconciled to the exact version recorded in the Preview migration ledger. PostgreSQL 17 regression, migration-version guard and Research trigger-function privilege workflows passed. PRs #182 and #183 were merged into `security/lock-member-role-assignment-writes` only. No `main` or production changes were made.
+
+## 7. Storage and file integrity checks
+
+- `vdc-documents` and `vdc-member-photos` are private buckets.
+- The one registered document has a matching VDC/category/uploader path and storage owner; no unregistered document object was found.
+- All 3 linked member photographs match their member/VDC path and storage objects; no unlinked photo object was found.
+- Five of the eight member records do not yet have a photograph; this remains a member-record completeness task, not a storage-path integrity failure.
+
+## 8. Schema export limitation
+
+The successful schema-export workflow run #11 predates later Preview security migrations, including the membership-status correction. Its artifact is therefore not the final current Preview baseline. A fresh schema-only export is required before final DDL reconciliation and release sign-off.
+
+## 9. Release gates still open
+
+1. Complete current-schema response capture and trusted sync architecture, with disposable PostgreSQL and real Edge cryptographic tests.
+2. Complete hosted role-by-role Auth/JWT/PostgREST tests across the Research permission matrix.
+3. Complete Android device/key assurance and recovery drills.
+4. Complete retention, consent withdrawal, correction and privacy/ethical review.
+5. Complete statistical calculation, disclosure review and report-specific Chairperson endorsement/release.
+6. Complete fresh Preview schema export/reconciliation and final acceptance testing.
+7. Obtain the required formal VDC approvals and a separate release decision before any live fieldwork or publication.
+
+**No real-data fieldwork, respondent collection, public release or publication is enabled.**
