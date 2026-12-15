@@ -36,7 +36,27 @@ create table public.role_permissions (
   role_id uuid not null, permission_id uuid not null, primary key(role_id,permission_id)
 );
 
-\\i ../../supabase/migrations/20261215200339_research_device_enrolment_collect_permission.sql
+-- Apply the same unassigned permission-catalog migration in this isolated fixture.
+insert into public.permissions (permission_code, permission_name, description)
+values (
+  'collect_research',
+  'Collect Research Responses',
+  'Allows an approved VDC member to submit Research responses only while an approved study and instrument, active enumerator assignment, valid fieldwork authorization, participant consent and approved device are all in force. This permission alone never authorizes collection.'
+)
+on conflict (permission_code) do nothing;
+do $
+declare permission_uuid uuid;
+begin
+  select id into permission_uuid from public.permissions
+  where permission_code = 'collect_research';
+  if permission_uuid is null then
+    raise exception 'RESEARCH_COLLECTION_PERMISSION_CATALOG_ENTRY_MISSING';
+  end if;
+  if exists (select 1 from public.role_permissions where permission_id = permission_uuid) then
+    raise exception 'RESEARCH_COLLECTION_PERMISSION_MUST_REMAIN_UNASSIGNED';
+  end if;
+end;
+$;
 alter table public.vdcs enable row level security;
 alter table public.permissions enable row level security;
 alter table public.user_accounts enable row level security;
