@@ -22,7 +22,14 @@ begin
   if not has_function_privilege('anon','public.verify_vdc_membership_card(text)','EXECUTE') then
     raise exception 'Anonymous QR verification must remain executable';
   end if;
-  if has_function_privilege('public','public.verify_vdc_membership_card(text)','EXECUTE') then
+  if exists (
+    select 1
+      from pg_proc p
+      cross join lateral aclexplode(coalesce(p.proacl, acldefault('f', p.proowner))) a
+     where p.oid='public.verify_vdc_membership_card(text)'::regprocedure
+       and a.grantee=0
+       and a.privilege_type='EXECUTE'
+  ) then
     raise exception 'PUBLIC must not receive blanket EXECUTE';
   end if;
   if not (select prosecdef and coalesce(proconfig, array[]::text[]) @> array['search_path=""']::text[]
