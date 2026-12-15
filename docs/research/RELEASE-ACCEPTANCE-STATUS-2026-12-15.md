@@ -286,3 +286,20 @@ Expanded run #49641855902 completed with three existing tests passing and the As
 Corrected `.github/workflows/finance-security-regression.yml` to use a PostgreSQL 17 job container (which already includes `psql`) and removed the unnecessary package installation step. The corrected four-job workflow is run #49642122066. Its final results are pending; do not count any of its jobs as passed until completion.
 
 The Assistant Treasurer test is a synthetic eligibility-helper regression. It reproduces the currently inspected helper logic and uses a stubbed permission helper for the permission signal. It is not proof of the production function's full permission helper, a complete authenticated-role RLS test, or the transaction-posting RPC/ledger lifecycle. This distinction is retained explicitly to avoid overstating test coverage.
+
+
+### Corrected four-job finance regression result — 15 December 2026
+
+Corrected workflow run #49642122066 completed successfully. All four isolated PostgreSQL 17 jobs passed:
+- `member-identity-binding`;
+- `legacy-approval-separation`;
+- `financial-debt-write-guard`;
+- `assistant-treasurer-posting-fallback`.
+
+Run: https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/49642122066
+
+The Assistant Treasurer synthetic test passed its specified cases: fallback allowed when no distinct eligible Treasurer exists; fallback denied when an eligible Treasurer exists; creator/verifier/approver separation enforced; unapproved and already-posted transaction eligibility denied. The earlier run's setup failure was resolved by using the PostgreSQL job container, and the corrected run executed the SQL test successfully.
+
+**Acceptance boundary:** this completes the four available isolated regression tests only. It does not complete the overall Finance & Accountability security acceptance. Outstanding tests remain for the real transaction verification/decision/posting RPC lifecycle, actual ledger creation and immutability, authenticated PostgREST/JWT/RLS five-role matrix, cross-VDC finance isolation, and delegation amount/currency/expiry/revocation. The Assistant Treasurer test uses a stubbed permission helper and does not replace tests of the production helper/RPC under authenticated roles.
+
+No Preview or production financial data was modified. No real or Preview transaction was posted.
