@@ -428,3 +428,19 @@ The first execution of the full lifecycle harness failed at the positive delegat
 The harness now seeds five explicit synthetic delegation rows for positive approval, expired delegation, revocation, wrong currency, and amount-over-limit cases, with matching authority references and synthetic approval-limit records. Unnecessary direct permissions on the Vice Chairperson fixture were removed so the test matches the actual Preview authorization model. The fixture remains transaction-scoped and rolled back.
 
 The corrected test file is committed on the security branch. A fresh workflow run has not yet been triggered by the repository write integration; the workflow is configured for manual dispatch and filtered branch pushes. Therefore the new fixture has not yet been executed and no runtime pass is claimed. The previous failed run remains a valid record of the earlier fixture failure.
+
+
+### Data protection audit — documents, member records and object storage (read-only Preview review)
+
+Read-only inspection of current Preview schema/policies found:
+
+- Both `vdc-documents` and `vdc-member-photos` Storage buckets are private.
+- Storage access is RLS-controlled for authenticated users. Member-photo upload/update/delete requires VDC-scoped `manage_members`; viewing requires VDC-scoped `view_members`.
+- Document object upload is tied to the authenticated uploader's path segment and VDC/category path. A registered document row must point to an existing Storage object owned by the uploader; linked payment requests and financial transactions are checked for same-VDC ownership.
+- Document object reads require a registered `vdc_documents` row and the same VDC path. Financial evidence is restricted by finance permissions and request/uploader context. Governance documents (constitution, code of conduct, governance policy, resolutions and disciplinary procedure) are readable by approved VDC members, matching the approved member-read-only policy.
+- Current role catalogue assigns broad `view_documents` only to Chairperson and `manage_documents` to Secretary General. General members do not have either broad permission; their access is limited to the explicitly allowed governance categories. This is coarse category-based confidentiality rather than a per-document classification model; finer confidential-document classes would need a separate policy/schema decision before expanding document roles.
+- Authenticated users have SELECT/INSERT on `vdc_documents`, with RLS; no direct authenticated UPDATE/DELETE grant was found. A SECURITY DEFINER trigger blocks document UPDATE/DELETE, and a second SECURITY DEFINER trigger validates VDC/category/uploader storage path, object ownership and same-VDC financial links. Both pin an empty search path.
+- Membership table policies scope reads to VDC permissions or the account holder's own active member record. Membership applications are scoped to applicant/submitting user or VDC member-management/approval permissions. Membership verification records are limited to VDC membership approvers.
+- Reviewed `members`, membership, document and officer-report tables have RLS enabled. RLS is not FORCE-enabled; this is not by itself a finding, but hosted role tests must exercise authenticated roles rather than relying on owner-level SQL access.
+
+This is schema/policy/function review only. No files were uploaded/downloaded, no records were changed, and no two-user Storage or authenticated PostgREST tests have yet been run. Next data-protection tests should cover cross-VDC member-photo/document access, unauthorized path guessing, unregistered-object reads, cross-VDC linked-record rejection, governance-document member read-only access, financial-evidence role matrix, and confidential officer-report visibility. The finance runtime harness remains pending its corrected manual workflow dispatch.
