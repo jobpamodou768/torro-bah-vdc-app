@@ -40,7 +40,7 @@ jobs:
           name: torro-bah-preview-schema-only
           path: preview-schema.sql
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
 
 
       # This filtered export is the application-schema audit/rebuild candidate.
@@ -61,4 +61,4 @@ jobs:
           name: torro-bah-preview-application-schema
           path: preview-application-schema.sql
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
