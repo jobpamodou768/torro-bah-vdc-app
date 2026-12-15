@@ -39,6 +39,17 @@ END
 \$gate\$;
 SQL
 HOLDER_PID=$!
+for attempt in {1..100}; do
+  if grep -q 'RACE_GATE_LOCK_HELD' "$HOLDER_LOG"; then break; fi
+  if ! kill -0 "$HOLDER_PID" 2>/dev/null; then
+    cat "$HOLDER_LOG"; exit 1
+  fi
+  sleep 0.05
+done
+if ! grep -q 'RACE_GATE_LOCK_HELD' "$HOLDER_LOG"; then
+  echo "Timed out waiting for the exclusive race gate to be acquired."
+  cat "$HOLDER_LOG"; exit 1
+fi
 
 run_poster() {
   local session_name="$1"
