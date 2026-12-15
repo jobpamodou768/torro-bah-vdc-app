@@ -135,3 +135,20 @@ Approved disclosure contract: public QR verification may return only card serial
 ## Safety and release rule
 
 PR #186 must remain open, draft and unmerged until the outstanding gates are resolved. Do not invoke finance RPCs against existing Preview transactions, do not use real VDC financial records as test fixtures, and do not weaken access controls to make a test pass.
+
+### Additional finance and membership RPC review — read-only
+
+Further targeted inspection of the Preview database confirmed:
+
+- Financial delegation use is checked against the exact payment request and VDC; the acting delegate must equal `auth.uid()`, the request must still be pending approval, and the delegation must be active, in date, currency-matched and sufficient for the request amount. The delegating Chairperson and delegated Vice Chairperson are revalidated against active approved membership, active accounts and current role assignments. The referenced approval-limit resolution must cover the delegation amount, currency and effective period.
+- The `financial_delegations` table has RLS enabled. Authenticated INSERT requires the current user to be the recorder and have VDC approval permission; SELECT is limited to finance managers, approvers and auditors. UPDATE is permission-scoped and the trigger restricts it to revocation with a written reason while preserving the original delegation terms. No broad policy was added.
+- `financial_approval_limits` has RLS enabled and authenticated SELECT/INSERT grants only. INSERT is restricted to the logged-in actor with VDC approval permission. Its trigger binds both recorder and approver to the current actor, validates that actor as an active authorised Chairperson, validates currency and resolution details, and rejects UPDATE/DELETE. A new formal resolution is required to change a limit.
+- Payment-request INSERT is scoped to the current requester and VDC create-request permission. A trigger prevents a newly inserted request from claiming prior verification, approval, rejection or payment. Reads are limited by VDC finance workflow permissions. Action receipts are readable by the actor, intended recipient or appropriately authorised finance roles.
+- Membership-card detail and history RPCs are authenticated-only and require VDC member-management or audit permission. Card issuance requires member-management permission, approved member status, a photograph and membership number; reissue requires a written reason. The issue table itself remains inaccessible through direct authenticated table grants.
+- The inspected delegation and membership-card SECURITY DEFINER functions pin an empty `search_path` and do not grant EXECUTE to PostgreSQL `PUBLIC`.
+
+### Preview migration state check
+
+The current Preview migration history ends at version `20261215200339` (`research_device_enrolment_collect_permission`). It does **not** include `20261215210000_reduce_public_membership_card_verification_payload`. Therefore, the Preview database still has the earlier QR verifier contract that returns member full name and membership number. The corrective migration and UI change exist on this PR branch and their disposable PostgreSQL privacy workflow passed, but the privacy fix is **not yet deployed to Preview**. Keep this as a release-blocking privacy item until separately authorised and verified in a controlled deployment.
+
+No database objects, policies, grants, Auth settings, keys, users, or financial records were changed during this additional review.
