@@ -172,3 +172,14 @@ Repository code search on the default branch did not find a direct `membership_c
 The Preview migration history still ends at `20261215200339`; the approved QR privacy correction remains branch-only and is not deployed to Preview. This is a confirmed outstanding disclosure issue, not a resolved live-Preview finding.
 
 No database objects, policies, grants, Auth settings, keys, user records or financial records were changed during this review.
+
+
+### Finance transaction submission and decision RPC review — read-only
+
+Additional body-level review of the legacy payment-request and current transaction lifecycle RPCs found:
+- `submit_financial_transaction(uuid)` locks the target transaction row, requires the signed-in user to be its creator, accepts only draft status, requires VDC-scoped `manage_finances`, validates required amount/date/description, checks source and (for transfers) destination currencies are enabled for the same VDC, locks and validates source/destination accounts as active and same-VDC, checks currency matches, and rejects identical source/destination accounts.
+- `record_financial_transaction_verification(uuid,text,text)` derives the officer from `auth.uid()`, accepts only verified/rejected decisions, requires a written rejection reason, locks the transaction row, requires pending-verification status, rejects creator self-verification, checks VDC `verify_payments` permission, and prevents a second verification decision.
+- `record_financial_approval(uuid,text,text,text,uuid)` locks the payment-request row, rejects requester self-approval, requires a written rejection reason, separates verification from final approval, blocks the verifier from final approval, requires the appropriate VDC approval/rejection permission, validates any delegation against the exact request and action, and requires a current approval limit for non-delegated approval.
+- These inspected paths use transaction-row locking before lifecycle transitions, reducing duplicate concurrent decisions. They remain SECURITY DEFINER with empty pinned `search_path` and explicit authenticated execution. The isolated PostgreSQL lifecycle/concurrency workflow remains the source of the executed behavioral evidence; this hosted review was read-only and did not invoke these RPCs.
+
+The older payment-request approval path and the current financial-transaction lifecycle are distinct database workflows. Do not infer that one has been removed merely because the other is used by the newer runtime tests; retain both until their application usage and migration-controlled deprecation are established. No grants or workflow states were changed.
