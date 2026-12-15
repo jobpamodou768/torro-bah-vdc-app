@@ -80,8 +80,9 @@ BEGIN
   PERFORM set_config('request.jwt.claim.sub',approver::text,true);
   INSERT INTO public.financial_approval_limits(
     vdc_id,maximum_amount,currency,resolution_reference,resolution_date,
-    effective_from,approved_by,recorded_by
-  ) VALUES(vdc,10000,'GMD','CI-RES-001',current_date,current_date,approver,approver);
+    effective_from,approved_by,recorded_by,decision_summary
+  ) VALUES(vdc,10000,'GMD','CI-RES-001',current_date,current_date,approver,approver,
+    'Synthetic Chairperson-approved approval limit for lifecycle testing');
 
   PERFORM set_config('request.jwt.claim.sub',creator::text,true);
   INSERT INTO public.financial_transactions(
