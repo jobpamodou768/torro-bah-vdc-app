@@ -756,6 +756,10 @@ SELECT public.record_financial_transaction_decision(
   '90000000-0000-4000-8000-000000000001'
 );
 RESET ROLE;
+SELECT transaction_id, approval_stage, decision, officer_id, acted_under_delegation, delegation_id, comments
+FROM public.financial_transaction_approvals
+WHERE transaction_id='30000000-0000-4000-8000-000000000002'
+ORDER BY created_at DESC;
 DO $finance$
 BEGIN
   IF NOT EXISTS (
