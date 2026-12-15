@@ -340,6 +340,22 @@ begin
 end;
 $test$;
 
+-- Resolve synthetic identities while the test still runs as the database owner;
+-- the authenticated role must not query other members to discover its own JWT.
+select set_config('test.auditor_user_id',(
+ select m.user_id::text from public.members m
+ join public.member_role_assignments a on a.member_id=m.id
+ join public.roles r on r.id=a.role_id
+ where r.role_code='auditor' and a.vdc_id='20000000-0000-4000-8000-000000000002'
+ limit 1
+),true);
+select set_config('test.cross_vdc_user_id',(
+ select m.user_id::text from public.members m
+ join public.member_role_assignments a on a.member_id=m.id
+ where m.id='c0000000-0000-4000-8000-000000000008'
+ limit 1
+),true);
+
 -- Exercise the actual RLS policies under the authenticated database role,
 -- rather than merely changing JWT claims while running as the postgres owner.
 set local role authenticated;
@@ -380,13 +396,7 @@ end;
 $rls_manager$;
 
 -- Auditor retains read-only VDC-scoped visibility.
-select set_config('request.jwt.claim.sub',(
- select m.user_id::text from public.members m
- join public.member_role_assignments a on a.member_id=m.id
- join public.roles r on r.id=a.role_id
- where r.role_code='auditor' and a.vdc_id='20000000-0000-4000-8000-000000000002'
- limit 1
-),true);
+select set_config('request.jwt.claim.sub',current_setting('test.auditor_user_id'),true);
 do $rls_auditor$
 begin
  if (select count(*) from public.research_device_registrations)<>1
@@ -398,12 +408,7 @@ end;
 $rls_auditor$;
 
 -- An officer from a different VDC cannot see the first VDC's device history.
-select set_config('request.jwt.claim.sub',(
- select m.user_id::text from public.members m
- join public.member_role_assignments a on a.member_id=m.id
- where m.id='c0000000-0000-4000-8000-000000000008'
- limit 1
-),true);
+select set_config('request.jwt.claim.sub',current_setting('test.cross_vdc_user_id'),true);
 do $rls_cross_vdc$
 begin
  if (select count(*) from public.research_device_registrations)<>0
