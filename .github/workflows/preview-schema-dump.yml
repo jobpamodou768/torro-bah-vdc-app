@@ -21,6 +21,19 @@ jobs:
     container:
       image: postgres:17
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: finance_schema_smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d finance_schema_smoke"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -60,6 +73,13 @@ jobs:
 
       - name: Run finance Preview schema contract checks
         run: bash tests/finance-preview-schema-contract.sh preview-schema.sql preview-application-schema.sql
+
+      - name: Restore application schema into disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+          PGHOST: postgres
+          PGDATABASE: finance_schema_smoke
+        run: bash tests/finance-preview-schema-restore-smoke.sh preview-application-schema.sql
 
       - name: Upload application-schema audit artifact
         uses: actions/upload-artifact@v4
