@@ -277,3 +277,12 @@ The new synthetic fixture uses the current reviewed `can_post_financial_transact
 Workflow run #49641855902 was created for the expanded four-job matrix and was still running when this record was updated. Its Assistant Treasurer job has not yet reported a result; do not count the new test as passed until the run completes. This test isolates the posting-eligibility helper; it does not call the posting RPC or create ledger entries, and it is not a full authenticated PostgREST/RLS test.
 
 No Preview or production data was modified.
+
+
+### Finance workflow runner correction — 15 December 2026
+
+Expanded run #49641855902 completed with three existing tests passing and the Assistant Treasurer job failing before SQL execution. Inspection of its job log identified an environment/setup failure only: `apt-get update` was blocked by a Microsoft package repository HTTP 403, so PostgreSQL client installation never completed. This was not a failed SQL assertion and the Assistant Treasurer SQL test did not run.
+
+Corrected `.github/workflows/finance-security-regression.yml` to use a PostgreSQL 17 job container (which already includes `psql`) and removed the unnecessary package installation step. The corrected four-job workflow is run #49642122066. Its final results are pending; do not count any of its jobs as passed until completion.
+
+The Assistant Treasurer test is a synthetic eligibility-helper regression. It reproduces the currently inspected helper logic and uses a stubbed permission helper for the permission signal. It is not proof of the production function's full permission helper, a complete authenticated-role RLS test, or the transaction-posting RPC/ledger lifecycle. This distinction is retained explicitly to avoid overstating test coverage.
