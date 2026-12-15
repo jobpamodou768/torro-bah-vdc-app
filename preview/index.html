@@ -555,6 +555,9 @@
           <div id="officerPendingList" class="records-list"></div>
           <h5 class="appointment-list-heading">Appointment history</h5>
           <div id="officerHistoryList" class="records-list"></div>
+          <h5 class="appointment-list-heading">Resignation & removal requests</h5>
+          <p class="hint">Only official appointments can use this process. Preview/test appointments are deliberately excluded.</p>
+          <div id="officerTerminationRequests" class="records-list"></div>
         </section>
       </section>
       <section id="membershipGroupsSection" class="module-subpage" hidden>
@@ -1290,7 +1293,7 @@ window.addEventListener("unhandledrejection", function(event) {
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview config.js could not load.'"></script>
 <script src="qrcode-generator.js"></script>
 <script src="qr-canvas-adapter.js"></script>
-<script defer src="app-v80.js?v=131"
+<script defer src="app-v80.js?v=132"
   onerror="document.getElementById('loginMessage').textContent='Startup error: Preview app.js could not load.'"></script>
 <script defer src="research-ai-workspace.js?v=1"></script>
 <script defer src="research-module.js?v=18"></script>
@@ -1310,6 +1313,17 @@ window.addEventListener("unhandledrejection", function(event) {
       <button type="button" class="danger" id="officerAppointmentReviewReject">Reject appointment</button>
       <button type="button" class="primary" id="officerAppointmentReviewApprove">Approve appointment</button>
     </div>
+  </dialog>
+  <dialog id="officerTerminationDialog" aria-labelledby="officerTerminationDialogTitle">
+    <div class="dialog-head"><h2 id="officerTerminationDialogTitle">Officer termination request</h2><button type="button" id="officerTerminationClose" class="icon-btn" aria-label="Close">×</button></div>
+    <p id="officerTerminationTarget" class="hint"></p>
+    <form id="officerTerminationForm" class="record-form">
+      <input type="hidden" id="officerTerminationAppointmentId">
+      <input type="hidden" id="officerTerminationRequestType">
+      <div class="field full"><label for="officerTerminationReason">Written reason *</label><textarea id="officerTerminationReason" rows="4" minlength="10" maxlength="3000" required placeholder="Explain the reason clearly. This will be retained in the VDC audit history."></textarea></div>
+      <p id="officerTerminationMessage" class="hint" role="status"></p>
+      <div class="form-actions"><button type="submit" class="primary" id="officerTerminationSubmit">Submit request</button></div>
+    </form>
   </dialog>
   <dialog id="officerPositionApplyDialog" aria-labelledby="officerPositionApplyTitle">
     <div class="dialog-head"><h2 id="officerPositionApplyTitle">Apply for officer position</h2><button type="button" id="officerPositionApplyClose" class="icon-btn" aria-label="Close">×</button></div>
