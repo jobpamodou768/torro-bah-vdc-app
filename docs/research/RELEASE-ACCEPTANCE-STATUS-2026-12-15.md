@@ -357,3 +357,22 @@ The recovery branch README and `docs/VDC-NEXUS-MIGRATION-RECOVERY-REGISTER.md` e
 The historical recovery register also documents the 19-file `feature/finance-review-receipts` source branch and compares those candidates with the ledger. Its comparison classifications and follow-up review must be consulted before using any historical feature-branch file. The 19-file Markdown archive added to the active branch is a convenient secondary copy, not a replacement for the ledger-recovered archive or its provenance register.
 
 **Corrected conclusion:** original base-table/function/policy/trigger SQL is recoverable from the archival recovery branch for the original 78 SQL-bearing Preview ledger entries, subject to the stated redactions and source-comparison notes. The current Preview schema export supplies the latest effective state after subsequent changes. The original currency-foundation statement remains the one known missing Preview payload; the other later entries added since the recovery branch snapshot still need their own current-history reconciliation. No recovered SQL has been replayed or moved into the active migration directory.
+
+
+### Finance Preview schema-contract CI gate — 15 December 2026
+
+Added `tests/finance-preview-schema-contract.sh` and wired it into `.github/workflows/preview-schema-dump.yml`. The check inspects the exact current read-only Preview schema exports and asserts:
+- all six transaction lifecycle/eligibility functions exist, are SECURITY DEFINER and pin an empty search_path;
+- required creator/verifier/approver separation, transaction-state, delegation scope/currency/date/amount, Assistant Treasurer fallback, posting row lock and duplicate-post guards are present;
+- finance transaction, approvals, postings, ledger, delegation and approval-limit tables have RLS enabled;
+- posting uniqueness, ledger-leg uniqueness and transaction/ledger immutability triggers exist;
+- authenticated has read-only direct access to ledger/posting tables, and PUBLIC execution is revoked for the six workflow functions with no anon execute grant.
+
+The script passed locally against the downloaded 15-Dec Preview exports and passed again in GitHub Actions workflow run #49644344528:
+https://github.com/jobpamodou768/torro-bah-vdc-app/actions/runs/49644344528
+
+The workflow now retains future schema-only artifacts for 90 days. Verified artifacts from this successful run:
+- full schema artifact `16927584514`, expires 15 March 2027;
+- application schema + ACL artifact `16927519624`, expires 15 March 2027.
+
+This is a static schema-contract gate only. It does not execute the transaction RPCs, create ledger rows, simulate authenticated PostgREST/JWT roles, or prove live workflow behavior. The isolated runtime lifecycle harness remains the next finance acceptance task.
