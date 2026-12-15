@@ -202,3 +202,17 @@ Control boundary / operational follow-up:
 - This review inspected function bodies only; no consent, authority or device RPC was executed against Preview records. No device permissions, collection access, VDC approvals, authority records or consent records were created or changed.
 
 The inspected functions retain SECURITY DEFINER with an empty pinned `search_path`; authenticated execution is explicit and the broader catalog scan found no PostgreSQL `PUBLIC` execute grant. These findings are body-level static review, not hosted Auth/JWT/PostgREST runtime acceptance.
+
+
+### Research study, instrument and fieldwork approval RPC review — read-only
+
+Additional body-level inspection of the research workflow found:
+
+- Study creation requires VDC-scoped `create_research_projects`, validates required study metadata and dates, and creates a pending-approval record with an audit event. Study approval/rejection requires `approve_research_projects`, locks the exact pending study in the supplied VDC, blocks the creator from deciding their own study, and records the decision; rejection requires a written reason.
+- Instrument creation requires `manage_research_instruments`, a study already approved in the same VDC, and a normalised/validated question schema. Submission locks a draft instrument, validates its privacy-classified schema and records a content digest. Approval/rejection requires `approve_research_instruments` and explicitly denies actors who also hold `manage_research_instruments`; it locks the submitted instrument, blocks creator self-approval, validates the schema again and records an approval/rejection event and digest. Rejection requires a written note.
+- Fieldwork requests require `request_research_fieldwork`, an approved study in the same VDC, a valid approved instrument reference, bounded dates and a complete safeguards object (ethics clearance, consent protocol, approved instrument, enumerator plan and safety plan references). Fieldwork decision requires `authorize_research_fieldwork`, locks the pending request, blocks requester self-authorization, requires a reason for rejection, and validates any offline-upload deadline before recording the decision and event. Revocation requires the same VDC-scoped authorisation permission, an active authorisation and a written reason.
+- Device approval is bound to the exact VDC, device owner, assignment and fieldwork authorisation; it requires verified device proof, a currently active assignment and authorisation, an approved study and an approved instrument whose content digest still matches. Self-approval is blocked. Rejection and revocation are state-limited and audited.
+
+No direct authenticated table access was granted or tested in this review. The RPCs inspected use an empty pinned `search_path`; all decisions were read-only inspections of Preview function definitions. No study, instrument, fieldwork, device or participant record was created, approved, rejected, revoked or otherwise changed.
+
+Residual verification: these controls are strong static evidence of VDC-scoped workflow separation, but the live Supabase Auth/JWT/PostgREST path remains untested. The UI must also make the distinct submission, approval and fieldwork-authorisation stages clear so users do not mistake an approved study for permission to begin collection. No deployment or permission change is authorised by this review.
