@@ -68,9 +68,9 @@ The linter warning is therefore a review queue, not proof that all 74 functions 
 
 ### Public membership-card verification RPC
 
-The only anon-executable SECURITY DEFINER function found is `public.verify_vdc_membership_card(card_token text)`. It is SQL/STABLE and pins an empty `search_path`. It accepts a bearer verification token and returns card serial, VDC name, member full name, membership number, validity status and issue timestamp. Because it does not require sign-in, anyone possessing a valid QR/token can retrieve those fields.
+The only anon-executable SECURITY DEFINER function found is `public.verify_vdc_membership_card(card_token text)`. It accepts a bearer verification token and is intended to preserve public QR verification. The previously applied migration `20261214050000_minimise_public_membership_card_verification.sql` did not remove `member_name` or `membership_number` from its return contract; read-only inspection confirmed both fields remained exposed. The user approved a reduced disclosure policy: public verification returns only card serial, VDC name, validity status and issue timestamp. It must not return member full name or membership number.
 
-This may be intentional for public QR verification, but the membership number is not necessary to communicate whether a card is valid. Recommended privacy-minimising design for a reviewed future change: return only the minimum verification information needed (for example, card serial, VDC identity, validity status and issue date), and explicitly decide whether showing the member's name is required for visual identity matching. Do not revoke anon access blindly until the intended QR verification journey is confirmed; that would disable public verification.
+A corrective migration, `20261215210000_reduce_public_membership_card_verification_payload.sql`, and a matching public verification UI update have been added to the development branch only. The migration preserves `anon` and `authenticated` execution, revokes blanket `PUBLIC` execution, retains SECURITY DEFINER with an empty pinned `search_path`, and narrows the return contract to four fields. A disposable PostgreSQL 17 regression workflow checks the field contract, grants, search_path and anonymous response. No live Preview deployment or database change has been made.
 
 ### Supabase Auth setting
 
@@ -84,10 +84,14 @@ No settings, policies, functions, keys, user records or financial records were c
 
 1. Hosted Auth/JWT/PostgREST/RLS acceptance in a disposable synthetic-only Supabase environment. This was not run because the isolated branch has a quoted hourly cost and the user declined it due to lack of a payment card.
 2. Independent review of PR #186.
-3. Confirm the intended public QR disclosure fields; consider removing membership number from anonymous verification output while preserving the required verification experience.
+3. Apply and verify the corrective public QR privacy migration in a controlled environment; hosted Preview deployment remains a separate approval gate.
 4. Enable leaked-password protection after an authorised settings change.
 5. Triage the remaining RLS/no-policy findings outside the finance tables.
 6. Recheck all required CI checks and PR state before any release decision.
+
+## Public QR privacy decision
+
+Approved disclosure contract: public QR verification may return only card serial, VDC name, validity status and issue timestamp. It must not disclose member full name or membership number. The public page has been aligned to these four fields. Anonymous verification remains enabled because disabling it would break the intended QR verification journey.
 
 ## Safety and release rule
 
