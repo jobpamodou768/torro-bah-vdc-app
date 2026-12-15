@@ -160,7 +160,7 @@ $$;
 -- Prepare a second, fully approved synthetic transaction for a genuine
 -- two-session posting race in the disposable CI database.
 RESET ROLE;
-SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
 INSERT INTO public.financial_transactions(
   id,vdc_id,transaction_type,account_type,cashbook_id,amount,currency,
   transaction_date,description,status,created_by
@@ -172,11 +172,11 @@ INSERT INTO public.financial_transactions(
   '20000000-0000-4000-8000-000000000001'
 );
 SET ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',false);
 SELECT public.submit_financial_transaction('60000000-0000-4000-8000-000000000002');
-SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000002',false);
 SELECT public.record_financial_transaction_verification('60000000-0000-4000-8000-000000000002','verified',NULL);
-SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',true);
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000003',false);
 SELECT public.record_financial_transaction_decision('60000000-0000-4000-8000-000000000002','approved',NULL,NULL);
 RESET ROLE;
 
