@@ -1,5 +1,6 @@
 name: Research device enrolment Auth and PostgREST integration
 # Local fixture applies the permission migration contract without psql meta-commands.
+# Re-run after fixing the fixture's assertion delimiter.
 
 on:
   push:
