@@ -88,11 +88,30 @@ Deno.test("gateway authenticates against real local Supabase Auth and calls Post
   const memberId = crypto.randomUUID();
   const roleId = crypto.randomUUID();
   const assignmentId = crypto.randomUUID();
-  const permissionId = crypto.randomUUID();
+  const permissionLookup = await fetch(
+    `${url}/rest/v1/permissions?permission_code=eq.collect_research&select=id`,
+    { headers: restHeaders },
+  );
+  if (!permissionLookup.ok) {
+    throw new Error(`COLLECT_RESEARCH_PERMISSION_LOOKUP_FAILED:${permissionLookup.status}:${await permissionLookup.text()}`);
+  }
+  const permissionRecords = await permissionLookup.json();
+  const permissionId = permissionRecords[0]?.id;
+  if (typeof permissionId !== "string" || !permissionId) {
+    throw new Error("COLLECT_RESEARCH_PERMISSION_CATALOG_ENTRY_MISSING");
+  }
+
+  const unassignedPermission = await fetch(
+    `${url}/rest/v1/role_permissions?permission_id=eq.${permissionId}&select=role_id`,
+    { headers: restHeaders },
+  );
+  if (!unassignedPermission.ok || (await unassignedPermission.json()).length !== 0) {
+    throw new Error("COLLECT_RESEARCH_PERMISSION_WAS_ASSIGNED_WITHOUT_GOVERNANCE_APPROVAL");
+  }
+
   const permissionRows = [
     ["vdcs", { id: vdcId }],
     ["vdcs", { id: otherVdcId }],
-    ["permissions", { id: permissionId, permission_code: "collect_research" }],
     ["roles", { id: roleId, role_code: "synthetic_field_enumerator", is_active: true }],
     ["members", { id: memberId, user_id: session.user.id, status: "approved", vdc_id: vdcId }],
     ["user_accounts", { id: session.user.id, member_id: memberId, account_status: "active" }],
