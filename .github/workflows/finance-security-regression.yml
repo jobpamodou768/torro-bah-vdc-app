@@ -8,6 +8,7 @@ on:
       - "tests/finance-member-identity-binding-runtime.sql"
       - "tests/financial-debt-write-guard-runtime.sql"
       - "tests/legacy-financial-approval-separation-runtime.sql"
+      - "tests/assistant-treasurer-posting-fallback-runtime.sql"
       - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
@@ -31,6 +32,8 @@ jobs:
             test: tests/legacy-financial-approval-separation-runtime.sql
           - name: financial-debt-write-guard
             test: tests/financial-debt-write-guard-runtime.sql
+          - name: assistant-treasurer-posting-fallback
+            test: tests/assistant-treasurer-posting-fallback-runtime.sql
     name: ${{ matrix.name }}
     services:
       postgres:
