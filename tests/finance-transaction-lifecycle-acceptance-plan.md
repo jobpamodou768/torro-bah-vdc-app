@@ -1,106 +1,80 @@
-# Finance transaction lifecycle acceptance plan
+# Finance transaction lifecycle acceptance record
 
 Date: 15 December 2026  
-Branch: `security/lock-member-role-assignment-writes`  
-Environment reviewed: Supabase Preview, read-only inspection  
-Safety boundary: use disposable PostgreSQL fixtures only. Do not invoke transaction RPCs against existing Preview records, post a Preview transaction, or change production.
+Branch: `finance/runtime-verification-mainline`  
+Pull request: #186 — open, draft, unmerged  
+Environment: read-only Supabase Preview inspection + disposable PostgreSQL 17 CI  
+Safety boundary: no hosted transaction RPCs invoked against existing Preview records; all synthetic runtime fixtures are rolled back; no production financial data changed.
 
-## Production RPCs inspected
+## Current result
 
-- `submit_financial_transaction(uuid)`
-- `record_financial_transaction_verification(uuid,text,text)`
-- `record_financial_transaction_decision(uuid,text,text,uuid)`
-- `post_financial_transaction(uuid)`
-- `can_post_financial_transaction(uuid)`
-- `can_use_financial_transaction_delegation(uuid,uuid,uuid,uuid,text)`
+**Disposable PostgreSQL 17 finance runtime suite: PASS.**  
+**Hosted Supabase Auth/JWT/PostgREST acceptance: NOT RUN — isolated hosted test branch would incur a charge and was not authorised.**  
+**Independent review: outstanding.**  
+**Release approval: not granted.**
 
-All four lifecycle RPCs inspected are SECURITY DEFINER functions with an empty pinned search_path. This is a code-definition review, not an authenticated runtime acceptance test.
+Latest successful full workflow: #49658955432, commit `ce5ea5c5bdc7ddd2747d59dd5c28a0c578ed84cf`.
 
-## Observed transaction lifecycle controls
+The workflow exports the current Preview schema, checks the schema contract, restores the application schema into a disposable PostgreSQL 17 database, and runs:
+- `tests/finance-transaction-lifecycle-runtime.sql`
+- `tests/finance-posting-lifecycle.integration.sql`
+- `tests/finance-posting-concurrency-runtime.sh`
 
-### Submission
-- Authenticated actor required; only creator may submit.
-- Draft-only; creator must hold `manage_finances`.
-- Required positive amount, date and description.
-- Source and destination currencies must be enabled for the VDC.
-- Source and transfer destination accounts must be active, same-VDC and currency-matched.
-- Transfer source and destination must differ.
+The CI job log confirms:
+- Finance transaction lifecycle runtime: PASS; synthetic local fixture rolled back.
+- Synthetic posting lifecycle: PASS.
+- Two-session concurrent posting: PASS; one success, one guarded rejection, exactly one ledger entry, posting record and posted receipt.
+- Schema restore smoke test: PASS.
 
-### Verification
-- Only `pending_verification` transactions.
-- Verifier must hold `verify_payments` and differ from creator.
-- Only one verification-stage decision.
-- Rejection requires written comments.
-- Verified moves to `pending_approval`; rejected moves to `rejected`.
+## Runtime coverage demonstrated
 
-### Final decision
-- Only `pending_approval` transactions.
-- Decision maker differs from creator and verifier.
-- Only one approval-stage decision.
-- Rejection requires written comments.
-- Delegated decisions use the transaction-delegation validator; direct decisions use the relevant role permission and approval-limit checks.
-- Must test the exact limit/delegation checks and approval audit row at runtime.
+Using the restored Preview application schema and synthetic identities, VDCs, accounts and transactions:
 
-### Posting
-- Only approved transactions.
-- Posting eligibility helper and posting RPC both enforce creator/verifier/approver separation.
-- Source and destination currency/account state is revalidated at posting time.
-- Writes ledger entries, a unique transaction posting record, and changes transaction status to posted.
-- Posting RPC locks the transaction row and rejects an existing posting record. Runtime tests must still verify atomicity and duplicate concurrent attempts.
+- Creator submission, Secretary General verification, Chairperson approval and eligible posting.
+- Creator/verifier/approver separation and pre-approval posting denial.
+- Assistant Treasurer fallback denied while a distinct eligible Treasurer exists, and permitted when no distinct eligible Treasurer remains.
+- Duplicate posting rejection.
+- Valid delegated approval and delegated rejection; audit record includes delegated actor and delegation ID.
+- Expired, revoked, wrong-currency and over-limit approval delegations rejected.
+- Verification and approval rejections require written reasons; rejected transactions create no ledger or posting rows.
+- Posting failure caused by an inactive cashbook leaves the transaction approved and creates no posting or ledger rows.
+- Direct authenticated ledger/posting writes denied; ledger update/delete immutability enforced.
+- Same-VDC Auditor visibility and cross-VDC Auditor read isolation.
+- Lifecycle action receipts and consistency of posted transaction, ledger and posting records.
+- Genuine two-session concurrent posting race: exactly one session succeeds and one is rejected; one ledger row, posting row and posted receipt remain.
 
-## Required isolated acceptance matrix
+These are meaningful database runtime tests against the restored schema. They are not proof of the hosted Supabase Auth or PostgREST request path.
 
-1. Happy path: creator submits; Secretary General verifies; Chairperson approves; eligible poster posts; receipt, approval history, posting record and ledger rows agree.
-2. Negative role cases: creator cannot verify/approve/post; verifier cannot approve/post; approver cannot post; Auditor cannot mutate workflow; unrelated member cannot invoke any lifecycle RPC.
-3. State sequencing: no verification before submission; no approval before successful verification; no posting before approval; no repeated decisions; no posting twice.
-4. Rejection: verification and approval rejection both require written reasons and leave no ledger/posting rows.
-5. Account safety: inactive, foreign-VDC, wrong-currency and same-source/destination accounts are rejected at submission and posting.
-6. Isolation: user from VDC B cannot read or act on VDC A transaction, approval, receipt, posting or ledger.
-7. Posting atomicity: any failure leaves no partial ledger rows, posting record, status update or success receipt.
-8. Ledger integrity: authenticated roles cannot insert/update/delete ledger entries or posting records directly; immutable rows remain unchanged.
-9. Delegation: only authorised Vice Chairperson delegate; correct VDC, permission, currency, effective dates, amount cap and Chairperson authority; reject expired, future, revoked, wrong-currency, over-limit, wrong-permission, wrong-VDC and self-request cases.
-10. Concurrency: two simultaneous post attempts yield exactly one successful posting and one consistent ledger result.
+## Static schema contract
 
-## Hosted runtime acceptance prerequisites
+The schema contract checks the effective Preview definitions for the six finance lifecycle/eligibility functions, including:
+- SECURITY DEFINER functions with an empty pinned search_path.
+- Required lifecycle sequencing and actor separation.
+- Delegation constraints and Assistant Treasurer fallback.
+- Finance RLS, unique posting/ledger constraints and immutability triggers.
+- Function EXECUTE ACLs and no direct authenticated writes to ledger/posting tables.
 
-A hosted PostgREST/JWT test requires a specifically authorised disposable Preview test tenant with synthetic accounts, synthetic roles and synthetic transactions. Existing Preview records are not to be used as test fixtures. Until that tenant is explicitly approved and isolated, keep hosted runtime tests as an open release gate and continue with disposable local fixtures.
+The schema-only export is not a data backup. The disposable restore uses minimal local Supabase Auth stubs and synthetic data only.
 
-## Known limitations of existing four-job regression suite
+## Preview security inspection — read-only
 
-The Assistant Treasurer job reproduces the reviewed eligibility helper in its fixture and stubs `has_vdc_financial_permission`; it is not an execution of the exact production helper or posting RPC. The other three tests cover member identity binding, legacy approval separation and debt write guards. None of the four executes the full new transaction lifecycle or proves authenticated PostgREST/RLS role isolation.
+The existing Torro Bah Finance Preview project was confirmed active on PostgreSQL 17. Read-only inspection found RLS enabled on all 15 finance-related tables returned by the targeted table review. The legacy `public.delegations` table has RLS enabled but no policies; its intended use and direct-access posture should remain under review rather than adding broad policies.
 
+Supabase security checks also report:
+- 74 SECURITY DEFINER functions executable by authenticated users. Several are intended application RPCs; this is not proof that all are vulnerable. Their caller checks and grants require a deliberate function-by-function review, not blanket revocation.
+- One SECURITY DEFINER membership-card verification RPC executable by anon. Its current return fields include member full name and membership number; confirm that this public disclosure is appropriate for the intended QR verification experience.
+- Leaked-password protection is disabled in Supabase Auth; enablement remains a separate security configuration task requiring an authorised settings change.
+- Additional RLS-enabled/no-policy findings exist outside the finance transaction tables and should be triaged separately.
 
-## Source baseline for isolated test implementation — 15 December 2026
+No settings, policies, functions, keys, user records or financial records were changed during this inspection.
 
-Use the successful schema-only Preview export from workflow run #49643028929 as the effective-schema reference:
-- full schema artifact ID: `16926879219`;
-- application schema + ACL artifact ID: `16928782105`;
-- full SQL SHA-256: `e6371606325fc7dd7f2ddd88176953518dbc7131b1c670121427c3f432e312cd`;
-- application SQL SHA-256: `c0064209e6f6f1ff2f8fab8b5aaa14dfc4f677b6f8f70ace51d8997b2e9631a2`.
+## Remaining release gates
 
-The dump includes the exact effective Preview definitions for all six named lifecycle/eligibility functions and the related public schema. It is schema-only, not a data backup. The initial bulk migration SQL that created the core finance tables/functions/policies/triggers is still not recovered as a discrete source. Nineteen later/supporting historical migrations are preserved separately in the non-executable Markdown archive under `docs/research/recovered-sources/`.
+1. Hosted Auth/JWT/PostgREST/RLS acceptance in a disposable synthetic-only Supabase environment. This was not run because the isolated branch has a quoted hourly cost and the user declined it due to lack of a payment card.
+2. Independent review of PR #186.
+3. Resolve or explicitly accept the Preview security findings listed above, including public membership-card data disclosure and Auth leaked-password protection.
+4. Recheck all required CI checks and PR state before any release decision.
 
-Implementation rule: the CI harness must load or faithfully extract the exact function definitions from this pinned baseline, and must clearly label any stubbed external dependency (such as `auth.uid()` or permission helper). It must not silently replace a production function body with a hand-rewritten equivalent. Build the harness in a disposable PostgreSQL 17 environment and use only synthetic identities, VDCs, accounts and transactions.
+## Safety and release rule
 
-
-## Static schema contract gate
-
-The first current-schema contract gate is now implemented in `tests/finance-preview-schema-contract.sh` and runs after each Preview schema export. Workflow #49644344528 passed all assertions against the current Preview exports. This pins the required lifecycle function definitions, SECURITY DEFINER/search_path posture, separation checks, delegation limits, Assistant Treasurer fallback, posting/ledger constraints, RLS and API grants.
-
-This gate is deliberately not counted as a runtime lifecycle test. The next step is to restore the application-schema dump into a disposable PostgreSQL 17 database with clearly labelled minimal Supabase Auth stubs, seed synthetic users/VDCs/accounts/roles, and execute the actual production RPC definitions through a synthetic role matrix. No Preview transaction or real financial data is to be used.
-
-
-## First isolated runtime suite result — 15 December 2026
-
-The actual current Preview application schema and six lifecycle/eligibility RPC definitions were restored into a disposable PostgreSQL 17 database. The local fixture uses synthetic records only and is fully rolled back. Minimal local Auth stubs are used; this is not hosted Auth/PostgREST acceptance.
-
-Workflow #49646309036 passed. Runtime coverage currently includes submission, verification, approval, posting, self-verification denial, verifier/approver separation, pre-approval posting denial, Assistant Treasurer fallback allowed when no distinct eligible Treasurer remains, duplicate post rejection, authenticated direct ledger/posting write denial, same-VDC Auditor visibility, cross-VDC Auditor isolation, immutable ledger update/delete and lifecycle receipts.
-
-Next additions to this SQL suite:
-- Assistant Treasurer fallback denied when another distinct eligible Treasurer exists;
-- valid delegated approval and invalid/expired/revoked/wrong-currency/over-limit delegation cases;
-- verification and approval rejection with mandatory written reasons;
-- duplicate/concurrent posting and atomicity assertions;
-- broader role matrix negative RPC tests.
-
-Hosted Supabase Auth/JWT/PostgREST tests remain separate and require an explicitly approved synthetic Preview tenant. No live Preview or production transaction is used by this local test suite.
+PR #186 must remain open, draft and unmerged until the outstanding gates are resolved. Do not invoke finance RPCs against existing Preview transactions, do not use real VDC financial records as test fixtures, and do not weaken access controls to make a test pass.
