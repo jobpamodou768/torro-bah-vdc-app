@@ -37,7 +37,7 @@ VALUES ('00000000-0000-0000-0000-000000000001',
         '10000000-0000-0000-0000-000000000001',
         'Synthetic member','pending');
 
-\i supabase/migrations/20261215090000_revoke_direct_member_status_writes.sql
+\i supabase/migrations/20261215092236_revoke_direct_member_status_writes.sql
 
 DO $verify$
 BEGIN
