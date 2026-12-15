@@ -18,6 +18,7 @@ on:
       - security/lock-member-role-assignment-writes
     paths:
       - "supabase/functions/research-device-enrolment-gateway/**"
+      - "supabase/migrations/*research_device_enrolment*"
       - "supabase/functions/_shared/research-device-crypto.mjs"
       - "tests/research-device-enrolment-auth-http.integration.ts"
       - "tests/supabase-device-enrolment/**"
