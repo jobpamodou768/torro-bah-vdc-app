@@ -101,6 +101,7 @@ let deferredInstall = null;
 let currentUser = null;
 let currentMemberFullName = "";
 let currentVdcId = null;
+let currentMemberId = null;
 let currentRoleCodes = new Set();
 
 function loadRecords(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||"[]")}catch{return []}}
@@ -619,6 +620,7 @@ async function initializeUserContext(user) {
   }
 
   currentVdcId = ownMember.vdc_id;
+  currentMemberId = ownAccount.member_id;
   currentMemberFullName = ownMember.full_name || "";
   loadSignedInPhoto(ownMember.photo_path);
   const { data: roleRows, error: roleError } = await supabaseClient.rpc(
@@ -964,10 +966,69 @@ async function loadOfficerAssignments(){
   const mayDecide=canApproveMembership&&x.appointed_by!==currentUser?.id;
   const scopeLabel=x.record_scope==="official"?"OFFICIAL VDC RECORD":"PREVIEW TEST — NOT OFFICIAL";
   const statusLabel=x.record_scope==="official"?x.status.toUpperCase():"TEST "+x.status.toUpperCase();
-  return '<article class="record-card"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(role)+' • '+escapeHtml(scopeLabel)+' • '+escapeHtml(statusLabel)+'</small><p class="hint">Membership ID: '+escapeHtml(x.members?.membership_id||"Not available")+' • Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"No end date")+'</p>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+(x.status==="pending"&&mayDecide?'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">Review full appointment</button>':'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">View appointment record</button>')+'</article>';
+  const mayResign=x.record_scope==="official"&&x.status==="approved"&&x.member_id===currentMemberId;
+  const mayRequestRemoval=x.record_scope==="official"&&x.status==="approved"&&canManageMembership&&x.member_id!==currentMemberId;
+  const terminationButton=mayResign
+   ?'<button type="button" class="secondary" data-request-officer-end="'+escapeHtml(x.id)+'" data-request-type="resignation">Submit resignation</button>'
+   :mayRequestRemoval
+    ?'<button type="button" class="secondary" data-request-officer-end="'+escapeHtml(x.id)+'" data-request-type="removal">Request officer removal</button>'
+    :'';
+  return '<article class="record-card"><strong>'+escapeHtml(name)+'</strong><small>'+escapeHtml(role)+' • '+escapeHtml(scopeLabel)+' • '+escapeHtml(statusLabel)+'</small><p class="hint">Membership ID: '+escapeHtml(x.members?.membership_id||"Not available")+' • Start: '+escapeHtml(x.start_date||"—")+' • End: '+escapeHtml(x.end_date||"No end date")+'</p>'+(x.appointment_reference?'<p>Reference: '+escapeHtml(x.appointment_reference)+'</p>':'')+'<div class="button-row">'+(x.status==="pending"&&mayDecide?'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">Review full appointment</button>':'<button type="button" class="secondary" data-review-appointment="'+escapeHtml(x.id)+'">View appointment record</button>')+terminationButton+'</div></article>';
  };
  $("#officerPendingList").innerHTML=pending.length?pending.map(render).join(""):'<p class="empty-state">No officer appointments are awaiting approval.</p>';
  $("#officerHistoryList").innerHTML=history.length?history.map(render).join(""):'<p class="empty-state">No completed appointment history is recorded.</p>';
+ await loadOfficerTerminationRequests();
+}
+async function loadOfficerTerminationRequests(){
+ const host=$("#officerTerminationRequests");
+ if(!host||!currentVdcId)return;
+ const {data,error}=await supabaseClient.from("vdc_officer_termination_requests").select("id,appointment_id,request_type,reason,requested_by,requested_at,status,decided_by,decided_at,decision_reason").eq("vdc_id",currentVdcId).order("requested_at",{ascending:false});
+ if(error){host.innerHTML='<p class="empty-state">Termination requests could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
+ const rows=data||[];
+ host.innerHTML=rows.length?rows.map(request=>{
+  const appointment=membershipAppointmentRequests.find(x=>x.id===request.appointment_id);
+  const officer=appointment?.members?.full_name||"Officer record unavailable";
+  const position=appointment?.roles?.role_name||appointment?.vdc_custom_positions?.position_name||"Position unavailable";
+  const mayDecide=request.status==="pending"&&canApproveMembership&&request.requested_by!==currentUser?.id&&appointment?.member_id!==currentMemberId;
+  const actions=mayDecide?'<div class="button-row"><button type="button" class="primary" data-decide-officer-end="'+escapeHtml(request.id)+'" data-decision="approved">Approve termination</button><button type="button" class="danger" data-decide-officer-end="'+escapeHtml(request.id)+'" data-decision="rejected">Reject request</button></div>':'';
+  return '<article class="record-card"><strong>'+escapeHtml(officer)+' — '+escapeHtml(position)+'</strong><small>'+escapeHtml(request.request_type.toUpperCase())+' • '+escapeHtml(request.status.toUpperCase())+' • '+escapeHtml(new Date(request.requested_at).toLocaleString())+'</small><p>'+escapeHtml(request.reason)+'</p>'+(request.decision_reason?'<p class="hint">Decision reason: '+escapeHtml(request.decision_reason)+'</p>':'')+actions+'</article>';
+ }).join(""):'<p class="empty-state">No officer resignation or removal requests have been recorded.</p>';
+}
+async function submitOfficerTerminationRequest(event){
+ event.preventDefault();
+ const appointmentId=$("#officerTerminationAppointmentId").value;
+ const requestType=$("#officerTerminationRequestType").value;
+ const reason=$("#officerTerminationReason").value.trim();
+ if(reason.length<10){$("#officerTerminationMessage").textContent="Please provide a written reason of at least 10 characters.";return;}
+ const button=$("#officerTerminationSubmit");
+ if(!beginAction(button,"Submitting…"))return;
+ $("#officerTerminationMessage").textContent="Submitting request. Please wait for database confirmation.";
+ try{
+  const {data,error}=await supabaseClient.rpc("request_officer_appointment_termination",{p_appointment_id:appointmentId,p_request_type:requestType,p_reason:reason});
+  if(error){$("#officerTerminationMessage").textContent="Request not saved: "+error.message;finishAction(button,"error","Officer termination request not saved. "+error.message);return;}
+  $("#officerTerminationDialog").close();
+  $("#membershipMessage").textContent="Officer termination request submitted. It is awaiting an independent decision.";
+  finishAction(button,"success","Officer termination request submitted successfully. Reference: "+data);
+  $("#officerTerminationForm").reset();
+  await loadOfficerTerminationRequests();
+ }catch(error){
+  $("#officerTerminationMessage").textContent="Request not saved: "+(error?.message||String(error));
+  finishAction(button,"error","Officer termination request not saved. "+(error?.message||String(error)));
+ }
+}
+async function decideOfficerTerminationRequest(requestId,decision,button){
+ if(!requestId||!["approved","rejected"].includes(decision))return;
+ const reason=decision==="rejected"?window.prompt("Enter the written reason for rejecting this request (at least 10 characters):"):"";
+ if(decision==="rejected"&&(reason===null||reason.trim().length<10)){toast("A written rejection reason of at least 10 characters is required.","error");return;}
+ if(!window.confirm(decision==="approved"?"Approve this request? The officer appointment will end and its linked standard role assignment will be deactivated.":"Reject this officer termination request?"))return;
+ if(!beginAction(button,decision==="approved"?"Approving…":"Rejecting…"))return;
+ try{
+  const {data,error}=await supabaseClient.rpc("decide_officer_appointment_termination",{p_request_id:requestId,p_decision:decision,p_decision_reason:decision==="approved"?null:reason.trim()});
+  if(error){finishAction(button,"error","Termination decision not recorded. "+error.message);return;}
+  finishAction(button,"success",decision==="approved"?"Officer appointment ended successfully. Linked role access was deactivated.":"Officer termination request rejected. The written reason was recorded.");
+  $("#membershipMessage").textContent="Officer termination decision recorded: "+data+".";
+  await loadOfficerAssignments();
+ }catch(error){finishAction(button,"error","Termination decision not recorded. "+(error?.message||String(error)));}
 }
 function openOfficerAppointmentReview(id){
  const x=membershipAppointmentRequests.find(row=>row.id===id);if(!x)return;
@@ -1568,8 +1629,28 @@ $("#appointmentPositionType").addEventListener("change",()=>{
  $("#appointmentRole").required=!custom;$("#appointmentCustomPosition").required=custom;
 });
 $("#officerAppointmentsSection").addEventListener("click",e=>{
+ const requestButton=e.target.closest("[data-request-officer-end]");
+ if(requestButton){
+  const appointment=membershipAppointmentRequests.find(x=>x.id===requestButton.dataset.requestOfficerEnd);
+  if(!appointment||appointment.record_scope!=="official"||appointment.status!=="approved")return;
+  const type=requestButton.dataset.requestType;
+  $("#officerTerminationAppointmentId").value=appointment.id;
+  $("#officerTerminationRequestType").value=type;
+  $("#officerTerminationDialogTitle").textContent=type==="resignation"?"Submit officer resignation":"Request officer removal";
+  $("#officerTerminationTarget").textContent=(appointment.members?.full_name||"Officer")+" — "+(appointment.roles?.role_name||appointment.vdc_custom_positions?.position_name||"Position");
+  $("#officerTerminationReason").value="";
+  $("#officerTerminationMessage").textContent=type==="resignation"?"Your resignation will be reviewed independently. Your role remains active unless the request is approved.":"The officer remains appointed unless this request is independently approved.";
+  $("#officerTerminationDialog").showModal();
+  return;
+ }
  const b=e.target.closest("[data-review-appointment]");
  if(b)openOfficerAppointmentReview(b.dataset.reviewAppointment);
+});
+$("#officerTerminationForm").addEventListener("submit",submitOfficerTerminationRequest);
+$("#officerTerminationClose").addEventListener("click",()=>$("#officerTerminationDialog").close());
+$("#officerTerminationRequests").addEventListener("click",e=>{
+ const b=e.target.closest("[data-decide-officer-end]");
+ if(b)decideOfficerTerminationRequest(b.dataset.decideOfficerEnd,b.dataset.decision,b);
 });
 $("#officerAppointmentReviewClose")?.addEventListener("click",()=>$("#officerAppointmentReviewDialog")?.close());
 $("#officerAppointmentReviewApprove")?.addEventListener("click",()=>{const dialog=$("#officerAppointmentReviewDialog");const button=$("#officerAppointmentReviewApprove");if(dialog&&button)decideOfficerAppointment(dialog.dataset.appointmentId,"approved",button);});
