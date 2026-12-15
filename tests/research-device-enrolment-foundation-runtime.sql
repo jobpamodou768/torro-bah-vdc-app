@@ -297,7 +297,7 @@ begin
  );
  if v_result<>v_rotation_key_id
   or (select status from public.research_device_key_versions where id=v_rotation_key_id)<>'approved'
-  or (select approved_by from public.research_device_key_versions where id=v_rotation_key_id)<>v_sg
+  or (select approved_by from public.research_device_key_versions where id=v_rotation_key_id)<>v_device_manager
   or (select key_version from public.research_device_registrations where id=v_device)<>1
   or (select count(*) from public.research_device_key_versions
    where device_registration_id=v_device and status='active')<>1 then
