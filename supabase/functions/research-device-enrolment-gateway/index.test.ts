@@ -419,3 +419,90 @@ Deno.test("gateway allows only the configured browser origin and rejects wildcar
     throw new Error("UNTRUSTED_ORIGIN_WAS_NOT_REJECTED");
   }
 });
+
+
+Deno.test("offline queue encryption binds ciphertext to the exact item context", async () => {
+  const {
+    createResearchQueueEncryptionKey,
+    encryptResearchQueueItem,
+    decryptResearchQueueItem,
+  } = await import("../_shared/research-device-crypto.mjs");
+  const key = await createResearchQueueEncryptionKey(crypto);
+  const context = {
+    user_id: USER_ID,
+    vdc_id: VDC_ID,
+    study_id: STUDY_ID,
+    assignment_id: ASSIGNMENT_ID,
+    device_id: DEVICE_ID,
+    queue_item_id: "queue-item-001",
+    schema_version: 1,
+    key_version: 1,
+  };
+  const plaintext = JSON.stringify({ answer: "synthetic-only" });
+  const encrypted = await encryptResearchQueueItem(crypto, key, plaintext, context);
+  const decrypted = await decryptResearchQueueItem(crypto, key, encrypted, context);
+  if (new TextDecoder().decode(decrypted) !== plaintext) {
+    throw new Error("QUEUE_ENCRYPTION_ROUND_TRIP_FAILED");
+  }
+
+  let contextRejected = false;
+  try {
+    await decryptResearchQueueItem(crypto, key, encrypted, {
+      ...context,
+      queue_item_id: "queue-item-002",
+    });
+  } catch {
+    contextRejected = true;
+  }
+  if (!contextRejected) throw new Error("QUEUE_CONTEXT_SUBSTITUTION_ACCEPTED");
+
+  const altered = {
+    ...encrypted,
+    ciphertext: (encrypted.ciphertext[0] === "A" ? "B" : "A")
+      + encrypted.ciphertext.slice(1),
+  };
+  let tamperRejected = false;
+  try {
+    await decryptResearchQueueItem(crypto, key, altered, context);
+  } catch {
+    tamperRejected = true;
+  }
+  if (!tamperRejected) throw new Error("ALTERED_QUEUE_CIPHERTEXT_ACCEPTED");
+});
+
+Deno.test("offline queue key agreement derives matching non-extractable keys", async () => {
+  const {
+    deriveResearchQueueEncryptionKey,
+    encryptResearchQueueItem,
+    decryptResearchQueueItem,
+  } = await import("../_shared/research-device-crypto.mjs");
+  const deviceA = await generateResearchDeviceKeyPairs(crypto);
+  const deviceB = await generateResearchDeviceKeyPairs(crypto);
+  const salt = crypto.getRandomValues(new Uint8Array(32));
+  const context = {
+    user_id: USER_ID,
+    vdc_id: VDC_ID,
+    study_id: STUDY_ID,
+    assignment_id: ASSIGNMENT_ID,
+    device_id: DEVICE_ID,
+    queue_item_id: "shared-queue-key",
+    schema_version: 1,
+    key_version: 3,
+  };
+  const keyA = await deriveResearchQueueEncryptionKey(
+    crypto, deviceA.agreementPrivateKey, deviceB.agreementPublicJwk, salt, context,
+  );
+  const keyB = await deriveResearchQueueEncryptionKey(
+    crypto, deviceB.agreementPrivateKey, deviceA.agreementPublicJwk, salt, context,
+  );
+  if (keyA.extractable !== false || keyB.extractable !== false) {
+    throw new Error("DERIVED_QUEUE_KEY_MUST_BE_NONEXTRACTABLE");
+  }
+  const encrypted = await encryptResearchQueueItem(
+    crypto, keyA, "synthetic shared-key proof", context,
+  );
+  const decrypted = await decryptResearchQueueItem(crypto, keyB, encrypted, context);
+  if (new TextDecoder().decode(decrypted) !== "synthetic shared-key proof") {
+    throw new Error("ECDH_QUEUE_KEY_AGREEMENT_FAILED");
+  }
+});
