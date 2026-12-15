@@ -462,6 +462,7 @@ END
 $$;
 
 -- Valid delegated approval records the delegated actor and delegation ID.
+SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000008',true);
 SELECT public.record_financial_transaction_decision(
   '30000000-0000-4000-8000-000000000002','approved',NULL,
   '90000000-0000-4000-8000-000000000001'
