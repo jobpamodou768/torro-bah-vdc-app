@@ -152,3 +152,23 @@ Further targeted inspection of the Preview database confirmed:
 The current Preview migration history ends at version `20261215200339` (`research_device_enrolment_collect_permission`). It does **not** include `20261215210000_reduce_public_membership_card_verification_payload`. Therefore, the Preview database still has the earlier QR verifier contract that returns member full name and membership number. The corrective migration and UI change exist on this PR branch and their disposable PostgreSQL privacy workflow passed, but the privacy fix is **not yet deployed to Preview**. Keep this as a release-blocking privacy item until separately authorised and verified in a controlled deployment.
 
 No database objects, policies, grants, Auth settings, keys, users, or financial records were changed during this additional review.
+
+
+### Identity, finance-label and permission-helper RPC review — read-only
+
+Targeted inspection of additional authenticated SECURITY DEFINER helpers found:
+- `approve_user_account(uuid)` requires a signed-in actor, blocks self-approval, requires both applicant and approver to belong to the same VDC, requires the applicant's membership to be approved, and checks the actor's VDC-scoped `approve_accounts` permission before activating the account and writing status history.
+- `get_financial_account_labels(uuid)` requires sign-in and at least one applicable VDC finance permission before returning bank/cashbook labels. The query is constrained to the supplied VDC.
+- `get_financial_actor_labels(uuid,uuid[])` requires sign-in. Finance reviewers can resolve actor labels only within the supplied VDC; other users are limited to actor/recipient identities present in their own VDC action receipts. The returned member rows are also constrained to that VDC and requested IDs.
+- `has_vdc_financial_permission`, `has_vdc_permission`, `has_permission`, `has_vdc_role`, `has_active_vdc_role`, and the current-user role/permission list helpers derive the actor from `auth.uid()` and require active accounts, approved membership and current active role assignments scoped to the requested VDC where applicable.
+- The inspected functions retain an empty pinned `search_path`; authenticated execution is explicitly granted, with no PostgreSQL `PUBLIC` execute grant in the inspected ACLs.
+
+### Remaining table triage — membership categories and test artefact
+
+Read-only inspection confirmed both `public.membership_categories` and `public.test_table` currently contain zero rows. The category table has columns for category code, name, description and active status; the test table contains only an integer ID. Both remain RLS-enabled with no client-role table grants in the earlier ACL scan. No grants or policies were changed.
+
+Repository code search on the default branch did not find a direct `membership_categories` or `test_table` reference, and the initial migration history does not expose a dedicated migration name for either table. Because the initial Preview schema was installed through generated/batched base-schema migrations, the lack of a search match is not conclusive proof that the category table is unused or that the test table can safely be dropped. Do not drop either table or create client access until the source schema/baseline migration and full app/API usage are traced. For now, preserve both in their existing restricted state.
+
+The Preview migration history still ends at `20261215200339`; the approved QR privacy correction remains branch-only and is not deployed to Preview. This is a confirmed outstanding disclosure issue, not a resolved live-Preview finding.
+
+No database objects, policies, grants, Auth settings, keys, user records or financial records were changed during this review.
