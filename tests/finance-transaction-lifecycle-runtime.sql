@@ -354,6 +354,34 @@ INSERT INTO public.financial_approval_limits(
   'Synthetic USD approval limit',current_date,NULL,
   '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000003');
 
+-- Seed explicit synthetic delegation rows; the function correctly requires a real,
+-- active, in-scope delegation record rather than accepting a caller-supplied ID.
+INSERT INTO public.financial_delegations(
+  id,vdc_id,delegating_officer,delegated_officer,delegation_reason,
+  authority_reference,start_date,end_date,status,recorded_by,recorded_at,
+  delegated_permission,maximum_amount,currency
+) VALUES
+('90000000-0000-4000-8000-000000000001','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
+ 'Synthetic valid approval delegation','TEST-RESOLUTION-001',current_date,current_date+10,
+ 'active','20000000-0000-4000-8000-000000000003',now(),'approve_payments',500,'GMD'),
+('90000000-0000-4000-8000-000000000002','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000009',
+ 'Synthetic expired approval delegation','TEST-RESOLUTION-EXPIRED',current_date-10,current_date-1,
+ 'active','20000000-0000-4000-8000-000000000003',now(),'approve_payments',500,'GMD'),
+('90000000-0000-4000-8000-000000000003','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000009',
+ 'Synthetic revocation approval delegation','TEST-RESOLUTION-001',current_date,current_date+10,
+ 'active','20000000-0000-4000-8000-000000000003',now(),'approve_payments',500,'GMD'),
+('90000000-0000-4000-8000-000000000004','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000010',
+ 'Synthetic wrong-currency approval delegation','TEST-RESOLUTION-USD',current_date,current_date+10,
+ 'active','20000000-0000-4000-8000-000000000003',now(),'approve_payments',500,'USD'),
+('90000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000011',
+ 'Synthetic over-limit approval delegation','TEST-RESOLUTION-001',current_date,current_date+10,
+ 'active','20000000-0000-4000-8000-000000000003',now(),'approve_payments',100,'GMD');
+
 -- Transaction 2: delegated approval; a distinct eligible Treasurer now exists.
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
 INSERT INTO public.financial_transactions(
