@@ -378,7 +378,11 @@ INSERT INTO public.financial_delegations(
 ('90000000-0000-4000-8000-000000000005','10000000-0000-4000-8000-000000000001',
  '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000011',
  'Synthetic over-limit approval delegation','TEST-RESOLUTION-001',current_date,current_date+10,
- 'active','20000000-0000-4000-8000-000000000003',now(),'approve_payments',100,'GMD');
+ 'active','20000000-0000-4000-8000-000000000003',now(),'approve_payments',100,'GMD'),
+('90000000-0000-4000-8000-000000000006','10000000-0000-4000-8000-000000000001',
+ '20000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000008',
+ 'Synthetic valid rejection delegation','TEST-REJECTION-AUTHORITY-001',current_date,current_date+10,
+ 'active','20000000-0000-4000-8000-000000000003',now(),'reject_payments',NULL,'GMD');
 
 -- Transaction 2: delegated approval; a distinct eligible Treasurer now exists.
 SELECT set_config('request.jwt.claim.sub','20000000-0000-4000-8000-000000000001',true);
