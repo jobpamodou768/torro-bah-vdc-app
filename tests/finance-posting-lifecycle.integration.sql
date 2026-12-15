@@ -146,7 +146,12 @@ BEGIN
     RAISE EXCEPTION 'Duplicate posting unexpectedly succeeded';
   EXCEPTION WHEN OTHERS THEN
     IF SQLERRM = 'Duplicate posting unexpectedly succeeded' THEN RAISE; END IF;
-    IF SQLERRM NOT LIKE '%already has a posting record%' THEN RAISE; END IF;
+    -- The RPC checks the terminal status before checking the posting row;
+    -- either guard must reject a second posting after the first succeeded.
+    IF SQLERRM NOT LIKE '%Only approved transactions can be posted%'
+       AND SQLERRM NOT LIKE '%already has a posting record%' THEN
+      RAISE;
+    END IF;
   END;
 END
 $$;
