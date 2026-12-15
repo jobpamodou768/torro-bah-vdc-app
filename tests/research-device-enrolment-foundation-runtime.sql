@@ -11,6 +11,9 @@ declare
  v_role uuid:='b0000000-0000-4000-8000-000000000001';
  v_sg uuid:='1a000000-0000-4000-8000-000000000010';
  v_chair uuid:='12000000-0000-4000-8000-000000000012';
+ v_device_manager uuid:='1a000000-0000-4000-8000-000000000014';
+ v_manager_member uuid:='c0000000-0000-4000-8000-000000000014';
+ v_manager_role uuid:='b0000000-0000-4000-8000-000000000014';
  v_study uuid:='e2000000-0000-4000-8000-000000000001';
  v_auth uuid:='e2000000-0000-4000-8000-000000000002';
  v_instrument uuid:='e2000000-0000-4000-8000-000000000004';
@@ -53,18 +56,47 @@ declare
  v_sync_receipt jsonb;
  v_failed boolean;
 begin
+ -- Create a separate synthetic device-manager identity and role. This deliberately
+ -- avoids granting device-management permission to the Secretary General role.
+ insert into public.roles(id,role_code,is_active)
+ values(v_manager_role,'research_device_manager',true)
+ on conflict do nothing;
+ insert into auth.users(id) values(v_device_manager) on conflict do nothing;
+ insert into public.members(id,user_id,status,vdc_id)
+ values(v_manager_member,v_device_manager,'approved',v_vdc)
+ on conflict do nothing;
+ insert into public.user_accounts(id,member_id,account_status)
+ values(v_device_manager,v_manager_member,'active')
+ on conflict(id) do nothing;
+ insert into public.member_role_assignments(
+  id,member_id,role_id,vdc_id,is_active,start_date,end_date
+ ) values(
+  'd0000000-0000-4000-8000-000000000017',v_manager_member,v_manager_role,
+  v_vdc,true,current_date,null
+ ) on conflict do nothing;
+ insert into public.role_permissions(role_id,permission_id)
+ select v_manager_role,p.id from public.permissions p
+ where p.permission_code='manage_research_devices'
+ on conflict do nothing;
+
  insert into public.role_permissions(role_id,permission_id)
  select v_role,p.id from public.permissions p
  where p.permission_code='collect_research'
  on conflict do nothing;
 
- -- Synthetic VDC-approved device manager assignment for this test only.
- -- Production role_permissions remain unchanged until the VDC approves them.
- insert into public.role_permissions(role_id,permission_id)
- select 'b0000000-0000-4000-8000-000000000011',p.id
- from public.permissions p
- where p.permission_code='manage_research_devices'
- on conflict do nothing;
+ -- Secretary General retains assignment management but receives no device
+ -- management permission in this synthetic role matrix.
+ perform set_config('request.jwt.claim.role','authenticated',true);
+ perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ if public.has_vdc_permission('manage_research_devices',v_vdc)
+  or not public.has_vdc_permission('manage_research_enumerator_assignments',v_vdc) then
+  raise exception 'DEVICE_MANAGER_PERMISSION_LEAK_TO_SECRETARY_GENERAL';
+ end if;
+ perform set_config('request.jwt.claim.sub',v_device_manager::text,true);
+ if not public.has_vdc_permission('manage_research_devices',v_vdc)
+  or public.has_vdc_permission('collect_research',v_vdc) then
+  raise exception 'DEVICE_MANAGER_PERMISSION_SCOPE_INVALID';
+ end if;
 
  insert into public.research_studies(
   id,vdc_id,study_code,title,purpose,status,created_by
@@ -167,14 +199,25 @@ begin
  end;
  if not v_failed then raise exception 'DEVICE_ENROLMENT_RUNTIME_CHALLENGE_REPLAYED'; end if;
 
- -- Independent Secretary General approval is required; the device user cannot
- -- approve their own device, and the audit history records the separate actor.
+ -- The Secretary General has assignment-management permission only and
+ -- must not approve devices without the separate device-manager permission.
  perform set_config('request.jwt.claim.role','authenticated',true);
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
- v_result:=public.research_decide_device_registration(v_vdc,v_device,'approve','Synthetic approval');
+ v_failed:=false;
+ begin
+  perform public.research_decide_device_registration(v_vdc,v_device,'approve','Unauthorised SG attempt');
+ exception when others then
+  if sqlerrm='DEVICE_MANAGEMENT_NOT_AUTHORISED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed then raise exception 'DEVICE_ENROLMENT_RUNTIME_SECRETARY_GENERAL_GRANTED_DEVICE_ACCESS'; end if;
+
+ -- The separately assigned synthetic device manager may independently approve.
+ perform set_config('request.jwt.claim.sub',v_device_manager::text,true);
+ v_result:=public.research_decide_device_registration(v_vdc,v_device,'approve','Synthetic device-manager approval');
  if v_result<>v_device
   or (select status from public.research_device_registrations where id=v_device)<>'active'
-  or (select approved_by from public.research_device_registrations where id=v_device)<>v_sg then
+  or (select approved_by from public.research_device_registrations where id=v_device)<>v_device_manager then
   raise exception 'DEVICE_ENROLMENT_RUNTIME_INDEPENDENT_APPROVAL_FAILED';
  end if;
 
@@ -236,10 +279,21 @@ begin
  end;
  if not v_failed then raise exception 'DEVICE_KEY_ROTATION_SELF_APPROVAL_ALLOWED'; end if;
 
- -- An independent authorised manager may approve, but activation remains deferred.
+ -- Only the separate device manager may approve the successor key.
  perform set_config('request.jwt.claim.sub',v_sg::text,true);
+ v_failed:=false;
+ begin
+  perform public.research_decide_device_key_rotation(
+   v_vdc,v_device,v_rotation_version,'approve','Unauthorised SG key approval attempt'
+  );
+ exception when others then
+  if sqlerrm='DEVICE_MANAGEMENT_NOT_AUTHORISED' then v_failed:=true;
+  else raise; end if;
+ end;
+ if not v_failed then raise exception 'DEVICE_KEY_ROTATION_SECRETARY_GENERAL_GRANTED_DEVICE_ACCESS'; end if;
+ perform set_config('request.jwt.claim.sub',v_device_manager::text,true);
  v_result:=public.research_decide_device_key_rotation(
-  v_vdc,v_device,v_rotation_version,'approve','Synthetic independent approval'
+  v_vdc,v_device,v_rotation_version,'approve','Synthetic device-manager approval'
  );
  if v_result<>v_rotation_key_id
   or (select status from public.research_device_key_versions where id=v_rotation_key_id)<>'approved'
@@ -271,7 +325,94 @@ begin
   raise exception 'DEVICE_KEY_ROTATION_DUPLICATE_TRANSITION_ALLOWED';
  end if;
 
+ -- Store a synthetic receipt only; this table contains no respondent answers.
+ insert into public.research_device_sync_batches(
+  id,vdc_id,device_registration_id,user_id,assignment_id,study_id,
+  interview_id,batch_id,payload_sha256,saved_count,new_revision,receipt_data
+ ) values(
+  'e2000000-0000-4000-8000-000000000199',v_vdc,v_device,v_user,v_assignment,v_study,
+  'e2000000-0000-4000-8000-000000000198',
+  'e2000000-0000-4000-8000-000000000197',
+  extensions.digest(convert_to('synthetic-receipt-only','UTF8'),'sha256'),
+  1,1,'{"synthetic":true,"answers_stored":false}'::jsonb
+ );
+
 end;
 $test$;
 
+-- Exercise the actual RLS policies under the authenticated database role,
+-- rather than merely changing JWT claims while running as the postgres owner.
+set local role authenticated;
+select set_config('request.jwt.claim.sub','10000000-0000-4000-8000-000000000001',true);
+do $rls_owner$
+begin
+ if (select count(*) from public.research_device_registrations)<>1
+  or (select count(*) from public.research_device_sync_batches)<>1
+  or (select count(*) from public.research_device_events)=0 then
+  raise exception 'DEVICE_RLS_OWNER_SCOPE_FAILED';
+ end if;
+end;
+$rls_owner$;
+
+-- Secretary General may manage enumerator assignments but cannot inspect
+-- another user's device records or receipts without device-manager permission.
+select set_config('request.jwt.claim.sub','1a000000-0000-4000-8000-000000000010',true);
+do $rls_secretary$
+begin
+ if (select count(*) from public.research_device_registrations)<>0
+  or (select count(*) from public.research_device_events)<>0
+  or (select count(*) from public.research_device_sync_batches)<>0 then
+  raise exception 'DEVICE_RLS_SECRETARY_GENERAL_SCOPE_LEAK';
+ end if;
+end;
+$rls_secretary$;
+
+-- Device manager can read scoped device history/receipts but has no collection permission.
+select set_config('request.jwt.claim.sub','1a000000-0000-4000-8000-000000000014',true);
+do $rls_manager$
+begin
+ if (select count(*) from public.research_device_registrations)<>1
+  or (select count(*) from public.research_device_sync_batches)<>1
+  or (select count(*) from public.research_device_events)=0 then
+  raise exception 'DEVICE_RLS_MANAGER_SCOPE_FAILED';
+ end if;
+end;
+$rls_manager$;
+
+-- Auditor retains read-only VDC-scoped visibility.
+select set_config('request.jwt.claim.sub',(
+ select m.user_id::text from public.members m
+ join public.member_role_assignments a on a.member_id=m.id
+ join public.roles r on r.id=a.role_id
+ where r.role_code='auditor' and a.vdc_id='20000000-0000-4000-8000-000000000002'
+ limit 1
+),true);
+do $rls_auditor$
+begin
+ if (select count(*) from public.research_device_registrations)<>1
+  or (select count(*) from public.research_device_sync_batches)<>1
+  or (select count(*) from public.research_device_events)=0 then
+  raise exception 'DEVICE_RLS_AUDITOR_SCOPE_FAILED';
+ end if;
+end;
+$rls_auditor$;
+
+-- An officer from a different VDC cannot see the first VDC's device history.
+select set_config('request.jwt.claim.sub',(
+ select m.user_id::text from public.members m
+ join public.member_role_assignments a on a.member_id=m.id
+ where m.id='c0000000-0000-4000-8000-000000000008'
+ limit 1
+),true);
+do $rls_cross_vdc$
+begin
+ if (select count(*) from public.research_device_registrations)<>0
+  or (select count(*) from public.research_device_events)<>0
+  or (select count(*) from public.research_device_sync_batches)<>0 then
+  raise exception 'DEVICE_RLS_CROSS_VDC_ISOLATION_FAILED';
+ end if;
+end;
+$rls_cross_vdc$;
+
+reset role;
 rollback;
