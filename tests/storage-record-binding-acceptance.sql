@@ -22,7 +22,7 @@ begin
  if n<>1 then raise exception 'FAIL: only the linked same-VDC photo should be readable; got %',n; end if;
  -- A manager without view_members must still be able to upload a member photo.
  perform set_config('test.view_members','false',false);
- insert into storage.objects(bucket_id,name) values('vdc-member-photos','30000000-0000-0000-0000-000000000002/20000000-0000-0000-0000-000000000002/new.jpg');
+ insert into storage.objects(bucket_id,name) values('vdc-member-photos','30000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000002/new.jpg');
  begin
   insert into storage.objects(bucket_id,name) values('vdc-member-photos','30000000-0000-0000-0000-000000000001/90000000-0000-0000-0000-000000000099/forged.jpg');
   raise exception 'FAIL: object for unknown member was accepted';
