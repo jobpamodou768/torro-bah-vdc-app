@@ -1,0 +1,43 @@
+name: Public membership-card privacy regression
+
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/*membership_card_verification_payload.sql"
+      - "preview/app.js"
+      - "tests/public-membership-card-verification-*.sql"
+      - ".github/workflows/public-membership-card-privacy.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-public-qr-payload:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: torro_bah_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d torro_bah_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create synthetic schema and card fixture
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/public-membership-card-verification-fixture.sql
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/torro_bah_test
+      - name: Apply reduced public verification contract
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261215210000_reduce_public_membership_card_verification_payload.sql
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/torro_bah_test
+      - name: Assert public response excludes member identity
+        run: psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f tests/public-membership-card-verification-privacy.sql
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/torro_bah_test

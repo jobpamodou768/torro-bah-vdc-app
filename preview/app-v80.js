@@ -447,7 +447,7 @@ async function loadSignedInPhoto(photoPath) {
   try {
     const { data, error } = await supabaseClient.storage
       .from("vdc-member-photos")
-      .createSignedUrl(photoPath, 3600);
+      .createSignedUrl(photoPath, 300);
     if (error || !data?.signedUrl || request !== signedInPhotoRequest) return;
     const image = $("#signedInPhoto");
     const placeholder = $("#signedInPhotoPlaceholder");
@@ -719,7 +719,12 @@ async function loadOfficerVacancyNotifications(){
 async function loadOfficerPositionApplications(){
  const list=$("#officerPositionApplicationsList");
  if(!currentVdcId)return;
- const {data,error}=await supabaseClient.from("vdc_officer_position_applications").select("id,vacancy_id,applicant_member_id,applicant_user_id,motivation_statement,relevant_experience,qualifications,application_status,submitted_at,review_notes,members(full_name,membership_id),vdc_officer_vacancies(position_title)").eq("vdc_id",currentVdcId).order("submitted_at",{ascending:false});
+ let data,error;
+ if(canManageOfficerVacancies||canReviewOfficerApplications){
+  ({data,error}=await supabaseClient.from("vdc_officer_position_applications").select("id,vacancy_id,applicant_member_id,applicant_user_id,motivation_statement,relevant_experience,qualifications,application_status,submitted_at,review_notes,members(full_name,membership_id),vdc_officer_vacancies(position_title)").eq("vdc_id",currentVdcId).order("submitted_at",{ascending:false}));
+ }else{
+  ({data,error}=await supabaseClient.rpc("get_my_vdc_officer_application_status"));
+ }
  if(error){if(canManageOfficerVacancies||canReviewOfficerApplications)list.innerHTML='<p class="empty-state">Applications could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
  officerPositionApplications=data||[];
  if(canManageOfficerVacancies||canReviewOfficerApplications){
@@ -1236,19 +1241,19 @@ async function saveMemberProfile(event){
  }catch(error){$("#memberProfileMessage").textContent="Profile changes were not saved: "+(error?.message||String(error));finishAction(btn,"error","Profile not saved. "+(error?.message||String(error)));}
 }
 async function uploadMemberPhoto(event){
- event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;const file=$("#memberPhotoFile").files?.[0];if(!file){$("#memberProfileMessage").textContent="Choose a member photograph first.";return;}
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>5*1024*1024){$("#memberProfileMessage").textContent="Use JPG, PNG or WebP, maximum 5 MB.";return;}
- const member=membershipMembers.find(m=>m.id===selectedProfileMemberId);if(!member)return;const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg",path=currentVdcId+"/"+member.id+"/"+crypto.randomUUID()+"."+ext;
- if(!confirmActionReview("Upload member photograph",[["Member",member.full_name],["File",file.name],["File type",file.type],["File size",Math.round(file.size/1024)+" KB"],["Effect","The photograph will be linked to this member record"]]))return;
-  const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Uploading…"))return;
+ event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;
+ const file=$("#memberPhotoFile").files?.[0];if(!file){$("#memberProfileMessage").textContent="Choose a member photograph first.";return;}
+ const photoName=file.name.toLowerCase();if(![".jpg",".jpeg",".png",".webp"].some(ext=>photoName.endsWith(ext))||file.size<=0||file.size>5*1024*1024){$("#memberProfileMessage").textContent="Choose a JPG, PNG or WebP photograph, maximum 5 MB.";return;}
+ const member=membershipMembers.find(m=>m.id===selectedProfileMemberId);if(!member)return;
+ if(!confirmActionReview("Upload member photograph",[["Member",member.full_name],["File",file.name],["Declared type",file.type||"Not supplied"],["File size",Math.round(file.size/1024)+" KB"],["Effect","The server will validate and link this photograph to the member record"]]))return;
+ const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Validating and uploading…"))return;
  try{
-  const uploaded=await supabaseClient.storage.from("vdc-member-photos").upload(path,file,{upsert:false,contentType:file.type});
-  if(uploaded.error)throw uploaded.error;
-  const saved=await supabaseClient.from("members").update({photo_path:path,photo_uploaded_at:new Date().toISOString()}).eq("id",member.id).eq("vdc_id",currentVdcId);
-  if(saved.error){await supabaseClient.storage.from("vdc-member-photos").remove([path]);throw saved.error;}
-  if(member.photo_path)await supabaseClient.storage.from("vdc-member-photos").remove([member.photo_path]);
+  const payload=new FormData();payload.set("kind","member-photo");payload.set("vdc_id",currentVdcId);payload.set("member_id",member.id);payload.set("file",file,file.name);
+  const {data,error}=await supabaseClient.functions.invoke("vdc-file-ingestion",{body:payload,headers:{"x-upload-kind":"member-photo"}});
+  if(error||!data?.ok)throw new Error(data?.error||error?.message||"The server did not confirm the photograph upload.");
   $("#memberPhotoForm").reset();await loadMembershipMembers();await openMembershipProfile(member.id);
-  $("#memberProfileMessage").textContent="Photograph uploaded and linked to the member profile.";finishAction(btn,"success","Member photograph uploaded successfully.");
+  const message=data.cleanup_pending?"Photograph linked. Cleanup of the previous photograph needs follow-up.":"Photograph validated, uploaded and linked successfully.";
+  $("#memberProfileMessage").textContent=message;finishAction(btn,"success",message);
  }catch(error){const message=error?.message||"Unexpected upload error.";$("#memberProfileMessage").textContent="Photograph upload failed: "+message;finishAction(btn,"error","Photograph upload failed. "+message);}
 }
 
@@ -2773,6 +2778,7 @@ function resetOfficerReportForm(){
  $("#cancelOfficerReportEditBtn").hidden=true;
  $("#saveOfficerReportDraftBtn").hidden=false;
  $("#saveOfficerReportDraftBtn").textContent="Save draft";
+ $("#reportConfidentiality").disabled=false;
 }
 function reportFormPayload(){
  const start=$("#reportPeriodStart").value,end=$("#reportPeriodEnd").value;
@@ -2814,8 +2820,7 @@ async function saveOfficerReport(){
   if(reportId){
    const update={report_title:payload.report_title,report_type:payload.report_type,
     reporting_period_type:payload.reporting_period_type,period_start:payload.period_start,
-    period_end:payload.period_end,confidentiality:payload.confidentiality,report_data:payload.report_data,
-    updated_at:new Date().toISOString()};
+    period_end:payload.period_end,report_data:payload.report_data};
    const {error}=await supabaseClient.from("vdc_officer_reports").update(update)
     .eq("id",reportId).eq("created_by",currentUser.id);
    if(error)throw error;
@@ -2925,7 +2930,8 @@ function editOfficerReport(id){
  editingOfficerReportId=r.id;editingOfficerReportStatus=r.status;
  $("#reportTitle").value=r.report_title;$("#reportOfficerRole").value=r.created_role_code;populateReportTypeOptions();
  $("#reportType").value=r.report_type;$("#reportPeriodType").value=r.reporting_period_type;
- $("#reportConfidentiality").value=r.confidentiality;$("#reportPeriodStart").value=r.period_start;$("#reportPeriodEnd").value=r.period_end;
+ $("#reportConfidentiality").value=r.confidentiality;$("#reportConfidentiality").disabled=true;
+ $("#reportPeriodStart").value=r.period_start;$("#reportPeriodEnd").value=r.period_end;
  $("#reportSummary").value=d.summary||"";$("#reportActivities").value=d.activities||"";
  $("#reportOutcomes").value=d.outcomes||"";$("#reportChallenges").value=d.challenges||"";
  $("#reportNextSteps").value=d.next_steps||"";$("#reportEvidence").value=d.supporting_references||"";
@@ -3932,41 +3938,30 @@ $("#vdcDocumentUploadForm")?.addEventListener("submit",async event=>{
  const description=$("#vdcDocumentDescription").value.trim();
  const documentDate=$("#vdcDocumentDate").value||null;
  const file=$("#vdcDocumentFile").files?.[0];
- const allowed=["application/pdf","image/jpeg","image/png","application/msword","application/vnd.openxmlformats-officedocument.wordprocessingml.document","application/vnd.ms-excel","application/vnd.openxmlformats-officedocument.spreadsheetml.sheet","text/plain"];
- if(!documentsCanManage||!currentVdcId||!currentUser){toast("Only the Secretary General can upload and register institutional documents.","error");return;}
+ const supportedExtensions=[".pdf",".jpg",".jpeg",".png",".txt"];
+ if(!documentsCanManage||!currentVdcId||!currentUser){toast("Only an authorised document manager can upload institutional documents.","error");return;}
  if(!title||title.length<3||title.length>200){toast("Enter a document title between 3 and 200 characters.","error");return;}
  if(!file){toast("Choose a document file to upload.","error");return;}
- if(!allowed.includes(file.type)){toast("This file type is not supported. Use PDF, JPG, PNG, Word, Excel or TXT.","error");return;}
+ const lowerName=file.name.toLowerCase();
+ if(!supportedExtensions.some(ext=>lowerName.endsWith(ext))){toast("For now, use PDF, JPG, PNG or TXT. Word and Excel files remain disabled until safe server-side parsing is added.","error");return;}
  if(file.size<=0||file.size>15728640){toast("The file must be smaller than or equal to 15 MB.","error");return;}
- if(!confirmActionReview("Upload VDC document",[["Title",title],["Category",documentCategoryLabel(category)],["File",file.name],["Size",formatDocumentSize(file.size)],["Document date",documentDate||"Not supplied"],["Effect","A private, read-only original will be added to the VDC document register."]]))return;
- if(!beginAction(button,"Uploading document…"))return;
- $("#vdcDocumentUploadMessage").textContent="Uploading the original file to private VDC storage...";
- let storagePath=null;
+ if(!confirmActionReview("Upload VDC document",[["Title",title],["Category",documentCategoryLabel(category)],["File",file.name],["Size",formatDocumentSize(file.size)],["Document date",documentDate||"Not supplied"],["Effect","The server will validate the file and add it to the private VDC document register."]]))return;
+ if(!beginAction(button,"Validating and uploading document…"))return;
+ $("#vdcDocumentUploadMessage").textContent="Sending the file for server-side validation and secure registration...";
  try{
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]+/g,"_").slice(-100)||"document";
-  const unique=(window.crypto?.randomUUID?window.crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2));
-  storagePath=currentVdcId+"/"+category+"/"+currentUser.id+"/"+unique+"-"+safeName;
-  const uploaded=await supabaseClient.storage.from("vdc-documents").upload(storagePath,file,{upsert:false,contentType:file.type});
-  if(uploaded.error)throw uploaded.error;
-  const {error}=await supabaseClient.from("vdc_documents").insert({
-   vdc_id:currentVdcId,document_title:title,document_category:category,
-   original_file_name:file.name,storage_path:storagePath,mime_type:file.type,
-   file_size_bytes:file.size,description:description||null,document_date:documentDate,
-   uploaded_by:currentUser.id
-  });
-  if(error){
-   await supabaseClient.storage.from("vdc-documents").remove([storagePath]);
-   storagePath=null;
-   throw error;
-  }
+  const payload=new FormData();payload.set("kind","document");payload.set("vdc_id",currentVdcId);payload.set("document_title",title);payload.set("document_category",category);payload.set("description",description);if(documentDate)payload.set("document_date",documentDate);payload.set("file",file,file.name);
+  const {data,error}=await supabaseClient.functions.invoke("vdc-file-ingestion",{body:payload,headers:{"x-upload-kind":"document"}});
+  if(error||!data?.ok)throw new Error(data?.error||error?.message||"The server did not confirm document registration.");
   form.reset();
-  $("#vdcDocumentUploadMessage").textContent="Document uploaded and registered successfully.";
+  const message=data.cleanup_pending?"Document registered, but an object-cleanup follow-up is pending.":"Document validated, uploaded and registered successfully.";
+  $("#vdcDocumentUploadMessage").textContent=message;
   await loadVdcDocuments();
-  finishAction(button,"success","Document uploaded and registered successfully.",{finalLabel:"Uploaded ✓"});
-  showActionFeedback("The document has been added to the private VDC register.","success");
+  finishAction(button,"success",message,{finalLabel:"Uploaded ✓"});
+  showActionFeedback(message,"success");
   setDocumentsSubpage("register");
  }catch(error){
-  $("#vdcDocumentUploadMessage").textContent="Upload failed: "+(error?.message||String(error));
-  finishAction(button,"error","Document was not registered. "+(error?.message||String(error)),{finalLabel:"Try again"});
+  const message=error?.message||String(error);
+  $("#vdcDocumentUploadMessage").textContent="Upload failed: "+message;
+  finishAction(button,"error","Document was not confirmed as registered. "+message,{finalLabel:"Try again"});
  }
 });

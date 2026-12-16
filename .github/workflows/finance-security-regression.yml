@@ -1,0 +1,248 @@
+name: Finance security regression tests
+
+on:
+  push:
+    branches:
+      - "security/lock-member-role-assignment-writes"
+      - "finance/runtime-verification-mainline"
+      - "main"
+    paths:
+      - "tests/finance-member-identity-binding-runtime.sql"
+      - "tests/financial-debt-write-guard-runtime.sql"
+      - "tests/legacy-financial-approval-separation-runtime.sql"
+      - "tests/assistant-treasurer-posting-fallback-runtime.sql"
+      - "tests/officer-report-protection-fixture.sql"
+      - "tests/officer-report-protection-structural-acceptance.sql"
+      - "tests/officer-report-protection-runtime.sql"
+      - "tests/officer-report-protection-runtime.sh"
+      - "preview/app-v80.js"
+      - "preview/index.html"
+      - "supabase/migrations/20261216100000_protect_vdc_officer_report_workflow_fields.sql"
+      - "supabase/migrations/20261216130000_require_active_vdc_membership_for_identity_reads.sql"
+      - "tests/account-lifecycle-identity-read-fixture.sql"
+      - "tests/account-lifecycle-identity-read-policy-acceptance.sql"
+      - "tests/account-lifecycle-identity-read-runtime.sh"
+      - "supabase/migrations/20261216160000_require_active_access_for_personal_vdc_history.sql"
+      - "tests/personal-vdc-history-policy-fixture.sql"
+      - "tests/personal-vdc-history-policy-acceptance.sql"
+      - "tests/personal-vdc-history-policy-runtime.sh"
+      - "supabase/migrations/20261216180000_isolate_officer_application_reviewer_notes.sql"
+      - "tests/officer-application-status-fixture.sql"
+      - "tests/officer-application-status-acceptance.sql"
+      - "tests/officer-application-status-runtime.sh"
+      - "supabase/migrations/20261216190000_bind_storage_objects_to_vdc_records.sql"
+      - "tests/storage-record-binding-fixture.sql"
+      - "tests/storage-record-binding-acceptance.sql"
+      - "tests/storage-record-binding-runtime.sh"
+      - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
+      - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
+      - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - ".github/workflows/finance-security-regression.yml"
+      - "supabase/migrations/20261216200000_enforce_canonical_document_storage_upload_paths.sql"
+      - "tests/document-storage-path-acceptance.sql"
+      - "tests/storage-signed-url-ttl-check.sh"
+  pull_request:
+    branches:
+      - "main"
+    paths:
+      - "tests/finance-member-identity-binding-runtime.sql"
+      - "tests/financial-debt-write-guard-runtime.sql"
+      - "tests/legacy-financial-approval-separation-runtime.sql"
+      - "tests/assistant-treasurer-posting-fallback-runtime.sql"
+      - "tests/officer-report-protection-fixture.sql"
+      - "tests/officer-report-protection-structural-acceptance.sql"
+      - "tests/officer-report-protection-runtime.sql"
+      - "tests/officer-report-protection-runtime.sh"
+      - "preview/app-v80.js"
+      - "preview/index.html"
+      - "supabase/migrations/20261216100000_protect_vdc_officer_report_workflow_fields.sql"
+      - "supabase/migrations/20261216130000_require_active_vdc_membership_for_identity_reads.sql"
+      - "tests/account-lifecycle-identity-read-fixture.sql"
+      - "tests/account-lifecycle-identity-read-policy-acceptance.sql"
+      - "tests/account-lifecycle-identity-read-runtime.sh"
+      - "supabase/migrations/20261216160000_require_active_access_for_personal_vdc_history.sql"
+      - "tests/personal-vdc-history-policy-fixture.sql"
+      - "tests/personal-vdc-history-policy-acceptance.sql"
+      - "tests/personal-vdc-history-policy-runtime.sh"
+      - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
+      - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
+      - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - "supabase/migrations/20261216190000_bind_storage_objects_to_vdc_records.sql"
+      - "tests/storage-record-binding-fixture.sql"
+      - "tests/storage-record-binding-acceptance.sql"
+      - "tests/storage-record-binding-runtime.sh"
+      - ".github/workflows/finance-security-regression.yml"
+      - "supabase/migrations/20261216200000_enforce_canonical_document_storage_upload_paths.sql"
+      - "tests/document-storage-path-acceptance.sql"
+      - "tests/storage-signed-url-ttl-check.sh"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  finance-regression:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: member-identity-binding
+            test: tests/finance-member-identity-binding-runtime.sql
+          - name: legacy-approval-separation
+            test: tests/legacy-financial-approval-separation-runtime.sql
+          - name: financial-debt-write-guard
+            test: tests/financial-debt-write-guard-runtime.sql
+          - name: assistant-treasurer-posting-fallback
+            test: tests/assistant-treasurer-posting-fallback-runtime.sql
+    name: ${{ matrix.name }}
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: finance_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d finance_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated finance regression test
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h postgres -U postgres -d finance_security_test -v ON_ERROR_STOP=1 -f "${{ matrix.test }}"
+
+  officer-report-protection:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: officer_report_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d officer_report_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run disposable officer-report protection regression
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/officer-report-protection-runtime.sh
+
+  account-lifecycle-identity-reads:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: account_lifecycle_policy_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d account_lifecycle_policy_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run account lifecycle identity-read policy regression
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/account-lifecycle-identity-read-runtime.sh
+
+  personal-vdc-history-access:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: personal_history_policy_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d personal_history_policy_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run personal VDC history access regression
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/personal-vdc-history-policy-runtime.sh
+
+  officer-application-status-privacy:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: officer_application_status_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d officer_application_status_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run officer application status privacy regression
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/officer-application-status-runtime.sh
+
+  storage-record-binding:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: storage_record_binding_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d storage_record_binding_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run VDC storage record binding regression
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/storage-record-binding-runtime.sh
+      - name: Enforce short signed URL lifetime
+        run: bash tests/storage-signed-url-ttl-check.sh

@@ -2,6 +2,19 @@ name: Export Preview schema-only baseline
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - finance/runtime-verification-mainline
+      - main
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/preview-schema-dump.yml"
+      - "tests/finance-preview-schema-contract.sh"
+      - "tests/finance-runtime-bootstrap.sql"
+      - "tests/finance-preview-schema-restore-smoke.sh"
+      - "tests/finance-transaction-lifecycle-runtime.sql"
+      - "tests/finance-posting-lifecycle.integration.sql"
+      - "tests/finance-posting-concurrency-runtime.sh"
 
 permissions:
   contents: read
@@ -9,14 +22,24 @@ permissions:
 jobs:
   export-schema:
     runs-on: ubuntu-latest
+    container:
+      image: postgres:17
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: finance_schema_smoke
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d finance_schema_smoke"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
-
-      - name: Install PostgreSQL client
-        run: |
-          sudo apt-get update
-          sudo apt-get install --yes postgresql-client
 
       - name: Export schema-only DDL
         env:
@@ -37,7 +60,7 @@ jobs:
           name: torro-bah-preview-schema-only
           path: preview-schema.sql
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
 
 
       # This filtered export is the application-schema audit/rebuild candidate.
@@ -52,10 +75,20 @@ jobs:
           echo "::add-mask::${SUPABASE_DB_URL}"
           pg_dump --dbname="${SUPABASE_DB_URL}" --schema-only --no-owner --schema=public --schema=private --schema=extensions --format=plain --file=preview-application-schema.sql
 
+      - name: Run finance Preview schema contract checks
+        run: bash tests/finance-preview-schema-contract.sh preview-schema.sql preview-application-schema.sql
+
+      - name: Restore application schema into disposable PostgreSQL 17
+        env:
+          PGPASSWORD: postgres
+          PGHOST: postgres
+          PGDATABASE: finance_schema_smoke
+        run: bash tests/finance-preview-schema-restore-smoke.sh preview-application-schema.sql
+
       - name: Upload application-schema audit artifact
         uses: actions/upload-artifact@v4
         with:
           name: torro-bah-preview-application-schema
           path: preview-application-schema.sql
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 90
