@@ -187,3 +187,25 @@ PR-branch migration `20261216190000_bind_storage_objects_to_vdc_records.sql` add
 Disposable PostgreSQL 17 fixture, acceptance test and workflow job were added. Finance security workflow #49763983989 was queued at the last check with nine jobs, including `storage-record-binding`; Batch 19 is **implemented but not yet CI-certified**.
 
 Evidence boundary: this does not prove hosted Supabase Storage/PostgREST behavior, signed-URL expiry, object-byte MIME validation or full production compatibility. No Preview migration, object mutation, permission change or deployment was performed.
+
+
+## Batch 19 verification update
+
+The first Batch 19 CI attempt exposed a test-fixture privilege omission: the synthetic `authenticated` role lacked `USAGE` on the fixture's `storage` schema. The production migration was not the source of that failure. The fixture was corrected, and workflow #49764518727 passed all nine jobs, including `storage-record-binding`. Batch 19 is CI-certified in the disposable PostgreSQL 17 environment. Hosted Supabase Storage/PostgREST acceptance remains outstanding.
+
+## Batch 20 — Canonical document upload path enforcement (2026-12-16)
+
+Read-only policy review found that the document Storage INSERT policy accepted three or more folder segments, whereas the metadata record path convention is exactly four segments: VDC ID, document category, uploader UUID, filename. The metadata CHECK added in Batch 19 prevented mismatched metadata registration, but a permitted user could still create an unregistered orphan object under a non-canonical path.
+
+PR-branch migration `20261216200000_enforce_canonical_document_storage_upload_paths.sql` now requires:
+- exactly three folder segments and one filename;
+- a category present in the existing `vdc_documents` category constraint;
+- uploader segment equal to `auth.uid()`;
+- non-empty/non-dot filename;
+- the same VDC-scoped document/finance permission split as the existing policy.
+
+The unregistered-object delete policy is also restricted to canonical paths and the authenticated uploader; it still cannot delete a registered metadata-linked object. The existing document SELECT policy continues to require a matching metadata row, matching VDC folder, and the relevant document/finance/member access condition.
+
+Disposable acceptance tests cover valid canonical uploads, wrong uploader, unknown category and extra path segment. The expanded workflow is pending CI at the time of this update.
+
+No Preview migration or object mutation was performed. Private bucket settings remain unchanged: documents 15 MiB with the configured document MIME allowlist; member photos 5 MiB with JPEG/PNG/WebP. These MIME allowlists and size caps do not prove the bytes of an uploaded file match its claimed MIME type; server-side content inspection remains a separate future control.
