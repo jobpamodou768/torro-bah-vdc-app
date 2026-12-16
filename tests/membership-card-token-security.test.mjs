@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const migration = await readFile(new URL("../docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql", import.meta.url), "utf8");
 const client = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
+const entrypoint = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
 
 test("new membership QR tokens are random, hashed, and never persisted in plaintext", () => {
   assert.match(migration, /extensions\.gen_random_bytes\(32\)/);
@@ -36,4 +37,8 @@ test("Preview client treats QR generation failure as partial issuance, not a pri
   assert.match(client, /let qrReady=false/);
   assert.match(client, /#printMembershipCardBtn"\)\.hidden=!qrReady/);
   assert.match(client, /The raw token is not stored and cannot be recovered/);
+});
+
+test("Preview entrypoint cache-busts the updated membership-card client", () => {
+  assert.match(entrypoint, /app-v80\\.js\\?v=132/);
 });
