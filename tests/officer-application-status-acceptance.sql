@@ -8,9 +8,9 @@ begin
  if n<>0 then raise exception 'FAIL: applicant can read base application row'; end if;
  select count(*) into n from public.get_my_vdc_officer_application_status();
  if n<>1 then raise exception 'FAIL: active applicant status RPC should return exactly one own application'; end if;
- select string_agg(column_name,',') into cols
- from information_schema.columns
- where table_schema='public' and table_name='get_my_vdc_officer_application_status';
+ select array_to_string(proargnames,',') into cols
+ from pg_proc
+ where oid='public.get_my_vdc_officer_application_status()'::regprocedure;
  if cols ilike '%review_notes%' then raise exception 'FAIL: reviewer notes exposed by status RPC'; end if;
 end;
 $test$;
