@@ -218,7 +218,8 @@ export async function validateVdcFile(
     const parsed = plainText(bytes);
     detected = { mimeType: "text/plain", extension: "txt", ...parsed, sha256: "" };
   }
-  const digest = await crypto.subtle.digest("SHA-256", detected.bytes);
+  const digestInput = new Uint8Array(detected.bytes);
+  const digest = await crypto.subtle.digest("SHA-256", digestInput.buffer as ArrayBuffer);
   detected.sha256 = Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
   return detected;
 }
