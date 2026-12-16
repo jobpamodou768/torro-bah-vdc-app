@@ -37,6 +37,10 @@ on:
       - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - "supabase/migrations/20261216190000_bind_storage_objects_to_vdc_records.sql"
+      - "tests/storage-record-binding-fixture.sql"
+      - "tests/storage-record-binding-acceptance.sql"
+      - "tests/storage-record-binding-runtime.sh"
       - ".github/workflows/finance-security-regression.yml"
   pull_request:
     branches:
@@ -209,3 +213,28 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: bash tests/officer-application-status-runtime.sh
+
+  storage-record-binding:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: storage_record_binding_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d storage_record_binding_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run VDC storage record binding regression
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/storage-record-binding-runtime.sh
