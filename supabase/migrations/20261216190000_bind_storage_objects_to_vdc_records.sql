@@ -2,33 +2,55 @@
 
 -- Check member identity through a narrow helper so a VDC manager with
 -- manage_members but without view_members can still manage photo objects.
-create or replace function private.member_photo_object_allowed(
-  p_member_id uuid,
-  p_vdc_id uuid,
+-- Text path segments are parsed safely so legacy malformed objects cannot
+-- break a Storage list/read query through an invalid UUID cast.
+drop function if exists private.member_photo_object_allowed(uuid,uuid,text,text,boolean);
+create function private.member_photo_object_allowed(
+  p_member_id_text text,
+  p_vdc_id_text text,
   p_object_path text,
   p_required_permission text,
   p_require_current_link boolean
 )
 returns boolean
-language sql
+language plpgsql
 stable
 security definer
 set search_path = ''
 as $function$
-  select auth.uid() is not null
-    and p_required_permission in ('manage_members', 'view_members')
-    and public.has_vdc_permission(p_required_permission, p_vdc_id)
-    and exists (
-      select 1
-      from public.members m
-      where m.id = p_member_id
-        and m.vdc_id = p_vdc_id
-        and (not p_require_current_link or m.photo_path = p_object_path)
-    );
+declare
+  v_member_id uuid;
+  v_vdc_id uuid;
+begin
+  if auth.uid() is null
+     or p_required_permission not in ('manage_members', 'view_members') then
+    return false;
+  end if;
+
+  begin
+    v_member_id := p_member_id_text::uuid;
+    v_vdc_id := p_vdc_id_text::uuid;
+  exception
+    when invalid_text_representation then
+      return false;
+  end;
+
+  if not public.has_vdc_permission(p_required_permission, v_vdc_id) then
+    return false;
+  end if;
+
+  return exists (
+    select 1
+    from public.members m
+    where m.id = v_member_id
+      and m.vdc_id = v_vdc_id
+      and (not p_require_current_link or m.photo_path = p_object_path)
+  );
+end;
 $function$;
 
-revoke all on function private.member_photo_object_allowed(uuid,uuid,text,text,boolean) from public, anon;
-grant execute on function private.member_photo_object_allowed(uuid,uuid,text,text,boolean) to authenticated;
+revoke all on function private.member_photo_object_allowed(text,text,text,text,boolean) from public, anon;
+grant execute on function private.member_photo_object_allowed(text,text,text,text,boolean) to authenticated;
 
 alter table public.vdc_documents
   add constraint vdc_documents_storage_identity_path_check
@@ -48,8 +70,8 @@ for insert to authenticated with check (
   bucket_id = 'vdc-member-photos'
   and array_length(storage.foldername(name), 1) = 2
   and private.member_photo_object_allowed(
-    ((storage.foldername(name))[2])::uuid,
-    ((storage.foldername(name))[1])::uuid,
+    (storage.foldername(name))[2],
+    (storage.foldername(name))[1],
     name,
     'manage_members',
     false
@@ -63,8 +85,8 @@ using (
   bucket_id = 'vdc-member-photos'
   and array_length(storage.foldername(name), 1) = 2
   and private.member_photo_object_allowed(
-    ((storage.foldername(name))[2])::uuid,
-    ((storage.foldername(name))[1])::uuid,
+    (storage.foldername(name))[2],
+    (storage.foldername(name))[1],
     name,
     'manage_members',
     false
@@ -74,8 +96,8 @@ with check (
   bucket_id = 'vdc-member-photos'
   and array_length(storage.foldername(name), 1) = 2
   and private.member_photo_object_allowed(
-    ((storage.foldername(name))[2])::uuid,
-    ((storage.foldername(name))[1])::uuid,
+    (storage.foldername(name))[2],
+    (storage.foldername(name))[1],
     name,
     'manage_members',
     false
@@ -88,8 +110,8 @@ for delete to authenticated using (
   bucket_id = 'vdc-member-photos'
   and array_length(storage.foldername(name), 1) = 2
   and private.member_photo_object_allowed(
-    ((storage.foldername(name))[2])::uuid,
-    ((storage.foldername(name))[1])::uuid,
+    (storage.foldername(name))[2],
+    (storage.foldername(name))[1],
     name,
     'manage_members',
     false
@@ -102,8 +124,8 @@ for select to authenticated using (
   bucket_id = 'vdc-member-photos'
   and array_length(storage.foldername(name), 1) = 2
   and private.member_photo_object_allowed(
-    ((storage.foldername(name))[2])::uuid,
-    ((storage.foldername(name))[1])::uuid,
+    (storage.foldername(name))[2],
+    (storage.foldername(name))[1],
     name,
     'view_members',
     true
