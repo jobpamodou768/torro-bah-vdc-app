@@ -13,7 +13,7 @@ This note records read-only observations from the connected Main NEXUS and Previ
 
 The migration ledgers are materially different. They must remain separate; do not copy, backfill, or mark migrations applied across projects merely to make the version lists look alike.
 
-A successful Preview schema-only/application-schema export exists from workflow run `49658955432` (15 December 2026). The application-schema artifact was downloaded and inspected. A matching complete Main schema-only export has not yet been obtained in this work session, so the repository cannot yet be declared a verified mirror of both hosted projects.
+A successful current Preview full schema-only export was produced by workflow run `49825256663` on 16 December 2026 (artifact `torro-bah-preview-schema-only-current`, 136,552 bytes; seven-day private artifact retention). It was downloaded and inspected; the SQL dump contains the hosted schema DDL, including functions, triggers, RLS policies and grants. The earlier Preview application-schema export from run `49658955432` remains available as a historical comparison point. The same workflow's Main export job correctly stopped because repository Actions secret `SUPABASE_MAIN_DB_URL` is not configured; no connection string was exposed. Main is still accessible for read-only catalog queries through the connected Supabase integration, so an initial live catalog inventory was also captured.
 
 ## Membership-card QR findings
 
@@ -28,6 +28,8 @@ Read-only live catalog inspection confirms:
 - `public.financial_approval_limits` has RLS enabled and currently contains zero rows. Both `recorded_by` and `approved_by` are already NOT NULL. The proposed distinct-officer check therefore has no existing rows to reject or rewrite; this is a read-only preflight, not a migration application.
 
 The Main validity-only verifier proposal in this branch is therefore a real privacy reduction. Its timestamp `20261216120000` follows the current Main ledger version `20261216111053`, subject to the complete migration-chain and deployment checks.
+
+A read-only Main catalog inventory confirms 33 public tables, all 33 with RLS enabled; 40 application functions across `public`/`private`; 64 policies; 34 non-internal triggers; and 5 installed extensions. This catalog inventory is useful evidence but is not a substitute for the full `pg_dump` artifact or complete function-definition/ACL comparison.
 
 ### Preview
 
@@ -69,7 +71,7 @@ The Main verifier proposal `20261216120000` is later than the current Main head.
 
 ## Remaining baseline work
 
-1. Obtain a schema-only export of Main NEXUS using a separately configured Main database connection secret; retain the export as a short-lived private workflow artifact, not a public repository file.
+1. Obtain the full Main NEXUS schema-only export. The automated workflow is committed and runs successfully for Preview; the Main job requires the missing repository Actions secret `SUPABASE_MAIN_DB_URL` containing the Main direct database connection string. Retain the export as a short-lived private workflow artifact, not a public repository file. In parallel, continue using the connected Supabase catalog interface for read-only Main metadata checks.
 2. Reconcile Main and Preview independently: migration ledger, table/column definitions, constraints, indexes, functions and signatures, triggers, RLS policies, grants, default privileges, extensions and storage policies.
 3. Compare the exported live definitions with the corresponding repository migration chain and identify out-of-band changes, missing files and duplicate/renamed versions.
 4. Correct the Main approval-limit migration version only after the canonical Main chain is established.
