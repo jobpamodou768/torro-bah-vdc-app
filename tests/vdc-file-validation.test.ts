@@ -23,6 +23,16 @@ function minimalPng(): Uint8Array {
   const idat = new Uint8Array([1,2,3,4]);
   return new Uint8Array([...signature, ...chunk("IHDR", ihdr), ...chunk("IDAT", idat), ...chunk("IEND", new Uint8Array())]);
 }
+function animatedWebp(): Uint8Array {
+  const bytes = new Uint8Array(30);
+  bytes.set(new TextEncoder().encode("RIFF"), 0);
+  new DataView(bytes.buffer).setUint32(4, 22, true);
+  bytes.set(new TextEncoder().encode("WEBP"), 8);
+  bytes.set(new TextEncoder().encode("VP8X"), 12);
+  new DataView(bytes.buffer).setUint32(16, 10, true);
+  bytes[20] = 0x02; // animation flag
+  return bytes;
+}
 function minimalJpeg(): Uint8Array {
   return new Uint8Array([
     0xff,0xd8,
@@ -127,4 +137,12 @@ Deno.test("basic PDF header and EOF pass the preflight screen without claiming m
   if (result.mimeType !== "application/pdf" || result.validationLevel !== "pdf-signature-and-active-token-screen-only") {
     throw new Error("PDF preflight result mismatch");
   }
+});
+
+Deno.test("animated WebP is rejected before Storage upload", async () => {
+  await new Promise<void>((resolve, reject) => {
+    validateVdcFile(animatedWebp(), "member-photo", "animated.webp")
+      .then(() => reject(new Error("accepted animated WebP")))
+      .catch(() => resolve());
+  });
 });
