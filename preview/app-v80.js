@@ -2773,6 +2773,7 @@ function resetOfficerReportForm(){
  $("#cancelOfficerReportEditBtn").hidden=true;
  $("#saveOfficerReportDraftBtn").hidden=false;
  $("#saveOfficerReportDraftBtn").textContent="Save draft";
+ $("#reportConfidentiality").disabled=false;
 }
 function reportFormPayload(){
  const start=$("#reportPeriodStart").value,end=$("#reportPeriodEnd").value;
