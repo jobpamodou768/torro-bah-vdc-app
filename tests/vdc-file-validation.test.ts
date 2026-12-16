@@ -1,4 +1,4 @@
-import { validateVdcFile } from "../supabase/functions/_shared/vdc-file-validation.ts";
+import { readBoundedRequestBody, validateVdcFile } from "../supabase/functions/_shared/vdc-file-validation.ts";
 
 function crc32(bytes: Uint8Array): number {
   let crc = 0xffffffff;
@@ -84,4 +84,47 @@ Deno.test("Office documents fail closed until a ZIP/OOXML parser is approved", a
   await new Promise<void>((resolve, reject) => {
     validateVdcFile(fakeOffice, "document", "file.docx").then(() => reject(new Error("accepted unparsed Office file"))).catch(() => resolve());
   });
+});
+
+Deno.test("streaming request reader accepts chunked bodies within the byte limit", async () => {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1,2]));
+      controller.enqueue(new Uint8Array([3,4]));
+      controller.close();
+    },
+  });
+  const req = new Request("https://example.test/upload", { method: "POST", body, duplex: "half" } as RequestInit);
+  const bytes = await readBoundedRequestBody(req, 4);
+  if (bytes.length !== 4 || bytes[3] !== 4) throw new Error("bounded stream read mismatch");
+});
+Deno.test("streaming request reader rejects chunked bodies that exceed the limit", async () => {
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array([1,2,3]));
+      controller.enqueue(new Uint8Array([4,5,6]));
+      controller.close();
+    },
+  });
+  const req = new Request("https://example.test/upload", { method: "POST", body, duplex: "half" } as RequestInit);
+  await new Promise<void>((resolve, reject) => {
+    readBoundedRequestBody(req, 5).then(() => reject(new Error("accepted oversized chunked body"))).catch(() => resolve());
+  });
+});
+Deno.test("streaming request reader rejects oversized declared content length", async () => {
+  const req = new Request("https://example.test/upload", {
+    method: "POST",
+    headers: { "content-length": "100" },
+    body: new Uint8Array([1]),
+  });
+  await new Promise<void>((resolve, reject) => {
+    readBoundedRequestBody(req, 5).then(() => reject(new Error("accepted oversized declared body"))).catch(() => resolve());
+  });
+});
+Deno.test("basic PDF header and EOF pass the preflight screen without claiming malware clearance", async () => {
+  const bytes = new TextEncoder().encode("%PDF-1.7\\n1 0 obj << /Type /Catalog >> endobj\\n%%EOF");
+  const result = await validateVdcFile(bytes, "document", "minutes.pdf");
+  if (result.mimeType !== "application/pdf" || result.validationLevel !== "pdf-signature-and-active-token-screen-only") {
+    throw new Error("PDF preflight result mismatch");
+  }
 });
