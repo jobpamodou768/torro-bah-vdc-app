@@ -35,3 +35,8 @@ The initial test failure was caused by the disposable fixture missing `USAGE` on
 ## Batch 20 — document object upload path
 
 A further review found that the existing document upload policy allowed three-or-more folder segments. Added migration `20261216200000_enforce_canonical_document_storage_upload_paths.sql` to enforce exactly three folder segments plus a filename, an allowed document category, and uploader identity matching `auth.uid()`. It preserves existing VDC document/finance permission logic and restricts orphan-object deletion to canonical paths owned by the authenticated uploader. The expanded Storage workflow now also tests malformed paths. Batch 20 awaits CI.
+
+
+## Batch 21 — Signed URL lifetime
+
+Reduced the one 3,600-second member-photo signed URL in `preview/app-v80.js` to 300 seconds and bumped the preview asset cache query to `v=133`. All current signed URL TTLs are 300–600 seconds. Added `tests/storage-signed-url-ttl-check.sh` to the Storage workflow. CI is pending. Existing issued signed URLs still remain valid until their own expiry; no Preview deployment was performed.
