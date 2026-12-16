@@ -1,3 +1,4 @@
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
 select set_config('test.vdc_id','30000000-0000-0000-0000-000000000001',false);
 select set_config('test.manage_documents','true',false);
 select set_config('test.manage_finances','false',false);
