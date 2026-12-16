@@ -153,3 +153,23 @@ Added isolated PostgreSQL 17 runtime test and workflow:
 - `.github/workflows/main-trigger-only-function-acl.yml`
 
 The runtime test creates all 11 trigger functions and triggers, applies the migration, asserts PUBLIC/anon/authenticated cannot execute them while service_role retains its grant, and performs an authenticated insert to prove all 11 existing trigger hooks still fire. This is isolated synthetic CI only; no hosted grant changes have been made. Hosted application remains blocked on the canonical Main schema export and full migration reconciliation.
+
+
+## Latest remediation batch CI and Preview baseline stability — 16 December 2026
+
+On PR head `2cf141513fef0d01a73ca031276548e017b64be4`:
+- Main trigger-only ACL isolated PostgreSQL 17 regression passed (run `49830592858`). It verified all 11 functions lose PUBLIC/anon/authenticated EXECUTE, preserve service_role EXECUTE, retain their 11 trigger attachments, and still execute all trigger hooks during an authenticated insert.
+- The consolidated finance approval-limit + Main trigger ACL SQL regression passed (run `49830592961`).
+- Migration version guard passed (run `49830592756`).
+- Membership QR security, including Preview token hardening and Main public-verifier privacy runtime tests, passed (run `49830592887`).
+- Research trigger-function privilege guard passed (run `49830592779`).
+- Officer-vacancy SECURITY DEFINER search_path regression passed (run `49830592750`).
+- Research project-creation static/browser and PostgreSQL runtime checks passed (run `49830592754`).
+- Research indicator catalogue PostgreSQL runtime passed (run `49830592794`).
+- Research indicator catalogue Playwright UI passed (run `49830592869`).
+- Approved-member account provisioning regression passed (run `49830592921`).
+- CodeQL passed (run `49830592808`).
+
+The Preview schema-only export from run `49830592796` passed and produced artifact `17015698818` (136,549 bytes; SHA-256 `f1c1afb4ac48a7ebd119375930cc0eb2fd558046136e9b7070eb64d07234ebfc`). Comparing its SQL with the preceding Preview export shows identical 24,997-line content except for the generated pg_dump `\\restrict`/`\\unrestrict` nonce. The Preview schema therefore remained unchanged between these two exports. The SQL file SHA-256 is `8920f40fc565a0365d19cbe628394811b254f17c9e1530559c0a5a0f2433d186`.
+
+Main schema export in the same run remains blocked before connection because `SUPABASE_MAIN_DB_URL` is still absent. This is not evidence of a Main database failure. No hosted SQL, grants, role mappings or data were changed.
