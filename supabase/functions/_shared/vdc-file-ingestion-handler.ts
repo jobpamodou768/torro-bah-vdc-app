@@ -22,7 +22,7 @@ const FINANCE_CATEGORIES = new Set([
 ]);
 const corsHeaders = {
   "access-control-allow-origin": "*",
-  "access-control-allow-headers": "authorization, apikey, content-type, x-upload-kind",
+  "access-control-allow-headers": "authorization, apikey, x-client-info, content-type, x-upload-kind",
   "access-control-allow-methods": "POST, OPTIONS",
   "content-type": "application/json; charset=utf-8",
   "cache-control": "no-store",
