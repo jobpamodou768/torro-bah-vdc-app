@@ -31,6 +31,7 @@ test("Preview client does not offer printing without an available QR credential"
   assert.match(client, /#printMembershipCardBtn"\)\.hidden=true/);
   assert.match(client, /The QR token is shown only once at issuance/);
   assert.match(client, /Issue replacement card & create new QR/);
+  assert.match(client, /issueMembershipCardBtn"\)\.textContent="Issue membership card"/);
 });
 
 test("Preview client treats QR generation failure as partial issuance, not a printable success", () => {
