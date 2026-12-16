@@ -11,6 +11,7 @@ on:
       - "supabase/migrations/20261216220000_allow_trusted_ingestion_document_registration.sql"
       - "supabase/migrations/20261216230000_add_vdc_file_cleanup_queue.sql"
       - "preview/app-v80.js"
+      - "preview/index.html"
       - "tests/vdc-file-validation.test.ts"
       - "tests/vdc-file-ingestion-handler.test.ts"
       - "tests/vdc-file-ingestion-lockdown-static.sh"
