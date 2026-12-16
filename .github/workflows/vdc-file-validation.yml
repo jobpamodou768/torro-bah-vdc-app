@@ -8,10 +8,12 @@ on:
       - "supabase/functions/vdc-file-ingestion/index.ts"
       - "supabase/migrations/20261216210000_route_vdc_file_writes_through_ingestion.sql"
       - "supabase/migrations/20261216220000_allow_trusted_ingestion_document_registration.sql"
+      - "supabase/migrations/20261216230000_add_vdc_file_cleanup_queue.sql"
       - "preview/app-v80.js"
       - "tests/vdc-file-validation.test.ts"
       - "tests/vdc-file-ingestion-handler.test.ts"
       - "tests/vdc-file-ingestion-lockdown-static.sh"
+      - "tests/vdc-file-ingestion-lockdown-acceptance.sql"
       - ".github/workflows/vdc-file-validation.yml"
   push:
     branches:
@@ -22,10 +24,12 @@ on:
       - "supabase/functions/vdc-file-ingestion/index.ts"
       - "supabase/migrations/20261216210000_route_vdc_file_writes_through_ingestion.sql"
       - "supabase/migrations/20261216220000_allow_trusted_ingestion_document_registration.sql"
+      - "supabase/migrations/20261216230000_add_vdc_file_cleanup_queue.sql"
       - "preview/app-v80.js"
       - "tests/vdc-file-validation.test.ts"
       - "tests/vdc-file-ingestion-handler.test.ts"
       - "tests/vdc-file-ingestion-lockdown-static.sh"
+      - "tests/vdc-file-ingestion-lockdown-acceptance.sql"
       - ".github/workflows/vdc-file-validation.yml"
 
 permissions:
