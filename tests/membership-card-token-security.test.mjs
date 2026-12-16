@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 const migration = await readFile(new URL("../docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql", import.meta.url), "utf8");
+const privacyMigration = await readFile(new URL("../docs/preview-migrations/202612160004_minimise_public_membership_card_verification_response.sql", import.meta.url), "utf8");
 const client = await readFile(new URL("../preview/app-v80.js", import.meta.url), "utf8");
 const entrypoint = await readFile(new URL("../preview/index.html", import.meta.url), "utf8");
 
@@ -46,13 +47,16 @@ test("Preview entrypoint cache-busts the updated membership-card client", () => 
 
 
 test("public QR verification reveals validity only and does not disclose membership data", async () => {
-  const verifier = migration.slice(migration.indexOf("create function public.verify_vdc_membership_card(card_token text)"));
+  const verifier = privacyMigration.slice(privacyMigration.indexOf("create function public.verify_vdc_membership_card(card_token text)"));
+  const verifierStart = client.indexOf("async function verifyPublicMembershipCard(token)");
+  const verifierEnd = client.indexOf("let selectedProfileMemberId", verifierStart);
+  const publicClientVerifier = client.slice(verifierStart, verifierEnd);
   assert.match(verifier, /returns table\(verification_status text\)/);
   assert.match(verifier, /then 'VALID' else 'NOT VALID' end/);
   assert.match(verifier, /ci.status = 'active'/);
   assert.match(verifier, /m.status = 'approved'/);
-  assert.match(client, /const valid=row\?\.verification_status==="VALID"/);
-  assert.match(client, /This QR code could not be verified as a currently valid membership card/);
-  assert.doesNotMatch(client, /row\.(membership_number|membership_status|member_name|vdc_name|card_serial|issued_at)/);
+  assert.match(publicClientVerifier, /const valid=row\?\.verification_status==="VALID"/);
+  assert.match(publicClientVerifier, /This QR code could not be verified as a currently valid membership card/);
+  assert.doesNotMatch(publicClientVerifier, /row\.(membership_number|membership_status|member_name|vdc_name|card_serial|issued_at)/);
   assert.match(await readFile(new URL("./membership-card-token-security-runtime.sql", import.meta.url), "utf8"), /Unknown token did not return the same generic NOT VALID response/);
 });
