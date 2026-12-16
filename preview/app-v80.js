@@ -1086,7 +1086,7 @@ async function viewIssuedMembershipCard(issueId){
   }else{
    const canvas=$("#membershipCardQrCanvas");
    if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);}
-   $("#cardQrCaption").textContent="QR credential restricted to authorised membership managers.";
+   $("#cardQrCaption").textContent="For security, a new QR is shown only once at issuance. To create a fresh printable QR, issue a replacement card with a written reason.";
    $("#printMembershipCardBtn").hidden=true;
   }
   message.textContent="Issued card details loaded. Card status: "+String(card.card_status||"unknown").toUpperCase()+".";
@@ -1152,16 +1152,23 @@ async function issueMembershipCard(){
   $("#cardSampleWatermark").hidden=true;
   const verifyUrl=new URL("index.html",window.location.href);
   verifyUrl.searchParams.set("verify-card",issued.verification_token);
+  let qrReady=false;
   try{
    await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
+   qrReady=true;
    $("#cardQrCaption").textContent="Scan to verify membership";
   }catch(qrError){
    console.error("Card issued but QR rendering failed",qrError);
-   $("#cardQrCaption").textContent="Card issued; QR could not be displayed. Reload card history and contact the administrator.";
+   $("#cardQrCaption").textContent="QR generation failed. The one-time token cannot be retrieved again.";
   }
-  $("#printMembershipCardBtn").hidden=false;
-  message.textContent="Card issued successfully. It is recorded in the VDC card register. You can print it or save it as PDF.";
-  finishAction(button,"success","Membership card issued successfully.",{finalLabel:"Issued ✓"});
+  $("#printMembershipCardBtn").hidden=!qrReady;
+  if(qrReady){
+   message.textContent="Card issued successfully. The QR was generated. Print or save the card now; the raw QR token will not be retrievable later.";
+   finishAction(button,"success","Membership card issued successfully.",{finalLabel:"Issued ✓"});
+  }else{
+   message.textContent="The card was recorded, but QR generation failed. The raw token is not stored and cannot be recovered. To obtain a printable QR, issue a replacement card with a written reason; this will supersede the card just created.";
+   finishAction(button,"info",message.textContent,{finalLabel:"Card issued — QR unavailable"});
+  }
   await refreshMembershipCardHistory(selectedCardMemberId);
  }catch(error){
   console.error("Membership card issuance failed",error);
