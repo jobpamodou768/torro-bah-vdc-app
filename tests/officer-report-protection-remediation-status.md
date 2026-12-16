@@ -28,14 +28,16 @@ The trusted execution distinction relies on PostgreSQL's `current_user`: direct 
 - `tests/officer-report-protection-fixture.sql`: minimal disposable schema, roles, RLS policies and stub workflow RPCs.
 - `tests/officer-report-protection-structural-acceptance.sql`: asserts table-wide UPDATE is absent, only six content columns are updateable by authenticated, protected columns are not updateable, the protection trigger exists and is SECURITY INVOKER, and all three trusted RPCs remain postgres-owned SECURITY DEFINER functions.
 - `tests/officer-report-protection-runtime.sql`: exercises author content edits, denial of direct confidentiality/status/reviewer changes, rejection of forged reviewer metadata on INSERT, submit/review/clarification/resubmit transitions through stub SECURITY DEFINER functions, post-submission edit denial, and service-role direct mutation and deletion denial.
-- `tests/officer-report-protection-runtime.sh`: runs the fixture, migration and tests in disposable PostgreSQL.
+- `tests/officer-report-protection-runtime.sh`: runs the fixture, migration and tests in disposable PostgreSQL, then statically verifies the active preview editor writes only the six allowed content fields.
+- `preview/app-v80.js`: the report editor no longer sends `confidentiality` or client-generated `updated_at` in direct UPDATE requests; classification is locked while editing and re-enabled for a new draft. The database trigger now maintains `updated_at`.
+- `preview/index.html`: cache-bust version updated to load the corrected app script.
 - `.github/workflows/finance-security-regression.yml`: adds a dedicated PostgreSQL 17 job and triggers for this migration/test set.
 
 ## Evidence limits
 
 The new test fixture is deliberately minimal and uses stub workflow functions. It tests the PostgreSQL grant/trigger trust boundary and basic RLS interaction, but does not prove the complete Preview schema, actual UI save behaviour, actual RPC role/transition logic, confidential report SELECT policy, hosted PostgREST/JWT behaviour or concurrent review semantics.
 
-The GitHub Actions run triggered by the latest branch push must finish successfully before the disposable regression can be marked passed. If it fails, correct the test/migration on this branch and rerun.
+GitHub Actions run #49755988243 passed the initial PostgreSQL ACL/trigger mutation regression. A later run that added the UI static contract check initially failed because the test's awk extraction pattern was over-escaped; that test script has been corrected and run #49756709853 is pending. The deletion-protection and UI contract additions are therefore not yet marked passed.
 
 ## Deployment status and safety
 
