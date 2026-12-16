@@ -4,13 +4,13 @@ Date: 2026-12-16
 Repository: jobpamodou768/torro-bah-vdc-app
 PR: #186
 Branch: finance/runtime-verification-mainline
-Latest documented audit commit before this report: 84239b70d70513ffa86130fe93ce0a58e6fda693
+Latest security-remediation review: 2026-12-16; PR head at last check: f55d05a7d708c8db046f61f88f92175bdc7ca8eb
 
 ## Executive decision
 
 **NOT ACCEPTED FOR PRODUCTION. Keep PR #186 draft and unmerged.**
 
-The finance transaction workflow has strong disposable PostgreSQL runtime evidence, and catalog review shows meaningful VDC-scoped RLS and private Storage configuration. However, key release gates remain open: public QR privacy exposure in Preview, officer-report column/workflow protection, account/session revocation, hosted Auth/JWT/PostgREST/Storage acceptance, independent review, and disabled leaked-password protection. Research respondent collection/synchronisation/publication is not operationally accepted.
+The finance transaction workflow has strong disposable PostgreSQL runtime evidence, and catalog review shows meaningful VDC-scoped RLS and private Storage configuration. However, key release gates remain open: public QR privacy exposure in Preview, officer-report migration not yet applied to Preview, account/session revocation, hosted Auth/JWT/PostgREST/Storage acceptance, independent review, and disabled leaked-password protection. Research respondent collection/synchronisation/publication is not operationally accepted.
 
 This is a security acceptance assessment, not a claim that every finding is an exploitable vulnerability. Catalog evidence, isolated PostgreSQL tests and hosted authenticated runtime tests are distinguished below.
 
@@ -20,8 +20,8 @@ This is a security acceptance assessment, not a claim that every finding is an e
 
 | ID | Finding | Evidence type | Required action |
 |---|---|---|---|
-| H-01 | Public QR verifier in Preview exposes member name and membership number to anon/authenticated callers. User-approved response is limited to card serial, VDC name, validity status and issue date. | Live Preview function/grant inspection; Supabase security advisor warning. No anonymous request was executed. | Apply the already prepared privacy-reducing migration only after explicit authorisation; verify hosted RPC response and UI. Until then, public QR privacy is not accepted. |
-| H-02 | Officer-report table UPDATE policy permits creator updates without column-level restriction; no protective BEFORE UPDATE trigger was found. Event logging records changes but does not prevent workflow/reviewer/confidentiality-field forgery. | Live Preview policy, grant, trigger and function inspection. | Restrict direct authenticated UPDATE to six content fields; protect workflow fields; allow changes only through validated, locked review RPCs; execute full authenticated regression matrix. |
+| H-01 | Public QR verifier in Preview still exposes member name and membership number to anon/authenticated callers. User-approved response is limited to card serial, VDC name, validity status and issue date. | Live Preview function/grant inspection; Supabase security advisor warning. PR migration and public-QR regression workflow #49756913173 passed, but Preview was not changed. | Apply the already prepared privacy-reducing migration only after explicit authorisation; verify hosted RPC response and UI. Until then, public QR privacy is not accepted. |
+| H-02 | Preview still has the original officer-report table-wide UPDATE risk. A remediation migration now exists on the PR branch: six-column author UPDATE grants, protected INSERT/UPDATE/DELETE trigger, workflow-only state changes, and an updated UI editor. | Live Preview policy/grant/trigger inspection confirms the original issue. PR branch disposable PostgreSQL 17 regression #49756905485 passed the structural, mutation, workflow-stub, deletion and UI contract checks. Migration is not applied to Preview; hosted Auth/JWT/PostgREST tests remain open. | Verify full-schema compatibility, independently review the trigger trust boundary and actual RPC/UI paths, then obtain explicit authorisation before Preview deployment and perform hosted role-based tests. |
 | H-03 | Hosted Supabase Auth/JWT/PostgREST/RLS/Storage behaviour has not been tested using real authenticated roles and separate VDC identities. | Explicit test gap; disposable PostgreSQL tests are not hosted acceptance. | Complete synthetic hosted acceptance on an authorised no-cost isolated environment, or keep release blocked. Do not use live member/finance/research data. |
 | H-04 | Account suspension/deactivation/session revocation lifecycle is incomplete or unproven. Preview exposes status values, but no public suspension/deactivation RPC or user_accounts trigger was found. Existing JWT, refresh token and signed-URL behaviour after revocation is untested. | Live Preview catalog inspection; hosted token tests absent. | Define separate account, membership, role, delegation and device lifecycle transitions; implement auditable authorised operations and test existing sessions, refresh, re-login and signed URLs. |
 | H-05 | Leaked-password protection is disabled in Preview. | Current Supabase security advisor finding. | Enable leaked-password protection through the approved Auth configuration workflow and verify it. No setting was changed in this audit. |
@@ -64,13 +64,13 @@ This is a security acceptance assessment, not a claim that every finding is an e
 
 - **Live Preview catalog evidence:** table grants, RLS policy expressions, constraints, triggers, function definitions/privileges, Storage bucket settings and Supabase advisor findings.
 - **Disposable PostgreSQL runtime evidence:** finance synthetic lifecycle/posting/concurrency workflow and other isolated synthetic suites described in earlier batch reports.
-- **Not yet proven:** actual authenticated hosted PostgREST/JWT/RLS/Storage access, session and refresh-token invalidation, signed-URL revocation, file content validation, QR response after migration, and officer-report forged-column denial after remediation.
+- **Not yet proven:** actual authenticated hosted PostgREST/JWT/RLS/Storage access, session and refresh-token invalidation, signed-URL revocation, file content validation, QR response after migration in Preview, and officer-report protection on the complete Preview schema after migration.
 - **Not performed:** live data mutation, migration application, production deployment, account/role/permission changes, real respondent fieldwork or independent external review.
 
 ## Consolidated next actions
 
 1. Obtain explicit authorisation before any Preview security configuration or migration change; prioritise QR privacy remediation and leaked-password protection.
-2. Complete officer-report workflow/column protection on the PR branch, then test it in disposable PostgreSQL.
+2. Independently review the officer-report migration and then, only after explicit authorisation, apply it to Preview and test the actual Supabase RPC/PostgREST/UI flows.
 3. Implement and test the account/session lifecycle contract without conflating VDC membership, officer role, delegation or device revocation.
 4. Resolve document category/path and member-photo canonical path hardening.
 5. Prepare synthetic hosted acceptance covering two VDCs, multiple roles, Storage objects, deactivation and JWT/session behaviour. No paid branch or resource may be created without explicit cost approval.
@@ -79,4 +79,4 @@ This is a security acceptance assessment, not a claim that every finding is an e
 
 ## PR status at time of this report
 
-PR #186 remains open, draft and unmerged. Latest checked head was 84239b70d70513ffa86130fe93ce0a58e6fda693; the latest PR metadata reported `mergeable=false`, with no workflow runs and no combined status entries for that head. Keep it draft and do not merge.
+PR #186 remains open, draft and unmerged. Latest checked head was f55d05a7d708c8db046f61f88f92175bdc7ca8eb; PR metadata reported `mergeable=true`. The code-bearing commit 5136026847ba95672bb3b82d7b0c56f8139c8671 passed Finance security regression workflow #49756905485, including the officer-report job. Public membership-card privacy regression #49756913173 and migration version guard #49756913263 also passed; other PR checks were still in progress at the last check. Keep it draft and do not merge.
