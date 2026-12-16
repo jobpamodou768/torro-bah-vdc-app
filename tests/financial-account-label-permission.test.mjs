@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const migration = await readFile(new URL("../docs/preview-migrations/202612160005_allow_secretary_financial_account_labels.sql", import.meta.url), "utf8");
 
+// Regression: comments in SQL must not trigger false positives in the executable-SQL scan.
 test("payment verifiers receive only the existing narrow account-label RPC", () => {
   assert.match(migration, /has_vdc_financial_permission\(target_vdc_id,'verify_payments'\)/);
   assert.match(migration, /security definer[\s\S]*set search_path to ''/i);
