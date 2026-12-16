@@ -1086,8 +1086,18 @@ async function viewIssuedMembershipCard(issueId){
   }else{
    const canvas=$("#membershipCardQrCanvas");
    if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);}
-   $("#cardQrCaption").textContent="For security, a new QR is shown only once at issuance. To create a fresh printable QR, issue a replacement card with a written reason.";
    $("#printMembershipCardBtn").hidden=true;
+   if(canIssueMembershipCards){
+    $("#membershipCardIssueReason").value="";
+    $("#membershipCardIssueReason").closest(".field").hidden=false;
+    $("#issueMembershipCardBtn").hidden=false;
+    $("#issueMembershipCardBtn").textContent="Issue replacement card & create new QR";
+    $("#cardQrCaption").textContent="The QR token is shown only once at issuance. Enter a written replacement reason below to create a new printable card.";
+   }else{
+    $("#membershipCardIssueReason").closest(".field").hidden=true;
+    $("#issueMembershipCardBtn").hidden=true;
+    $("#cardQrCaption").textContent="QR credentials are not available to audit-only viewers or for inactive legacy cards.";
+   }
   }
   message.textContent="Issued card details loaded. Card status: "+String(card.card_status||"unknown").toUpperCase()+".";
  }catch(error){
