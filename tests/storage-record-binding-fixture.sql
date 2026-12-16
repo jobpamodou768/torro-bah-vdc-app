@@ -1,7 +1,9 @@
 create role anon nologin;
 create role authenticated nologin;
 create schema auth;
+create schema private;
 create schema storage;
+grant usage on schema private to authenticated;
 grant usage on schema storage to authenticated;
 create or replace function auth.uid() returns uuid language sql stable as $$
  select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid
@@ -13,15 +15,29 @@ create or replace function storage.foldername(p_name text) returns text[] langua
 $$;
 create table public.members(id uuid primary key,vdc_id uuid not null,photo_path text);
 alter table public.members enable row level security;
-create policy fixture_members_select on public.members for select to authenticated using(true);
+create policy fixture_members_select on public.members for select to authenticated using(coalesce(current_setting('test.view_members',true),'')='true');
 grant select on public.members to authenticated;
 create or replace function public.has_vdc_permission(p_permission text,p_vdc_id uuid)
-returns boolean language sql stable as $$
+returns boolean language sql stable as $
  select coalesce(current_setting('test.vdc_id',true),'')=p_vdc_id::text
- and coalesce(current_setting('test.manage_members',true),'')='true'
- and p_permission in ('manage_members','view_members')
-$$;
+ and (
+   (p_permission='manage_members' and coalesce(current_setting('test.manage_members',true),'')='true')
+   or (p_permission='view_members' and coalesce(current_setting('test.view_members',true),'')='true')
+ )
+$;
 grant execute on function public.has_vdc_permission(text,uuid) to authenticated;
+
+create or replace function private.member_photo_object_allowed(
+ p_member_id uuid,p_vdc_id uuid,p_object_path text,p_required_permission text,p_require_current_link boolean
+) returns boolean language sql stable security definer set search_path='' as $
+ select auth.uid() is not null
+ and p_required_permission in ('manage_members','view_members')
+ and public.has_vdc_permission(p_required_permission,p_vdc_id)
+ and exists(select 1 from public.members m
+   where m.id=p_member_id and m.vdc_id=p_vdc_id
+   and (not p_require_current_link or m.photo_path=p_object_path))
+$;
+grant execute on function private.member_photo_object_allowed(uuid,uuid,text,text,boolean) to authenticated;
 create or replace function public.has_vdc_financial_permission(p_vdc_id uuid,p_permission text)
 returns boolean language sql stable as $
  select coalesce(current_setting('test.vdc_id',true),'')=p_vdc_id::text
