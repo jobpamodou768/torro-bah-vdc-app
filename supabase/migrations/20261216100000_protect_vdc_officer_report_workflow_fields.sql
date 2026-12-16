@@ -6,6 +6,7 @@
 do $preflight$
 declare
   v_count integer;
+  v_writer_count integer;
 begin
   if to_regclass('public.vdc_officer_reports') is null then
     raise exception 'Required table public.vdc_officer_reports does not exist';
@@ -36,6 +37,20 @@ begin
       'Expected all three officer-report workflow RPCs to be SECURITY DEFINER, postgres-owned and search_path-pinned; found % of 3',
       v_count;
   end if;
+
+  -- Fail closed if another public function is added that directly updates this table.
+  select count(*) into v_writer_count
+  from pg_proc p
+  join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname = 'public'
+    and p.prokind = 'f'
+    and pg_get_functiondef(p.oid) ilike '%update public.vdc_officer_reports%';
+
+  if v_writer_count <> 3 then
+    raise exception
+      'Unexpected officer-report update writer inventory: expected 3 direct workflow writers, found %',
+      v_writer_count;
+  end if;
 end;
 $preflight$;
 
@@ -49,7 +64,7 @@ begin
   -- submit/resubmit/review RPCs checked by the migration preflight. Direct
   -- authenticated and service-role table writes do not run with current_user=postgres.
   if current_user = 'postgres' then
-    return case when tg_op = 'DELETE' then old else new end;
+    return new;
   end if;
 
   if tg_op = 'INSERT' then
