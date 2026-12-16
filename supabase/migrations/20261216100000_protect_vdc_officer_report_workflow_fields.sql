@@ -64,7 +64,14 @@ begin
   -- submit/resubmit/review RPCs checked by the migration preflight. Direct
   -- authenticated and service-role table writes do not run with current_user=postgres.
   if current_user = 'postgres' then
+    if tg_op = 'DELETE' then
+      return old;
+    end if;
     return new;
+  end if;
+
+  if tg_op = 'DELETE' then
+    raise exception 'Officer reports cannot be deleted through direct table access';
   end if;
 
   if tg_op = 'INSERT' then
@@ -127,7 +134,7 @@ drop trigger if exists trg_protect_vdc_officer_report_mutations
   on public.vdc_officer_reports;
 
 create trigger trg_protect_vdc_officer_report_mutations
-before insert or update on public.vdc_officer_reports
+before insert or update or delete on public.vdc_officer_reports
 for each row execute function public.protect_vdc_officer_report_mutations();
 
 -- Remove table-wide UPDATE. Authors may change only the six report-content fields.
