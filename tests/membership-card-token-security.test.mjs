@@ -43,3 +43,16 @@ test("Preview client treats QR generation failure as partial issuance, not a pri
 test("Preview entrypoint cache-busts the updated membership-card client", () => {
   assert.match(entrypoint, /app-v80\.js\?v=133/);
 });
+
+
+test("public QR verification reveals validity only and does not disclose membership data", () => {
+  const verifier = migration.slice(migration.indexOf("create function public.verify_vdc_membership_card(card_token text)"));
+  assert.match(verifier, /returns table\(verification_status text\)/);
+  assert.match(verifier, /then 'VALID' else 'NOT VALID' end/);
+  assert.match(verifier, /ci.status = 'active'/);
+  assert.match(verifier, /m.status = 'approved'/);
+  assert.match(client, /const valid=row\?\.verification_status==="VALID"/);
+  assert.match(client, /This QR code could not be verified as a currently valid membership card/);
+  assert.doesNotMatch(client, /row\.(membership_number|membership_status|member_name|vdc_name|card_serial|issued_at)/);
+  assert.match(await readFile(new URL("./membership-card-token-security-runtime.sql", import.meta.url), "utf8"), /Unknown token did not return the same generic NOT VALID response/);
+});
