@@ -209,3 +209,12 @@ The unregistered-object delete policy is also restricted to canonical paths and 
 Disposable acceptance tests cover valid canonical uploads, wrong uploader, unknown category and extra path segment. The expanded workflow is pending CI at the time of this update.
 
 No Preview migration or object mutation was performed. Private bucket settings remain unchanged: documents 15 MiB with the configured document MIME allowlist; member photos 5 MiB with JPEG/PNG/WebP. These MIME allowlists and size caps do not prove the bytes of an uploaded file match its claimed MIME type; server-side content inspection remains a separate future control.
+
+
+## Batch 21 — Signed URL lifetime reduction (2026-12-16)
+
+Current `preview/app-v80.js` inspection found one member-photo view path issuing a signed URL for 3,600 seconds, while other member-photo and document paths used 300–600 seconds. Because a signed URL can remain usable until expiry even after ordinary account access is suspended, the 3,600-second path was reduced to 300 seconds on the PR branch. The Preview script cache version was advanced from `v=132` to `v=133`.
+
+A static regression script `tests/storage-signed-url-ttl-check.sh` was added and included in the Storage security workflow. Current source inspection confirms signed URL TTLs are 300, 600, 600, 300 and 300 seconds; maximum 600 seconds. Workflow #49765223093 is queued at the time of this update and will verify the expanded storage suite and TTL check.
+
+This shortens exposure but does not revoke an already-issued signed URL before its expiry. Hosted expiry/revocation behavior and device/browser cache behavior remain separate acceptance items. No Preview deployment occurred.
