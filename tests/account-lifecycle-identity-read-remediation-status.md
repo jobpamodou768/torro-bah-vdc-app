@@ -34,7 +34,7 @@ The existing helper was inspected in Preview and requires the caller's account t
 - `tests/account-lifecycle-identity-read-runtime.sh`: creates the disposable fixture, applies the migration, and runs structural assertions.
 - `.github/workflows/finance-security-regression.yml`: adds a dedicated PostgreSQL 17 job for this regression.
 
-GitHub Actions run #49758074454 was triggered for the branch head. Its result must be checked before marking this new regression passed.
+GitHub Actions run #49758074454 completed the dedicated `account-lifecycle-identity-reads` job successfully. The officer-report protection, financial-debt-write-guard and member-identity-binding jobs also passed in this run; the remaining finance matrix jobs were still running at the time of this note.
 
 ## Important limits
 
