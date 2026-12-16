@@ -71,6 +71,16 @@ This resolves the earlier uncertainty about whether the newly added workflows wo
 - Investigate any real SQL/runtime failure; do not dismiss it as a test defect without logs.
 
 ### Gate B — Migration reconciliation
+
+**Read-only hosted schema snapshot completed (16 December 2026):**
+- Main project `epijlomphuouyrucwcqg` still exposes the existing `verify_vdc_membership_card(text)` result containing VDC name, member name, membership number/status, card serial and issue date. It remains SECURITY DEFINER with an empty search path and has execute grants for anon/authenticated/service_role. The proposed Main validity-only migration has not been applied.
+- Preview project `vnzqwjzqbijilppzanod` still exposes the existing QR verifier result containing card serial, VDC name, member name, membership number and issue date. It remains SECURITY DEFINER with an empty search path and anon/authenticated/service_role execution. The proposed Preview QR migrations have not been applied.
+- Preview's existing `get_vdc_membership_card_details(uuid)` still returns a UUID verification token; this confirms the token-hiding migration is not deployed.
+- Preview's existing `get_financial_account_labels(uuid)` signature and authenticated/service-role grants match the proposed narrow RPC. The proposed change is a body-level permission extension for `verify_payments`; no direct bank-account/cashbook table grant is proposed.
+- The hosted signatures therefore remain compatible with the proposal's expected starting state. This catalog check does not replace migration-history reconciliation, dependency review, client contract checks or authenticated acceptance.
+
+**Next checks still required:** compare the actual Supabase migration history to the repository's environment-specific migration chain; verify dependencies and PostgREST clients for functions whose return types change; confirm Preview UI behavior across legacy/new cards; then run authenticated acceptance before applying anything. The Main and Preview verifier migrations must remain separate.
+
 - Compare Main project migration history with the Main migration chain, including the independent-recorder/approver constraint.
 - Confirm Preview-only SQL targets the exact Preview schema and deployed signatures.
 - Check existing data compatibility and function dependencies/ACLs before any hosted migration.
