@@ -66,8 +66,10 @@ The SQL acceptance file has not been run against Preview or another hosted datab
 2. Run the SQL acceptance checks in a disposable PostgreSQL/Supabase environment after applying the three new migrations.
 3. Verify service-key object ownership behaviour and document registration trigger on the actual Supabase Storage version.
 4. Test Edge Function JWT verification, active-account permission checks, exact member/VDC binding, finance category permission separation, private reads, cleanup queue and concurrency.
-5. Measure CPU/memory for maximum-size PNG, JPEG, WebP, PDF and TXT files.
-6. Decide whether a maintained image decoder/re-encoder, PDF/Office parser or separately reviewed malware scanning service is required.
+5. Add request idempotency and safe retry handling so a client retry cannot create duplicate document records or competing photo replacements.
+6. Implement a controlled cleanup-queue worker with retry limits, backoff and audit receipts; the queue currently records work but does not drain itself.
+7. Measure CPU/memory for maximum-size PNG, JPEG, WebP, PDF and TXT files.
+8. Decide whether a maintained image decoder/re-encoder, PDF/Office parser or separately reviewed malware scanning service is required.
 
 ## Release state
 
