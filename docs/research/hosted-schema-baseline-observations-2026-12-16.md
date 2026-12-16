@@ -185,7 +185,7 @@ A read-only comparison was made against the live `supabase_migrations.schema_mig
 - 74 ledger entries have a matching normalized migration filename.
 - 84 ledger entries have no matching migration source filename in the current tree.
 - The unmatched set includes the original Preview baseline/batched schema build (16 entries) and a number of later applied migrations, including officer/reporting, document, finance, membership and December 15 security changes. Two applied December 15 migrations are retained under `docs/preview-migrations/applied/`, but many other ledger entries still have no matching source file in the current tree.
-- Three additional current-tree migration proposals are not applied: the four Preview remediation proposals are under `docs/preview-migrations/` (and one Main proposal under `docs/main-migrations/`); they must not be treated as applied migration sources.
+- Two Main remediation proposals are present under `supabase/migrations/` but are not applied (`202612160001...` and `20261216130000...`). In addition, four Preview proposals under `docs/preview-migrations/` and one Main proposal under `docs/main-migrations/` are not applied. The two `docs/preview-migrations/applied/` files are retained copies of already-applied migrations. None of these proposal files should be treated as part of the hosted applied chain.
 
 **Main**
 - Live ledger: 14 entries.
