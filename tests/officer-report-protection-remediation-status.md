@@ -37,7 +37,7 @@ The trusted execution distinction relies on PostgreSQL's `current_user`: direct 
 
 The new test fixture is deliberately minimal and uses stub workflow functions. It tests the PostgreSQL grant/trigger trust boundary and basic RLS interaction, but does not prove the complete Preview schema, actual UI save behaviour, actual RPC role/transition logic, confidential report SELECT policy, hosted PostgREST/JWT behaviour or concurrent review semantics.
 
-GitHub Actions run #49755988243 passed the initial PostgreSQL ACL/trigger mutation regression. A later run that added the UI static contract check initially failed because the test's awk extraction pattern was over-escaped; that test script has been corrected and run #49756709853 is pending. The deletion-protection and UI contract additions are therefore not yet marked passed.
+GitHub Actions run #49756905485 passed the final disposable PostgreSQL 17 officer-report protection regression, including the delete-denial trigger, service-role direct mutation/deletion denial, and UI content-only contract checks. The officer-report job completed successfully. Run #49755988243 had passed the earlier database-only test; run #49756709853 exposed a test-script extraction issue, which was corrected before the final successful run.
 
 ## Deployment status and safety
 
