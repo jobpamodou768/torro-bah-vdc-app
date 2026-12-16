@@ -87,7 +87,7 @@ function png(bytes: Uint8Array) {
 function jpeg(bytes: Uint8Array) {
   if (bytes.length < 16 || bytes[0] !== 0xff || bytes[1] !== 0xd8
     || bytes[bytes.length - 2] !== 0xff || bytes[bytes.length - 1] !== 0xd9) fail("JPEG_SIGNATURE_OR_END_INVALID");
-  let offset = 2, width = 0, height = 0, sawScan = false;
+  let offset = 2, width = 0, height = 0, sawScan = false, scanStart = -1;
   const headerParts: Uint8Array[] = [bytes.subarray(0, 2)];
   const sof = new Set([0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf]);
   while (offset < bytes.length - 2) {
@@ -99,6 +99,7 @@ function jpeg(bytes: Uint8Array) {
       const length = (bytes[offset] << 8) | bytes[offset + 1];
       if (length < 2 || offset + length > bytes.length) fail("JPEG_SCAN_INVALID");
       headerParts.push(bytes.subarray(offset - 2, offset + length));
+      scanStart = offset + length;
       sawScan = true;
       break;
     }
@@ -123,7 +124,7 @@ function jpeg(bytes: Uint8Array) {
   if (!sawScan) fail("JPEG_SCAN_MISSING");
   // Keep the entropy-coded stream unchanged. The terminal EOI is required
   // and trailing bytes are rejected, so the browser never receives an appended payload.
-  return { bytes: concat([...headerParts, bytes.subarray(offset + ((bytes[offset] === 0xff && bytes[offset + 1] === 0xda) ? 0 : 0))]), width, height };
+  return { bytes: concat([...headerParts, bytes.subarray(scanStart)]), width, height };
 }
 function webp(bytes: Uint8Array) {
   if (bytes.length < 30 || ascii(bytes, 0, 4) !== "RIFF" || ascii(bytes, 8, 4) !== "WEBP"
