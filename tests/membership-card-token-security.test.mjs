@@ -41,5 +41,5 @@ test("Preview client treats QR generation failure as partial issuance, not a pri
 });
 
 test("Preview entrypoint cache-busts the updated membership-card client", () => {
-  assert.match(entrypoint, /app-v80\.js\?v=132/);
+  assert.match(entrypoint, /app-v80\.js\?v=133/);
 });
