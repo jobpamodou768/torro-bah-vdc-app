@@ -71,7 +71,7 @@ This is a security acceptance assessment, not a claim that every finding is an e
 
 1. Obtain explicit authorisation before any Preview security configuration or migration change; prioritise QR privacy remediation and leaked-password protection.
 2. Independently review the officer-report migration and then, only after explicit authorisation, apply it to Preview and test the actual Supabase RPC/PostgREST/UI flows.
-3. Implement and test the account/session lifecycle contract without conflating VDC membership, officer role, delegation or device revocation.
+3. Define central platform authority for account suspension/deactivation, then implement the audited Auth/session lifecycle workflow; the twelve identity-read policies now have a passing disposable regression, but hosted JWT/session behaviour remains untested.
 4. Resolve document category/path and member-photo canonical path hardening.
 5. Prepare synthetic hosted acceptance covering two VDCs, multiple roles, Storage objects, deactivation and JWT/session behaviour. No paid branch or resource may be created without explicit cost approval.
 6. Obtain independent review of migrations, SECURITY DEFINER functions, RLS, Storage and the final hosted acceptance evidence.
@@ -80,3 +80,22 @@ This is a security acceptance assessment, not a claim that every finding is an e
 ## PR status at time of this report
 
 PR #186 remains open, draft and unmerged. Latest checked head was f55d05a7d708c8db046f61f88f92175bdc7ca8eb; PR metadata reported `mergeable=true`. The code-bearing commit 5136026847ba95672bb3b82d7b0c56f8139c8671 passed Finance security regression workflow #49756905485, including the officer-report job. Public membership-card privacy regression #49756913173 and migration version guard #49756913263 also passed; other PR checks were still in progress at the last check. Keep it draft and do not merge.
+
+
+## Batch 14 — account lifecycle identity-read remediation (2026-12-16)
+
+A new PR-branch migration, `20261216130000_require_active_vdc_membership_for_identity_reads.sql`, tightens twelve finance/research identity-based SELECT policies. Creator, actor, recipient, device-owner and delegated-to branches now require the caller's active account and approved membership in the exact VDC through the existing `private.is_approved_vdc_member(vdc_id)` helper. Existing VDC permission branches remain intact.
+
+Disposable PostgreSQL 17 fixture and structural acceptance test were added. GitHub Actions run **#49758074454** passed all six jobs:
+- account lifecycle identity-read policy regression;
+- officer-report protection;
+- finance member identity binding;
+- legacy approval separation;
+- financial debt write guard;
+- Assistant Treasurer posting fallback.
+
+**Evidence boundary:** the new test proves the migration applies and the twelve policy expressions include the active approved VDC membership guard in a synthetic PostgreSQL fixture. It does not test actual hosted JWT/PostgREST behaviour or revoke Supabase Auth sessions. The migration has not been applied to Preview.
+
+The lifecycle contract is recorded in `tests/account-membership-role-session-lifecycle-contract.md`. It separates global account suspension/deactivation from VDC membership, officer role, delegation, device and enumerator assignment revocation. It adopts immediate denial of operational data access after account suspension/deactivation; any future personal archive must be a separate, limited appeal/archive path, not an accidental RLS exception.
+
+**Still unresolved:** who has central authority to suspend/deactivate a platform account across all VDCs. No global account lifecycle RPC was added because VDC-scoped officers must not receive platform-wide authority by assumption. Auth ban/refresh-token handling and signed URL expiry/revocation also remain untested.
