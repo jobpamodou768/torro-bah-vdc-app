@@ -21,6 +21,7 @@ on:
       - "supabase/functions/_shared/vdc-file-ingestion-handler.ts"
       - "supabase/functions/vdc-file-ingestion/index.ts"
       - "supabase/migrations/20261216210000_route_vdc_file_writes_through_ingestion.sql"
+      - "supabase/migrations/20261216220000_allow_trusted_ingestion_document_registration.sql"
       - "preview/app-v80.js"
       - "tests/vdc-file-validation.test.ts"
       - "tests/vdc-file-ingestion-handler.test.ts"
