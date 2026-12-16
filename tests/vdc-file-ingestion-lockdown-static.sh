@@ -5,6 +5,7 @@ migration="supabase/migrations/20261216210000_route_vdc_file_writes_through_inge
 owner_migration="supabase/migrations/20261216220000_allow_trusted_ingestion_document_registration.sql"
 queue_migration="supabase/migrations/20261216230000_add_vdc_file_cleanup_queue.sql"
 ui="preview/app-v80.js"
+index="preview/index.html"
 
 grep -Fq 'userClient.rpc("has_vdc_permission"' "$handler"
 grep -Fq 'userClient.rpc("has_vdc_financial_permission"' "$handler"
@@ -18,6 +19,7 @@ grep -Fq 'revoke insert on table public.vdc_documents from public, anon, authent
 grep -Fq "o.owner_id is null and auth.role() = 'service_role'" "$owner_migration"
 grep -Fq 'create table if not exists public.vdc_file_cleanup_queue' "$queue_migration"
 grep -Fq 'functions.invoke("vdc-file-ingestion"' "$ui"
+grep -Fq 'app-v80.js?v=134' "$index"
 if grep -Fq 'storage.from("vdc-member-photos").upload' "$ui"; then echo "direct member photo upload remains in UI"; exit 1; fi
 if grep -Fq 'storage.from("vdc-documents").upload' "$ui"; then echo "direct document upload remains in UI"; exit 1; fi
 if grep -Fq 'from("vdc_documents").insert' "$ui"; then echo "direct document metadata insert remains in UI"; exit 1; fi
