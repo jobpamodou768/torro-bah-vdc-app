@@ -30,6 +30,33 @@ on:
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
       - ".github/workflows/finance-security-regression.yml"
+  pull_request:
+    branches:
+      - "main"
+    paths:
+      - "tests/finance-member-identity-binding-runtime.sql"
+      - "tests/financial-debt-write-guard-runtime.sql"
+      - "tests/legacy-financial-approval-separation-runtime.sql"
+      - "tests/assistant-treasurer-posting-fallback-runtime.sql"
+      - "tests/officer-report-protection-fixture.sql"
+      - "tests/officer-report-protection-structural-acceptance.sql"
+      - "tests/officer-report-protection-runtime.sql"
+      - "tests/officer-report-protection-runtime.sh"
+      - "preview/app-v80.js"
+      - "preview/index.html"
+      - "supabase/migrations/20261216100000_protect_vdc_officer_report_workflow_fields.sql"
+      - "supabase/migrations/20261216130000_require_active_vdc_membership_for_identity_reads.sql"
+      - "tests/account-lifecycle-identity-read-fixture.sql"
+      - "tests/account-lifecycle-identity-read-policy-acceptance.sql"
+      - "tests/account-lifecycle-identity-read-runtime.sh"
+      - "supabase/migrations/20261216160000_require_active_access_for_personal_vdc_history.sql"
+      - "tests/personal-vdc-history-policy-fixture.sql"
+      - "tests/personal-vdc-history-policy-acceptance.sql"
+      - "tests/personal-vdc-history-policy-runtime.sh"
+      - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
+      - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
+      - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - ".github/workflows/finance-security-regression.yml"
   workflow_dispatch:
 
 permissions:
