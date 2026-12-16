@@ -169,7 +169,7 @@ export function createVdcFileIngestionHandler(dependencies: {
       });
       if (uploadError) throw new Error("DOCUMENT_OBJECT_UPLOAD_FAILED");
       uploadedBucket = "vdc-documents"; uploadedPath = path;
-      const { error: metadataError } = await userClient.from("vdc_documents").insert({
+      const { error: metadataError } = await serviceClient.from("vdc_documents").insert({
         vdc_id: vdcId, document_title: title, document_category: category,
         original_file_name: originalName, storage_path: path, mime_type: validated.mimeType,
         file_size_bytes: validated.bytes.length, description: description || null,
