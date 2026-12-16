@@ -99,3 +99,23 @@ Disposable PostgreSQL 17 fixture and structural acceptance test were added. GitH
 The lifecycle contract is recorded in `tests/account-membership-role-session-lifecycle-contract.md`. It separates global account suspension/deactivation from VDC membership, officer role, delegation, device and enumerator assignment revocation. It adopts immediate denial of operational data access after account suspension/deactivation; any future personal archive must be a separate, limited appeal/archive path, not an accidental RLS exception.
 
 **Still unresolved:** who has central authority to suspend/deactivate a platform account across all VDCs. No global account lifecycle RPC was added because VDC-scoped officers must not receive platform-wide authority by assumption. Auth ban/refresh-token handling and signed URL expiry/revocation also remain untested.
+
+
+## Batch 15 — Auth session revocation and personal-history access (2026-12-16)
+
+Current Supabase Auth documentation confirms that access JWTs are short-lived and refresh tokens maintain sessions; a session is identified by the JWT `session_id` claim. Supabase documents checking the session ID against `auth.sessions` for stronger post-sign-out checks. Admin `updateUserById` supports `ban_duration`; global sign-out revokes refresh-token sessions, but an already-issued JWT cannot ordinarily be cryptographically revoked before expiry. RLS and sensitive RPC account-status checks therefore remain the immediate database-access barrier.
+
+The connected Preview has one active Edge Function, `research-device-enrolment-gateway`, with JWT verification enabled. Its current source demonstrates separate user-scoped and service-role clients and verifies active account, approved VDC membership, assignment, fieldwork authorisation, study and instrument before privileged research operations. It is not an account-administration endpoint and has not been modified.
+
+A broader identity-policy scan found additional own-row SELECT branches:
+- `user_accounts`: own account status and status reason;
+- `membership_applications`: applicant/submitter access, including contact and residence fields;
+- `vdc_officer_position_applications`: applicant access, including motivation, experience, qualifications and reviewer notes;
+- `vdc_officer_termination_requests`: requester access to request and decision reasons;
+- `vdc_officer_vacancy_notifications`: recipient access to notification title/message.
+
+These are narrower than general VDC access but may continue exposing full personal case information to a suspended/deactivated user whose JWT remains valid. Recommended resolution is to require active account and applicable VDC context for ordinary case SELECT, then provide a separate minimal, audited appeal/status endpoint. Do not remove all transparency without an appeal route; do not leave full-row identity exceptions as an accidental archive.
+
+A detailed design and test matrix is recorded in `tests/security-audit-batch-15-auth-session-revocation-personal-history.md`.
+
+No Auth ban, session revocation, account update, Edge Function deployment or live data change was performed. The platform-level authority model remains a proposal; no account-admin function should be implemented until authority is approved. Hosted JWT/refresh/PostgREST/Storage/signed-URL acceptance remains outstanding.
