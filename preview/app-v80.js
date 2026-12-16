@@ -1004,6 +1004,7 @@ async function previewMembershipCard(memberId){
  selectedCardMemberId=memberId;currentIssuedMembershipCard=null;selectedCardIssueCount=0;
  $("#membershipCardPreview").hidden=false;$("#printMembershipCardBtn").hidden=true;
  $("#membershipCardIssueReason").value="";
+ $("#issueMembershipCardBtn").textContent="Issue membership card";
  $("#cardVdcName").textContent="TORRO BAH VILLAGE DEVELOPMENT COMMITTEE";
  $("#cardVdcLocation").textContent="LOWER BADDIB DISTRICT • NORTH BANK REGION • THE GAMBIA";
  $("#cardMemberName").textContent=member.full_name;
@@ -1077,11 +1078,29 @@ async function viewIssuedMembershipCard(issueId){
   $("#membershipCardIssueReason").closest(".field").hidden=true;
   $("#issueMembershipCardBtn").hidden=true;
   $("#printMembershipCardBtn").hidden=false;
-  const verifyUrl=new URL("index.html",window.location.href);
-  verifyUrl.searchParams.set("verify-card",card.verification_token);
-  await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
-  $("#cardQrCaption").textContent=card.card_status==="active"?"Scan to verify membership":"This card is "+String(card.card_status||"not active")+". Scan to check status.";
-  message.textContent="Issued card loaded. You can print it or save it as PDF. Card status: "+String(card.card_status||"unknown").toUpperCase()+".";
+  if(card.verification_token){
+   const verifyUrl=new URL("index.html",window.location.href);
+   verifyUrl.searchParams.set("verify-card",card.verification_token);
+   await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
+   $("#cardQrCaption").textContent=card.card_status==="active"?"Scan to verify membership":"This card is "+String(card.card_status||"not active")+". Scan to check status.";
+   $("#printMembershipCardBtn").hidden=false;
+  }else{
+   const canvas=$("#membershipCardQrCanvas");
+   if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);}
+   $("#printMembershipCardBtn").hidden=true;
+   if(canIssueMembershipCards){
+    $("#membershipCardIssueReason").value="";
+    $("#membershipCardIssueReason").closest(".field").hidden=false;
+    $("#issueMembershipCardBtn").hidden=false;
+    $("#issueMembershipCardBtn").textContent="Issue replacement card & create new QR";
+    $("#cardQrCaption").textContent="The QR token is shown only once at issuance. Enter a written replacement reason below to create a new printable card.";
+   }else{
+    $("#membershipCardIssueReason").closest(".field").hidden=true;
+    $("#issueMembershipCardBtn").hidden=true;
+    $("#cardQrCaption").textContent="QR credentials are not available to audit-only viewers or for inactive legacy cards.";
+   }
+  }
+  message.textContent="Issued card details loaded. Card status: "+String(card.card_status||"unknown").toUpperCase()+".";
  }catch(error){
   console.error("Issued membership card could not be displayed",error);
   message.textContent="The issued card could not be displayed: "+(error?.message||String(error));
@@ -1144,16 +1163,23 @@ async function issueMembershipCard(){
   $("#cardSampleWatermark").hidden=true;
   const verifyUrl=new URL("index.html",window.location.href);
   verifyUrl.searchParams.set("verify-card",issued.verification_token);
+  let qrReady=false;
   try{
    await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
+   qrReady=true;
    $("#cardQrCaption").textContent="Scan to verify membership";
   }catch(qrError){
    console.error("Card issued but QR rendering failed",qrError);
-   $("#cardQrCaption").textContent="Card issued; QR could not be displayed. Reload card history and contact the administrator.";
+   $("#cardQrCaption").textContent="QR generation failed. The one-time token cannot be retrieved again.";
   }
-  $("#printMembershipCardBtn").hidden=false;
-  message.textContent="Card issued successfully. It is recorded in the VDC card register. You can print it or save it as PDF.";
-  finishAction(button,"success","Membership card issued successfully.",{finalLabel:"Issued ✓"});
+  $("#printMembershipCardBtn").hidden=!qrReady;
+  if(qrReady){
+   message.textContent="Card issued successfully. The QR was generated. Print or save the card now; the raw QR token will not be retrievable later.";
+   finishAction(button,"success","Membership card issued successfully.",{finalLabel:"Issued ✓"});
+  }else{
+   message.textContent="The card was recorded, but QR generation failed. The raw token is not stored and cannot be recovered. To obtain a printable QR, issue a replacement card with a written reason; this will supersede the card just created.";
+   finishAction(button,"info",message.textContent,{finalLabel:"Card issued — QR unavailable"});
+  }
   await refreshMembershipCardHistory(selectedCardMemberId);
  }catch(error){
   console.error("Membership card issuance failed",error);
@@ -1176,9 +1202,8 @@ async function verifyPublicMembershipCard(token){
   const result=await supabaseClient.rpc("verify_vdc_membership_card",{card_token:token});
   if(result.error)throw result.error;
   const row=Array.isArray(result.data)?result.data[0]:result.data;
-  if(!row){target.innerHTML='<p class="membership-verification-invalid">CARD NOT FOUND</p><p>This verification code is not recognised. Contact the VDC for confirmation.</p>';return;}
-  const valid=row.verification_status==="VALID";
-  target.innerHTML='<p class="'+(valid?"membership-verification-valid":"membership-verification-invalid")+'">'+(valid?"VALID MEMBERSHIP CARD":"CARD NOT VALID")+'</p><dl class="public-verification-details"><dt>VDC</dt><dd>'+escapeHtml(row.vdc_name)+'</dd><dt>Member</dt><dd>'+escapeHtml(row.member_name)+'</dd><dt>Membership number</dt><dd>'+escapeHtml(row.membership_number)+'</dd><dt>Membership status</dt><dd>'+escapeHtml(row.membership_status)+'</dd><dt>Card serial</dt><dd>'+escapeHtml(row.card_serial)+'</dd><dt>Issued</dt><dd>'+escapeHtml(new Date(row.issued_at).toLocaleDateString())+'</dd></dl>';
+  const valid=row?.verification_status==="VALID";
+  target.innerHTML='<p class="'+(valid?"membership-verification-valid":"membership-verification-invalid")+'">'+(valid?"VALID MEMBERSHIP CARD":"CARD NOT VALID")+'</p><p>'+(valid?"This QR code confirms a currently valid membership card.":"This QR code could not be verified as a currently valid membership card. Contact the VDC for confirmation.")+'</p>';
  }catch(error){target.textContent="Verification could not be completed. Please try again later.";}
 }
 

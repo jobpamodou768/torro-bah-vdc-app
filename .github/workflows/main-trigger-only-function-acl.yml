@@ -1,0 +1,48 @@
+name: Main trigger-only function privilege regression
+# Isolated test only; this workflow never connects to either hosted Supabase project. The probe also exercises identity-sequence access under the authenticated role.
+
+on:
+  push:
+    branches:
+      - "security/closure-remediation-batch"
+    paths:
+      - "supabase/migrations/20261216130000_revoke_main_trigger_only_function_execute.sql"
+      - "tests/main-trigger-only-function-acl-runtime.sql"
+      - ".github/workflows/main-trigger-only-function-acl.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/20261216130000_revoke_main_trigger_only_function_execute.sql"
+      - "tests/main-trigger-only-function-acl-runtime.sql"
+      - ".github/workflows/main-trigger-only-function-acl.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  main-trigger-acl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: main_trigger_acl_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d main_trigger_acl_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Verify public RPC access is revoked and existing triggers still run
+        env:
+          PGPASSWORD: postgres
+        run: psql -h 127.0.0.1 -U postgres -d main_trigger_acl_test -v ON_ERROR_STOP=1 -f tests/main-trigger-only-function-acl-runtime.sql

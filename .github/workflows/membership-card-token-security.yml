@@ -1,0 +1,68 @@
+name: Membership card QR token security
+
+on:
+  pull_request:
+    paths:
+      - "docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql"
+      - "docs/preview-migrations/202612160004_minimise_public_membership_card_verification_response.sql"
+      - "docs/main-migrations/20261216120000_minimise_main_public_membership_card_verification_response.sql"
+      - "tests/main-membership-card-public-verifier-runtime.sql"
+      - "preview/app-v80.js"
+      - "preview/index.html"
+      - "tests/membership-card-token-security-runtime.sql"
+      - "tests/membership-card-token-security.test.mjs"
+      - ".github/workflows/membership-card-token-security.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql"
+      - "docs/preview-migrations/202612160004_minimise_public_membership_card_verification_response.sql"
+      - "docs/main-migrations/20261216120000_minimise_main_public_membership_card_verification_response.sql"
+      - "tests/main-membership-card-public-verifier-runtime.sql"
+      - "preview/app-v80.js"
+      - "preview/index.html"
+      - "tests/membership-card-token-security-runtime.sql"
+      - "tests/membership-card-token-security.test.mjs"
+      - ".github/workflows/membership-card-token-security.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  membership-card-security:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: membership_card_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d membership_card_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Run Preview QR token migration and runtime regression tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d membership_card_security_test -v ON_ERROR_STOP=1 -f tests/membership-card-token-security-runtime.sql
+      - name: Run Main NEXUS public verifier privacy runtime tests
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -U postgres -d membership_card_security_test -v ON_ERROR_STOP=1 -f tests/main-membership-card-public-verifier-runtime.sql
+      - name: Run client and migration static regression tests
+        run: node --test tests/membership-card-token-security.test.mjs
