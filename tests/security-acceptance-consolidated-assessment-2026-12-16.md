@@ -1,0 +1,82 @@
+# Consolidated Security Acceptance Assessment — Batches 1–13
+
+Date: 2026-12-16
+Repository: jobpamodou768/torro-bah-vdc-app
+PR: #186
+Branch: finance/runtime-verification-mainline
+Latest documented audit commit before this report: 84239b70d70513ffa86130fe93ce0a58e6fda693
+
+## Executive decision
+
+**NOT ACCEPTED FOR PRODUCTION. Keep PR #186 draft and unmerged.**
+
+The finance transaction workflow has strong disposable PostgreSQL runtime evidence, and catalog review shows meaningful VDC-scoped RLS and private Storage configuration. However, key release gates remain open: public QR privacy exposure in Preview, officer-report column/workflow protection, account/session revocation, hosted Auth/JWT/PostgREST/Storage acceptance, independent review, and disabled leaked-password protection. Research respondent collection/synchronisation/publication is not operationally accepted.
+
+This is a security acceptance assessment, not a claim that every finding is an exploitable vulnerability. Catalog evidence, isolated PostgreSQL tests and hosted authenticated runtime tests are distinguished below.
+
+## Severity-ranked findings
+
+### Critical / High — release blockers
+
+| ID | Finding | Evidence type | Required action |
+|---|---|---|---|
+| H-01 | Public QR verifier in Preview exposes member name and membership number to anon/authenticated callers. User-approved response is limited to card serial, VDC name, validity status and issue date. | Live Preview function/grant inspection; Supabase security advisor warning. No anonymous request was executed. | Apply the already prepared privacy-reducing migration only after explicit authorisation; verify hosted RPC response and UI. Until then, public QR privacy is not accepted. |
+| H-02 | Officer-report table UPDATE policy permits creator updates without column-level restriction; no protective BEFORE UPDATE trigger was found. Event logging records changes but does not prevent workflow/reviewer/confidentiality-field forgery. | Live Preview policy, grant, trigger and function inspection. | Restrict direct authenticated UPDATE to six content fields; protect workflow fields; allow changes only through validated, locked review RPCs; execute full authenticated regression matrix. |
+| H-03 | Hosted Supabase Auth/JWT/PostgREST/RLS/Storage behaviour has not been tested using real authenticated roles and separate VDC identities. | Explicit test gap; disposable PostgreSQL tests are not hosted acceptance. | Complete synthetic hosted acceptance on an authorised no-cost isolated environment, or keep release blocked. Do not use live member/finance/research data. |
+| H-04 | Account suspension/deactivation/session revocation lifecycle is incomplete or unproven. Preview exposes status values, but no public suspension/deactivation RPC or user_accounts trigger was found. Existing JWT, refresh token and signed-URL behaviour after revocation is untested. | Live Preview catalog inspection; hosted token tests absent. | Define separate account, membership, role, delegation and device lifecycle transitions; implement auditable authorised operations and test existing sessions, refresh, re-login and signed URLs. |
+| H-05 | Leaked-password protection is disabled in Preview. | Current Supabase security advisor finding. | Enable leaked-password protection through the approved Auth configuration workflow and verify it. No setting was changed in this audit. |
+
+### Medium — hardening and acceptance gaps
+
+| ID | Finding | Evidence type | Required action |
+|---|---|---|---|
+| M-01 | Document object-path category and metadata category are not constrained to match. Storage INSERT authorises using path category; later SELECT authorises using metadata category. | Live Preview Storage policy and table constraint inspection. No exploit tested. | Enforce canonical VDC/category/uploader path and metadata agreement; validate related payment/transaction VDC IDs and actual file bytes. |
+| M-02 | Member-photo Storage policies are VDC-scoped but do not themselves bind object paths to a canonical member record. | Live Preview Storage policy inspection. | Enforce canonical VDC/member/object paths and member-to-VDC relationship in a server-side layer; test cross-VDC overwrite and guessed paths. |
+| M-03 | Finance creator and receipt actor/recipient RLS branches may preserve personal row visibility after account suspension/deactivation or membership loss. | Live Preview policy-expression inspection; hosted JWT test absent. | Approve explicit personal-history retention policy or require active account/current membership for these branches; test before/after revocation. |
+| M-04 | Some research device-owner/delegate and personal application-history branches retain identity-scoped read access without independently checking current account/delegation status. | Live Preview policy-expression inspection. | Define limited historical metadata retention separately from operational device, collection, sync and authority capability; test revocation. |
+| M-05 | Account status history and session revocation do not have a demonstrated complete controlled lifecycle path. | Catalog inspection. | Add/verify append-only status transition audit and atomic, concurrency-safe lifecycle workflow. |
+| M-06 | Storage MIME allowlists and size limits do not prove actual file content matches the declared type. | Bucket configuration and metadata constraint inspection. | Validate file signatures, safe image decoding, dimensions and content scanning server-side. |
+
+### Research collection and publication — separate release gate
+
+- Current device/key governance tables are not a deployed respondent-response collection and synchronisation system.
+- Current sync challenge/batch tables hold challenge/receipt metadata, not respondent answers.
+- No current-schema respondent-response persistence or deployed response-sync gateway was identified in the inspected Preview schema.
+- No current member has `collect_research` or `manage_research_devices` role assignments.
+- Study approval, instrument approval, fieldwork authorisation, enumerator assignment, device approval and participant consent are distinct controls.
+- Quality receipts state `not_verified` and `publicationEligible=false`; source evidence review states `reviewed_not_authenticated`, `respondentProvenanceStatus=not_verified` and `publicationEligible=false`.
+- A final Chairperson endorsement of an exact immutable publication/report digest has not been demonstrated.
+
+**Decision:** Do not authorise real-data fieldwork, offline respondent collection, response synchronisation or public research publication until the full encrypted data path, consent/withdrawal, replay/idempotency, retention, provenance, disclosure suppression, independent review and Chairperson endorsement are tested.
+
+## Positive evidence
+
+1. Finance lifecycle, separation of duties, Assistant Treasurer fallback, delegation limits, rejection reasons, failure atomicity, immutable ledger, duplicate posting prevention and two-session posting concurrency passed disposable PostgreSQL 17 runtime workflow #49658955432.
+2. Finance disposable runtime tests confirmed same-VDC Auditor visibility and cross-VDC read isolation for the tested synthetic schema/workflow.
+3. Storage buckets `vdc-documents` and `vdc-member-photos` are private with configured size and MIME allowlists.
+4. Document object reads require matching metadata path and VDC folder; metadata path must begin with its VDC UUID.
+5. Document and photo policies use VDC-scoped permission helpers; no public bucket policy was found.
+6. Account table grants do not permit authenticated direct INSERT/UPDATE/DELETE.
+7. The targeted SECURITY DEFINER scan found function-level pinned empty search_path across inspected functions and no grant to PostgreSQL PUBLIC in the earlier scan. The Supabase advisor currently reports one anon-executable SECURITY DEFINER function (the QR verifier) and 74 authenticated-executable SECURITY DEFINER functions. The latter are not automatically vulnerabilities: many are intended RPCs with permission checks. Review individually; do not blanket-revoke EXECUTE or change all to INVOKER.
+8. No live account, finance, research, storage object, permission or schema changes were made during this audit.
+
+## Evidence classification
+
+- **Live Preview catalog evidence:** table grants, RLS policy expressions, constraints, triggers, function definitions/privileges, Storage bucket settings and Supabase advisor findings.
+- **Disposable PostgreSQL runtime evidence:** finance synthetic lifecycle/posting/concurrency workflow and other isolated synthetic suites described in earlier batch reports.
+- **Not yet proven:** actual authenticated hosted PostgREST/JWT/RLS/Storage access, session and refresh-token invalidation, signed-URL revocation, file content validation, QR response after migration, and officer-report forged-column denial after remediation.
+- **Not performed:** live data mutation, migration application, production deployment, account/role/permission changes, real respondent fieldwork or independent external review.
+
+## Consolidated next actions
+
+1. Obtain explicit authorisation before any Preview security configuration or migration change; prioritise QR privacy remediation and leaked-password protection.
+2. Complete officer-report workflow/column protection on the PR branch, then test it in disposable PostgreSQL.
+3. Implement and test the account/session lifecycle contract without conflating VDC membership, officer role, delegation or device revocation.
+4. Resolve document category/path and member-photo canonical path hardening.
+5. Prepare synthetic hosted acceptance covering two VDCs, multiple roles, Storage objects, deactivation and JWT/session behaviour. No paid branch or resource may be created without explicit cost approval.
+6. Obtain independent review of migrations, SECURITY DEFINER functions, RLS, Storage and the final hosted acceptance evidence.
+7. Update PR description and checks only after each gate has actual evidence.
+
+## PR status at time of this report
+
+PR #186 remains open, draft and unmerged. Latest checked head was 84239b70d70513ffa86130fe93ce0a58e6fda693; the latest PR metadata reported `mergeable=false`, with no workflow runs and no combined status entries for that head. Keep it draft and do not merge.
