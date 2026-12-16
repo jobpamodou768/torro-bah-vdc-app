@@ -33,6 +33,20 @@ begin
     raise exception 'FAIL: non-canonical path was accepted';
   exception when insufficient_privilege then null;
   end;
+
+  -- Finance permission can upload a financial evidence category.
+  perform set_config('test.manage_documents','false',false);
+  perform set_config('test.manage_finances','true',false);
+  insert into storage.objects(bucket_id,name)
+  values('vdc-documents','30000000-0000-0000-0000-000000000001/receipt/10000000-0000-0000-0000-000000000001/receipt.pdf');
+
+  -- Finance-only permission must not upload a non-financial category.
+  begin
+    insert into storage.objects(bucket_id,name)
+    values('vdc-documents','30000000-0000-0000-0000-000000000001/general_record/10000000-0000-0000-0000-000000000001/unauthorised.pdf');
+    raise exception 'FAIL: finance-only permission uploaded a general document';
+  exception when insufficient_privilege then null;
+  end;
 end
 $test$;
 reset role;
