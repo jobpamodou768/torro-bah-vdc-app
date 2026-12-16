@@ -61,6 +61,8 @@ The UI's MIME and size checks are useful usability checks but are bypassable by 
 
 The current compensation paths also ignore Storage removal errors. If member metadata linking fails, removal of the newly uploaded photo is attempted but its result is not checked. If removal of the previous photo fails after relinking, an inaccessible old object may remain. If document metadata insertion fails, removal of the newly uploaded document is attempted but its result is not checked. Because Storage and Postgres are not one atomic transaction, these are best-effort compensations, not proof of cleanup. The hosted acceptance suite must explicitly simulate failed cleanup and verify an auditable retry/reconciliation path.
 
+The corrected Batch 20 migration and malformed-path regression test passed the `storage-record-binding` job in Finance security regression workflow #49770459040 on code commit `32b270fd4389a1488d192baa4f4b44968b5ec86d`. All nine jobs in that push workflow completed successfully. The corresponding pull-request Finance security regression workflow #49770467704 also passed its Storage job; the remaining non-Storage job was still completing at the time of this report update.
+
 ### Additional Batch 20 hardening
 
 A branch-level policy review found that the canonical document INSERT and orphan DELETE policies cast the first path segment directly to UUID. A malformed VDC folder could raise an invalid UUID cast during policy evaluation rather than cleanly deny access.
