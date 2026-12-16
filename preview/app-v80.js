@@ -447,7 +447,7 @@ async function loadSignedInPhoto(photoPath) {
   try {
     const { data, error } = await supabaseClient.storage
       .from("vdc-member-photos")
-      .createSignedUrl(photoPath, 3600);
+      .createSignedUrl(photoPath, 300);
     if (error || !data?.signedUrl || request !== signedInPhotoRequest) return;
     const image = $("#signedInPhoto");
     const placeholder = $("#signedInPhotoPlaceholder");
