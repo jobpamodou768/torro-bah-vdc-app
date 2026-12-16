@@ -48,6 +48,10 @@ function safeOldPhotoPath(path: string | null, vdcId: string, memberId: string):
   return parts.length === 3 && parts[0] === vdcId && parts[1] === memberId
     && /^[A-Za-z0-9._-]{1,100}$/.test(parts[2]);
 }
+async function recordCleanup(serviceClient: any, details: Record<string, unknown>) {
+  const { error } = await serviceClient.from("vdc_file_cleanup_queue").insert(details);
+  if (error) console.error("VDC file cleanup receipt could not be persisted.");
+}
 function checkFormKeys(form: FormData, allowed: string[]): boolean {
   const allowedSet = new Set(allowed);
   for (const key of form.keys()) {
@@ -69,6 +73,7 @@ export function createVdcFileIngestionHandler(dependencies: {
     let uploadedBucket: "vdc-documents" | "vdc-member-photos" | null = null;
     let uploadedPath: string | null = null;
     let serviceClient: any = null;
+    const cleanupContext: Record<string, unknown> = {};
     try {
       const kind = req.headers.get("x-upload-kind");
       if (kind !== "member-photo" && kind !== "document") return reply(400, { error: "UPLOAD_KIND_INVALID" });
@@ -93,6 +98,7 @@ export function createVdcFileIngestionHandler(dependencies: {
       const { data: authData, error: authError } = await userClient.auth.getUser();
       if (authError || !authData?.user?.id) return reply(401, { error: "AUTHENTICATION_REQUIRED" });
       const userId = authData.user.id;
+      cleanupContext.actor_user_id = userId;
 
       const rawBody = await readBoundedRequestBody(req, maxBytes + FORM_OVERHEAD);
       const formRequest = new Request("https://upload.invalid/", {
@@ -112,6 +118,7 @@ export function createVdcFileIngestionHandler(dependencies: {
 
       const vdcId = requiredText(form.get("vdc_id"), 36, "VDC_ID_INVALID");
       if (!UUID.test(vdcId)) return reply(400, { error: "VDC_ID_INVALID" });
+      cleanupContext.vdc_id = vdcId;
       const fileEntry = form.get("file");
       if (!(fileEntry instanceof File)) return reply(400, { error: "FILE_REQUIRED" });
       const originalName = fileEntry.name;
@@ -127,6 +134,7 @@ export function createVdcFileIngestionHandler(dependencies: {
       if (kind === "member-photo") {
         memberId = requiredText(form.get("member_id"), 36, "MEMBER_ID_INVALID");
         if (!UUID.test(memberId)) return reply(400, { error: "MEMBER_ID_INVALID" });
+        cleanupContext.member_id = memberId;
         const { data: canManage, error: permissionError } = await userClient.rpc("has_vdc_permission", {
           requested_permission: "manage_members", target_vdc_id: vdcId,
         });
@@ -141,6 +149,7 @@ export function createVdcFileIngestionHandler(dependencies: {
         if (title.length < 3) return reply(400, { error: "DOCUMENT_TITLE_INVALID" });
         category = requiredText(form.get("document_category"), 64, "DOCUMENT_CATEGORY_INVALID");
         if (!DOCUMENT_CATEGORIES.has(category)) return reply(400, { error: "DOCUMENT_CATEGORY_INVALID" });
+        cleanupContext.document_category = category;
         const descriptionValue = form.get("description");
         if (descriptionValue !== null && typeof descriptionValue !== "string") return reply(400, { error: "DESCRIPTION_INVALID" });
         description = typeof descriptionValue === "string" ? descriptionValue : "";
@@ -173,17 +182,18 @@ export function createVdcFileIngestionHandler(dependencies: {
 
       if (kind === "member-photo" && memberId && member) {
         const path = vdcId + "/" + memberId + "/" + objectId + "." + validated.extension;
+        uploadedBucket = "vdc-member-photos"; uploadedPath = path;
         const { error: uploadError } = await serviceClient.storage.from("vdc-member-photos").upload(path, validated.bytes, {
           upsert: false, contentType: validated.mimeType, cacheControl: "3600",
         });
         if (uploadError) throw new Error("PHOTO_OBJECT_UPLOAD_FAILED");
-        uploadedBucket = "vdc-member-photos"; uploadedPath = path;
         const { error: updateError, count } = await userClient.from("members")
           .update({ photo_path: path, photo_uploaded_at: new Date().toISOString() }, { count: "exact" })
           .eq("id", memberId).eq("vdc_id", vdcId);
         if (updateError || count !== 1) {
           const cleanup = await serviceClient.storage.from("vdc-member-photos").remove([path]);
           uploadedPath = cleanup.error ? path : null;
+          if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: "vdc-member-photos", object_path: path, reason: "member_photo_link_failed", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
           return reply(409, { error: "MEMBER_PHOTO_LINK_FAILED", cleanup_pending: Boolean(cleanup.error) });
         }
         uploadedPath = null;
@@ -191,8 +201,10 @@ export function createVdcFileIngestionHandler(dependencies: {
         if (member.photo_path && member.photo_path !== path && safeOldPhotoPath(member.photo_path, vdcId, memberId)) {
           const cleanup = await serviceClient.storage.from("vdc-member-photos").remove([member.photo_path]);
           cleanupPending = Boolean(cleanup.error);
+          if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: "vdc-member-photos", object_path: member.photo_path, reason: "previous_member_photo_cleanup_failed", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
         } else if (member.photo_path && member.photo_path !== path) {
           cleanupPending = true;
+          await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: "vdc-member-photos", object_path: member.photo_path, reason: "legacy_member_photo_path_manual_review" });
         }
         return reply(200, {
           ok: true, kind, member_id: memberId, storage_path: path,
@@ -203,11 +215,11 @@ export function createVdcFileIngestionHandler(dependencies: {
 
       if (kind === "document" && title && category) {
         const path = vdcId + "/" + category + "/" + userId + "/" + objectId + "." + validated.extension;
+        uploadedBucket = "vdc-documents"; uploadedPath = path;
         const { error: uploadError } = await serviceClient.storage.from("vdc-documents").upload(path, validated.bytes, {
           upsert: false, contentType: validated.mimeType, cacheControl: "3600",
         });
         if (uploadError) throw new Error("DOCUMENT_OBJECT_UPLOAD_FAILED");
-        uploadedBucket = "vdc-documents"; uploadedPath = path;
         const { error: metadataError } = await serviceClient.from("vdc_documents").insert({
           vdc_id: vdcId, document_title: title, document_category: category,
           original_file_name: originalName, storage_path: path, mime_type: validated.mimeType,
@@ -217,6 +229,7 @@ export function createVdcFileIngestionHandler(dependencies: {
         if (metadataError) {
           const cleanup = await serviceClient.storage.from("vdc-documents").remove([path]);
           uploadedPath = cleanup.error ? path : null;
+          if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: "vdc-documents", object_path: path, reason: "document_metadata_registration_failed", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
           return reply(409, { error: "DOCUMENT_METADATA_REGISTRATION_FAILED", cleanup_pending: Boolean(cleanup.error) });
         }
         uploadedPath = null;
@@ -232,6 +245,7 @@ export function createVdcFileIngestionHandler(dependencies: {
       if (uploadedBucket && uploadedPath && serviceClient) {
         const cleanup = await serviceClient.storage.from(uploadedBucket).remove([uploadedPath]);
         cleanupPending = Boolean(cleanup.error);
+        if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: uploadedBucket, object_path: uploadedPath, reason: "unexpected_upload_failure_cleanup", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
       }
       const code = error instanceof Error ? error.message : "UPLOAD_FAILED";
       if (code === "FILE_TOO_LARGE" || code === "FILE_SIZE_INVALID") return reply(413, { error: code });
