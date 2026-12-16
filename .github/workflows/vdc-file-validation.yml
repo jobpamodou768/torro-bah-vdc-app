@@ -8,7 +8,6 @@ on:
       - "supabase/functions/vdc-file-ingestion/index.ts"
       - "supabase/migrations/20261216210000_route_vdc_file_writes_through_ingestion.sql"
       - "preview/app-v80.js"
-      - "tests/vdc-file-ingestion-lockdown-static.sh"
       - "tests/vdc-file-validation.test.ts"
       - "tests/vdc-file-ingestion-handler.test.ts"
       - "tests/vdc-file-ingestion-lockdown-static.sh"
@@ -18,7 +17,13 @@ on:
       - finance/runtime-verification-mainline
     paths:
       - "supabase/functions/_shared/vdc-file-validation.ts"
+      - "supabase/functions/_shared/vdc-file-ingestion-handler.ts"
+      - "supabase/functions/vdc-file-ingestion/index.ts"
+      - "supabase/migrations/20261216210000_route_vdc_file_writes_through_ingestion.sql"
+      - "preview/app-v80.js"
       - "tests/vdc-file-validation.test.ts"
+      - "tests/vdc-file-ingestion-handler.test.ts"
+      - "tests/vdc-file-ingestion-lockdown-static.sh"
       - ".github/workflows/vdc-file-validation.yml"
 
 permissions:
