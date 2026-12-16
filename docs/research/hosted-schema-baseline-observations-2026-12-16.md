@@ -173,3 +173,26 @@ On PR head `2cf141513fef0d01a73ca031276548e017b64be4`:
 The Preview schema-only export from run `49830592796` passed and produced artifact `17015698818` (136,549 bytes; SHA-256 `f1c1afb4ac48a7ebd119375930cc0eb2fd558046136e9b7070eb64d07234ebfc`). Comparing its SQL with the preceding Preview export shows identical 24,997-line content except for the generated pg_dump `\\restrict`/`\\unrestrict` nonce. The Preview schema therefore remained unchanged between these two exports. The SQL file SHA-256 is `8920f40fc565a0365d19cbe628394811b254f17c9e1530559c0a5a0f2433d186`.
 
 Main schema export in the same run remains blocked before connection because `SUPABASE_MAIN_DB_URL` is still absent. This is not evidence of a Main database failure. No hosted SQL, grants, role mappings or data were changed.
+
+
+## Migration-ledger to repository-source inventory — 16 December 2026
+
+A read-only comparison was made against the live `supabase_migrations.schema_migrations` ledgers and the SQL files present in the PR head tree (`0ea7c240b08024a7926b289b92fe1b077bcfe4cb`). Matching used normalized migration names (removing filename timestamp prefixes); this is a source-inventory check, not proof that a similarly named file has identical SQL.
+
+**Preview**
+- Live ledger: 158 entries.
+- Repository: 77 files under `supabase/migrations/`.
+- 74 ledger entries have a matching normalized migration filename.
+- 84 ledger entries have no matching migration source filename in the current tree.
+- The unmatched set includes the original Preview baseline/batched schema build (16 entries) and a number of later applied migrations, including officer/reporting, document, finance, membership and December 15 security changes. Two applied December 15 migrations are retained under `docs/preview-migrations/applied/`, but many other ledger entries still have no matching source file in the current tree.
+- Three additional current-tree migration proposals are not applied: the four Preview remediation proposals are under `docs/preview-migrations/` (and one Main proposal under `docs/main-migrations/`); they must not be treated as applied migration sources.
+
+**Main**
+- Live ledger: 14 entries.
+- No Main ledger entry has an exact normalized filename match among current `supabase/migrations/` and `docs/main-migrations/` files.
+- This is a clear Main migration-source provenance gap. Some repository migrations may be functionally related under different names (for example the RLS init-plan optimization), but that must be established by comparing SQL definitions and live catalog state—not by guessing from names.
+
+**Interpretation and required action**
+The live schema-only exports are valuable snapshots of current definitions, but they do not replace the historical migration source chain. Do not regenerate migrations from the live schema and mark them as if they were the original applied history. Preserve the ledgers, recover the missing original SQL from repository history/backups/CI artifacts where possible, and build a separately reviewed, forward-only reconciliation plan for each project. Until that provenance and definition reconciliation is complete, migration deployment and PR merge remain blocked.
+
+Latest PR head `0ea7c240b08024a7926b289b92fe1b077bcfe4cb` keeps PR #187 open and draft. The isolated Main trigger-only function ACL regression and the other reported security/regression workflows passed; the schema export workflow still fails only on the missing Main Actions secret. No hosted database was changed.
