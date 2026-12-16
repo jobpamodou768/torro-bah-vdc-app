@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql"
+      - "docs/preview-migrations/202612160004_minimise_public_membership_card_verification_response.sql"
       - "preview/app-v80.js"
       - "preview/index.html"
       - "tests/membership-card-token-security-runtime.sql"
@@ -13,6 +14,7 @@ on:
     branches: [main]
     paths:
       - "docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql"
+      - "docs/preview-migrations/202612160004_minimise_public_membership_card_verification_response.sql"
       - "preview/app-v80.js"
       - "preview/index.html"
       - "tests/membership-card-token-security-runtime.sql"
