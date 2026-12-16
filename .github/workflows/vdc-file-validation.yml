@@ -4,7 +4,10 @@ on:
   pull_request:
     paths:
       - "supabase/functions/_shared/vdc-file-validation.ts"
+      - "supabase/functions/_shared/vdc-file-ingestion-handler.ts"
+      - "supabase/functions/vdc-file-ingestion/index.ts"
       - "tests/vdc-file-validation.test.ts"
+      - "tests/vdc-file-ingestion-handler.test.ts"
       - ".github/workflows/vdc-file-validation.yml"
   push:
     branches:
@@ -26,4 +29,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check and run file validation tests
-        run: deno test --check tests/vdc-file-validation.test.ts
+        run: deno test --check tests/vdc-file-validation.test.ts tests/vdc-file-ingestion-handler.test.ts
