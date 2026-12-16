@@ -1,4 +1,5 @@
 name: Export independent hosted Main and Preview schema baselines
+# Keep both exports schema-only and isolated; never publish database connection strings or data.
 
 on:
   push:
