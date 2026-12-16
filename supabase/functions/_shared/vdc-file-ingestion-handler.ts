@@ -192,7 +192,13 @@ export function createVdcFileIngestionHandler(dependencies: {
         const { error: updateError, count } = await userClient.from("members")
           .update({ photo_path: path, photo_uploaded_at: new Date().toISOString() }, { count: "exact" })
           .eq("id", memberId).eq("vdc_id", vdcId);
-        if (updateError || count !== 1) {
+        let linkConfirmed = !updateError && count === 1;
+        if (!updateError && !linkConfirmed) {
+          const verification = await serviceClient.from("members")
+            .select("photo_path").eq("id", memberId).eq("vdc_id", vdcId).maybeSingle();
+          linkConfirmed = !verification.error && verification.data?.photo_path === path;
+        }
+        if (updateError || !linkConfirmed) {
           const cleanup = await serviceClient.storage.from("vdc-member-photos").remove([path]);
           uploadedPath = cleanup.error ? path : null;
           if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: "vdc-member-photos", object_path: path, reason: "member_photo_link_failed", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
