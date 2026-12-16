@@ -38,7 +38,8 @@ function makeHarness(options: { permission?: boolean; member?: any; metadataErro
 async function makeRequest(kind: "document" | "member-photo", fields: Record<string,string>, filename: string, bytes = pngBytes()) {
   const form = new FormData(); form.set("kind",kind);
   for (const [key,value] of Object.entries(fields)) form.set(key,value);
-  form.set("file",new File([bytes],filename,{type:"application/octet-stream"}));
+  const fileBuffer=new ArrayBuffer(bytes.byteLength);new Uint8Array(fileBuffer).set(bytes);
+  form.set("file",new File([fileBuffer],filename,{type:"application/octet-stream"}));
   return new Request("https://example.test/upload",{method:"POST",headers:{"authorization":"Bearer user-token","x-upload-kind":kind},body:form});
 }
 Deno.test("document ingestion authenticates, checks permission, uploads and registers metadata", async () => {
