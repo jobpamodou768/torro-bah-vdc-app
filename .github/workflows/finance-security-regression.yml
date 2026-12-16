@@ -38,6 +38,8 @@ on:
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
       - ".github/workflows/finance-security-regression.yml"
+      - "supabase/migrations/20261216200000_enforce_canonical_document_storage_upload_paths.sql"
+      - "tests/document-storage-path-acceptance.sql"
   pull_request:
     branches:
       - "main"
@@ -69,6 +71,8 @@ on:
       - "tests/storage-record-binding-acceptance.sql"
       - "tests/storage-record-binding-runtime.sh"
       - ".github/workflows/finance-security-regression.yml"
+      - "supabase/migrations/20261216200000_enforce_canonical_document_storage_upload_paths.sql"
+      - "tests/document-storage-path-acceptance.sql"
   workflow_dispatch:
 
 permissions:
