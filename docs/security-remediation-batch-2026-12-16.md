@@ -30,6 +30,22 @@ A safe migration must coordinate all of the following in one release:
 
 Do not remove or null existing UUID values until the compatibility and reissue plan is approved and tested.
 
+## Preview membership-card QR access hardening
+
+A focused compatibility-preserving remediation is now included:
+- `docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql` retains the existing card token for current cards and existing QR URLs.
+- The card-details RPC continues to return card metadata to an Auditor with `audit_records`, but returns a NULL token unless the caller also has `manage_members`.
+- The active Preview client (`preview/app-v80.js`) now clears/hides the QR and print control when the RPC intentionally withholds the token. Secretary General retains QR/reprint behavior under the current role mapping.
+- This is a least-privilege containment step, not yet the full at-rest token-hashing redesign. The legacy UUID remains stored and remains valid for existing cards. No cards are invalidated.
+
+Acceptance tests must prove that:
+- Secretary General with `manage_members` can open/reprint existing cards.
+- Auditor with only `audit_records` can view permitted metadata but receives NULL for `verification_token` and cannot reconstruct the QR from the RPC.
+- Users without either permission are denied.
+- A card from another VDC is denied.
+- Existing QR URLs continue to verify before and after this migration.
+- The client does not render or print a QR when token is NULL.
+
 ## Required acceptance tests
 
 ### Financial approval limits
