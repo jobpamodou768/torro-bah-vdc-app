@@ -1,0 +1,36 @@
+do $test$
+begin
+ begin
+  insert into public.vdc_documents(id,vdc_id,document_category,storage_path,uploaded_by)
+  values('50000000-0000-0000-0000-000000000001','30000000-0000-0000-0000-000000000001','receipt',
+  '30000000-0000-0000-0000-000000000001/general_record/10000000-0000-0000-0000-000000000001/file.pdf',
+  '10000000-0000-0000-0000-000000000001');
+  raise exception 'FAIL: mismatched document category path was accepted';
+ exception when check_violation then null;
+ end;
+end
+$test$;
+select set_config('request.jwt.claim.sub','10000000-0000-0000-0000-000000000001',false);
+select set_config('test.vdc_id','30000000-0000-0000-0000-000000000001',false);
+select set_config('test.manage_members','true',false);
+set role authenticated;
+do $test$
+declare n integer;
+begin
+ select count(*) into n from storage.objects where bucket_id='vdc-member-photos';
+ if n<>1 then raise exception 'FAIL: only the linked same-VDC photo should be readable; got %',n; end if;
+ insert into storage.objects(bucket_id,name) values('vdc-member-photos','30000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000002/new.jpg');
+ begin
+  insert into storage.objects(bucket_id,name) values('vdc-member-photos','30000000-0000-0000-0000-000000000001/90000000-0000-0000-0000-000000000099/forged.jpg');
+  raise exception 'FAIL: object for unknown member was accepted';
+ exception when insufficient_privilege then null;
+ end;
+ begin
+  insert into storage.objects(bucket_id,name) values('vdc-member-photos','30000000-0000-0000-0000-000000000002/20000000-0000-0000-0000-000000000003/forged.jpg');
+  raise exception 'FAIL: cross-VDC object was accepted';
+ exception when insufficient_privilege then null;
+ end;
+end
+$test$;
+reset role;
+select 'PASS: document category path identity and member-photo record/VDC binding' as result;
