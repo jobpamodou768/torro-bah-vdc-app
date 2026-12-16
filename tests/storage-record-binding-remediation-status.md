@@ -1,47 +1,54 @@
-# VDC Storage Record-Binding Remediation — Batch 19
+# VDC Storage Record-Binding Remediation — Batches 19–21
 
 Date: 2026-12-16
 PR: #186
 Branch: finance/runtime-verification-mainline
 
 ## Finding
+
 Live Preview catalog inspection found that the private Storage buckets were VDC-scoped, but member-photo policies did not bind the second object-path segment to a real member in that VDC. Document metadata checked the VDC prefix but did not require path category/uploader segments to match the metadata row.
 
 The current UI generates canonical paths:
 - Documents: `<vdc_id>/<document_category>/<authenticated_user_id>/<unique_filename>`
 - Member photos: `<vdc_id>/<member_id>/<unique_filename>`
 
-Read-only Preview aggregate checks found all existing paths in the sampled records followed those formats (one document and three linked member-photo records). No object content was downloaded.
+Read-only Preview aggregate checks found sampled existing paths followed those formats. No object content was downloaded.
 
-## PR-branch remediation
+## Batch 19 — member-photo and document metadata binding
+
 Migration `20261216190000_bind_storage_objects_to_vdc_records.sql`:
 - Adds and validates a document metadata CHECK requiring four path segments and matching VDC, category and uploader identity.
 - Replaces member-photo INSERT/UPDATE/DELETE policies to require a real member whose ID and VDC match the object path.
 - Replaces member-photo SELECT to require the exact `members.photo_path` link, matching member/VDC, and `view_members`.
 - Preserves VDC-scoped `manage_members` writes and `view_members` reads.
+- Uses a narrowly scoped private SECURITY DEFINER helper to avoid unintentionally requiring `view_members` just to manage a photo; helper uses an empty pinned search_path and safely rejects malformed UUID path segments.
 
-The UI upload sequence remains compatible: upload to the member-specific path, update that member's `photo_path`, then remove the previous photo. The new object becomes readable once linked; the old object remains deletable by an authorised manager after the link changes.
+## Batch 20 — canonical document object upload paths
 
-## Evidence boundary
-A disposable PostgreSQL 17 fixture and workflow job are added. The test must pass before this batch is CI-certified. It does not prove hosted Supabase Storage/PostgREST behaviour, actual object-byte MIME validation, signed-URL expiry or full production compatibility.
+Migration `20261216200000_enforce_canonical_document_storage_upload_paths.sql`:
+- Requires exactly three folder segments plus a filename.
+- Requires an allowed document category and uploader identity matching `auth.uid()`.
+- Preserves VDC-scoped document/finance permission logic.
+- Restricts orphan-object deletion to canonical paths owned by the authenticated uploader and prevents deletion of metadata-linked objects.
 
-No Preview migration, object mutation, permission change or deployment was performed. Do not apply this migration to Preview without explicit authorisation.
+## Batch 21 — signed URL lifetime
 
+- Reduced the one 3,600-second member-photo signed URL in `preview/app-v80.js` to 300 seconds.
+- Bumped the preview asset cache query to `v=133`.
+- Added `tests/storage-signed-url-ttl-check.sh`; all current numeric signed URL TTLs are 300–600 seconds.
+- Previously issued signed URLs remain valid until their own expiry; reducing future TTLs does not revoke them immediately.
 
-## CI verification update
+## CI verification — passed
 
-The initial test failure was caused by the disposable fixture missing `USAGE` on schema `storage`. The fixture was corrected without weakening the production policies. Workflow #49764518727 passed all nine jobs, including the Batch 19 storage binding suite.
+Workflow run **#49768406590**, on commit `e28de8618274aafb1836450a007742f068c0a3e5`, completed successfully:
+- All 9 of 9 finance/security regression jobs passed.
+- `storage-record-binding` passed both the VDC Storage record-binding regression and short signed-URL lifetime test.
+- Personal VDC history, officer application privacy, account lifecycle identity reads, Assistant Treasurer fallback, officer-report protection, legacy approval separation, member identity binding and financial debt write guard also passed.
 
-## Batch 20 — document object upload path
+The earlier fixture syntax issue and migration helper-signature replacement issue were corrected on the PR branch. This run certifies the current tested branch state for these isolated regression suites.
 
-A further review found that the existing document upload policy allowed three-or-more folder segments. Added migration `20261216200000_enforce_canonical_document_storage_upload_paths.sql` to enforce exactly three folder segments plus a filename, an allowed document category, and uploader identity matching `auth.uid()`. It preserves existing VDC document/finance permission logic and restricts orphan-object deletion to canonical paths owned by the authenticated uploader. The expanded Storage workflow now also tests malformed paths. Batch 20 awaits CI.
+## Evidence boundary and deployment status
 
+These are disposable PostgreSQL regression fixtures and static source checks. They do not prove hosted Supabase Storage/PostgREST behaviour, actual object-byte MIME validation, hosted signed-URL expiry/revocation, or full production compatibility.
 
-## Batch 21 — Signed URL lifetime
-
-Reduced the one 3,600-second member-photo signed URL in `preview/app-v80.js` to 300 seconds and bumped the preview asset cache query to `v=133`. All current signed URL TTLs are 300–600 seconds. Added `tests/storage-signed-url-ttl-check.sh` to the Storage workflow. CI is pending. Existing issued signed URLs still remain valid until their own expiry; no Preview deployment was performed.
-
-
-### Batch 19 policy-helper refinement
-
-The member-photo Storage policies now call a narrowly scoped private SECURITY DEFINER helper. It checks the caller's exact VDC permission, confirms member/VDC identity independently of the member table's SELECT RLS policy, and safely rejects malformed UUID path segments. Tests now cover a manager who has `manage_members` but not `view_members`, plus malformed legacy object paths. Latest workflow #49765897639 is queued; revalidation is pending.
+No Preview migration, object mutation, permission change or deployment was performed. Do not apply these migrations to Preview without explicit authorisation.
