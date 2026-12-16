@@ -45,8 +45,8 @@ function validDate(value: string): boolean {
 function safeOldPhotoPath(path: string | null, vdcId: string, memberId: string): boolean {
   if (!path) return false;
   const parts = path.split("/");
-  return parts.length === 4 && parts[0] === vdcId && parts[1] === memberId
-    && UUID.test(parts[2]) && /^[A-Za-z0-9._-]{1,100}$/.test(parts[3]);
+  return parts.length === 3 && parts[0] === vdcId && parts[1] === memberId
+    && /^[A-Za-z0-9._-]{1,100}$/.test(parts[2]);
 }
 
 export function createVdcFileIngestionHandler(dependencies: {
@@ -115,7 +115,7 @@ export function createVdcFileIngestionHandler(dependencies: {
           .select("id,vdc_id,photo_path").eq("id", memberId).eq("vdc_id", vdcId).maybeSingle();
         if (memberError) throw new Error("MEMBER_LOOKUP_FAILED");
         if (!member) return reply(404, { error: "VDC_MEMBER_NOT_FOUND" });
-        const path = `${vdcId}/${memberId}/${userId}/${objectId}.${validated.extension}`;
+        const path = `${vdcId}/${memberId}/${objectId}.${validated.extension}`;
         const { error: uploadError } = await serviceClient.storage.from("vdc-member-photos").upload(path, validated.bytes, {
           upsert: false, contentType: validated.mimeType, cacheControl: "3600",
         });
