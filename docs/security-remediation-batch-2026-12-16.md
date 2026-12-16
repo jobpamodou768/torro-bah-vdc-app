@@ -149,3 +149,35 @@ The existing research-governance authority workflow is not a ready-made device g
 **Governance rule:** no continuity override, administrator shortcut, or platform-owner intervention may substitute for the VDC's own approval. If no authorised approver is available, the request remains pending; it is not auto-approved.
 
 No role mapping, user-specific grant, device state, or hosted database policy was changed during this review.
+
+
+## Consolidated security release-gate register — 16 December 2026
+
+This register separates completed local/CI evidence from items that still require hosted authentication, governance decisions, or independent review. A green GitHub workflow is not proof that the hosted Supabase Auth/JWT/PostgREST/RLS boundary has been accepted.
+
+### Automated evidence
+
+- **PR #186 — finance runtime verification:** latest PR head observed during this register update: `6c4086c24537a17f5b209a1a1e4845b586784ebb`. All 11 associated workflow runs returned completed/success, including Finance security regression tests, CodeQL, migration guard, public membership-card privacy regression, account provisioning and research checks. The PR remains open and draft. Its disposable PostgreSQL tests are useful evidence, but do not replace hosted Auth/JWT/PostgREST/RLS acceptance.
+- **PR #187 — security remediation batch:** latest head observed: `50a9fb6a33b744ae4026f8d9b6a414117d5ed4f4`. The membership-card QR token security workflow, security remediation SQL regressions, migration-version guard, trigger privilege guard, account provisioning and other completed checks returned success. At the time of this register, Research project creation release checks and CodeQL were still in progress. Recheck those runs before treating CI as fully green. PR remains open and draft.
+
+### Release gates and disposition
+
+| Gate | Current status | Required closure evidence |
+|---|---|---|
+| Hosted Auth/JWT/PostgREST/RLS acceptance | **Open — not run** | Authenticated test identities in an isolated hosted environment; test role claims, RLS branches, VDC isolation, RPC grants and direct-table denial. Do not create a paid/hourly branch without explicit budget approval. |
+| Independent security review | **Open** | Reviewer other than the implementation author inspects migrations, function ACLs, RLS behavior, QR flow, finance controls and test evidence; record findings and disposition. |
+| PR #186 finance runtime verification | **CI passed; hosted gate open** | Reconcile latest schema/contract with hosted project, complete hosted JWT/PostgREST tests, independent review, then decide merge separately. Keep draft meanwhile. |
+| PR #187 remediation regression CI | **Partially passed; two workflows were in progress at register time** | Confirm CodeQL and Research project creation workflow complete successfully on exact current head; rerun only failed jobs if necessary. |
+| Migration target and history | **Open** | Confirm main migration chain against Main NEXUS project; confirm Preview-only SQL against the designated Preview schema and migration history; verify no duplicate or drifted migration. Never apply Preview-only SQL to Main. |
+| Finance approval-limit separation | **Code + isolated regression prepared; hosted migration not applied** | Independent review, hosted test on disposable/approved environment, validate existing rows, then controlled deployment decision. |
+| Preview officer-report clarification reason | **Preview-only proposal; not applied** | Verify exact deployed function signature, ACLs, callers and UI behavior; run isolated regression and hosted Preview acceptance before applying. |
+| Preview membership-card token hardening | **Preview-only proposal; CI passed; not applied** | Verify client compatibility and migration target; test old UUID cards, new hashed tokens, issuance/print/reissue, audit-only access and verifier; then controlled Preview deployment. |
+| Public QR verifier privacy | **Reviewed; data-minimisation change still open** | Approve public response fields through VDC privacy decision; use generic invalid response and minimal valid payload; implement and test both Main and Preview without breaking public QR checks. |
+| Research-device authority | **Governance route documented; no grants** | Build narrowly scoped, named-account, VDC-specific, time-limited capability based on recorded VDC resolution and independent approval; isolated tests for expiry/revocation, self-approval and cross-VDC denial. |
+| Participant withdrawal attestation | **Protocol documented; technical workflow open** | Implement minimal claimant/authority attestation and restricted audit fields; test participant, guardian/representative, uncertain claimant, expired assignment, post-fieldwork, manager override and cross-VDC cases. |
+| Secretary General account-label visibility | **Design recommendation open** | If confirmed as a workflow need, implement narrow read-only same-VDC account-label RPC; do not grant broad bank/cashbook table access. Test no balances/account numbers/secrets, no writes and cross-VDC denial. |
+| Leaked-password protection | **Plan/configuration dependent; not enabled** | Check actual Supabase plan and dashboard setting. Do not infer plan from warnings or spend money solely to clear a warning; if unavailable on current plan, document residual risk and enforce strong password policy available on that plan. |
+
+### Deployment rule
+
+No PR merge, hosted migration, permission mapping, or production deployment is authorised by this register. Each gate must have its own evidence and approval. If hosted testing would incur a charge, stop before creating the resource and obtain explicit budget approval. A failed or unavailable gate remains visibly open; it must not be marked complete by inference.
