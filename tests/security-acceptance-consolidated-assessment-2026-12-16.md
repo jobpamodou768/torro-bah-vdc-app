@@ -4,7 +4,7 @@ Date: 2026-12-16
 Repository: jobpamodou768/torro-bah-vdc-app
 PR: #186
 Branch: finance/runtime-verification-mainline
-Latest security-remediation review: 2026-12-16; PR head at last check: f55d05a7d708c8db046f61f88f92175bdc7ca8eb
+Latest security-remediation review: 2026-12-16; PR head before this documentation update: 3ece3930bda2edda64f0e241e7bc924a6e9f3392
 
 ## Executive decision
 
@@ -131,7 +131,7 @@ A PR-branch-only migration `20261216160000_require_active_access_for_personal_vd
 
 Separate submitters and VDC staff rely on existing VDC permission branches rather than identity-only self access. The change preserves existing VDC manager/approver access paths.
 
-Disposable PostgreSQL 17 fixture, structural assertions and workflow job were added. The job result must be verified for the latest code-bearing commit before this regression is called passed.
+Disposable PostgreSQL 17 fixture, structural assertions and workflow job were added. Workflow #49761919254 passed all seven jobs, including this personal-history access regression.
 
 Limitations: row-level policy changes do not filter columns. The officer-position applicant row still contains `review_notes`; membership and termination records expose decision reasons. A minimal appeal/status endpoint is not yet implemented. The own-row `user_accounts` status view is retained intentionally, but its column exposure should be revisited if sensitive columns are added.
 
@@ -150,6 +150,23 @@ PR-branch migration `20261216180000_isolate_officer_application_reviewer_notes.s
 
 The Officer Opportunities UI now queries the full application table only for managers/reviewers; ordinary applicants use the limited RPC. Applicant-facing status and duplicate-application detection are retained without retrieving internal reviewer notes.
 
-A disposable PostgreSQL 17 test and workflow job were added to prove base-table denial, limited own-status access, no reviewer_notes in RPC output, and denial after synthetic account suspension. Workflow #49762584864 was queued at the time of this assessment; confirm its completion before marking Batch 17 passed.
+A disposable PostgreSQL 17 test and workflow job were added to prove base-table denial, limited own-status access, no reviewer_notes in RPC output, and denial after synthetic account suspension. GitHub Actions workflow #49762584864 completed successfully. All eight jobs passed: officer-application-status-privacy, officer-report-protection, assistant-treasurer-posting-fallback, financial-debt-write-guard, personal-vdc-history-access, account-lifecycle-identity-reads, member-identity-binding and legacy-approval-separation.
 
 This endpoint is not a general account-suspension appeal channel: suspended accounts cannot call it. The separate account appeal/status route remains open. No Preview deployment or live account/data change occurred.
+
+
+## Batch 18 — suspension appeal channel design and personal decision-reason review (2026-12-16)
+
+A design-only contract was added at `docs/account-suspension-appeal-channel-design-contract.md`. It specifies a narrow, separate appeal intake route for suspended/deactivated accounts. Ordinary PostgREST and Storage access remain denied; the appeal route must use proof of account control, one-time challenge, rate limits, replay protection, audit and retention. Its response is allowlisted and cannot expose VDC records, reviewer identities, internal notes or unrelated history. An appeal does not automatically lift a security hold.
+
+No implementation or authority grant was made. The contract explicitly leaves implementation blocked until the platform-wide account authority model is approved. Software ownership does not confer access to VDC-owned data or authority to decide appeals.
+
+The remaining personal-case columns were reviewed against their user-facing purpose:
+- Membership applicants retain their own application and the written decision/rejection reason while their platform account is active. This supports the established requirement for a written reason and does not grant third-party submitter access under the Batch 16 policy.
+- An officer-termination requester retains their own request and decision reason only while they remain an active approved member of that exact VDC. This supports transparent notice of the decision; VDC-authorised managers/approvers retain their scoped review access.
+- Vacancy notifications are recipient-specific and contain the notification title/message; no reviewer-note field was identified.
+- Own `user_accounts` status and status reason remain an intentional narrow account-status view. The separate appeal route is still required for users who cannot use ordinary account access.
+
+These are deliberate user-facing decision disclosures, not internal reviewer-note disclosure. No further column-isolation migration was justified by this review. Hosted JWT/PostgREST behaviour remains untested, so the policies are not yet hosted-accepted.
+
+No Preview migration, Auth/session action, permission change, account update, deployment or live record mutation was performed.
