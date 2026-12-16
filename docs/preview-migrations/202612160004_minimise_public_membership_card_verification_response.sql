@@ -6,7 +6,7 @@
 -- Unknown, malformed, superseded, revoked, and non-approved credentials all
 -- return the same NOT VALID result to avoid a status/existence oracle.
 
- drop function public.verify_vdc_membership_card(text);
+ drop function if exists public.verify_vdc_membership_card(text);
 
 create function public.verify_vdc_membership_card(card_token text)
 returns table(verification_status text)
