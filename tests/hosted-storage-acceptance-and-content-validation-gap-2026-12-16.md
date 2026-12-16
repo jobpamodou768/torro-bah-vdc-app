@@ -51,6 +51,37 @@ Storage bucket MIME allowlists and object metadata validate the declared type, n
 
 The only active Preview Edge Function is `research-device-enrolment-gateway`; it handles research device enrolment proof and is not a document/photo ingestion service. It must not be repurposed or changed for this unrelated upload path without a separate design and review.
 
+## Follow-up source and policy review — 2026-12-16
+
+The deployed Preview entry point currently loads `preview/app-v80.js?v=133` from `preview/index.html`. Both upload workflows still send the original browser File directly to Supabase Storage:
+- Member photographs are uploaded directly to `vdc-member-photos`, then `members.photo_path` is updated, then the old object is removed.
+- Documents are uploaded directly to `vdc-documents`, then a `vdc_documents` metadata row is inserted.
+
+The UI's MIME and size checks are useful usability checks but are bypassable by a modified client. Storage receives the client-supplied `contentType`; no server-side byte validation occurs before the object becomes available.
+
+The current compensation paths also ignore Storage removal errors. If member metadata linking fails, removal of the newly uploaded photo is attempted but its result is not checked. If removal of the previous photo fails after relinking, an inaccessible old object may remain. If document metadata insertion fails, removal of the newly uploaded document is attempted but its result is not checked. Because Storage and Postgres are not one atomic transaction, these are best-effort compensations, not proof of cleanup. The hosted acceptance suite must explicitly simulate failed cleanup and verify an auditable retry/reconciliation path.
+
+### Additional Batch 20 hardening
+
+A branch-level policy review found that the canonical document INSERT and orphan DELETE policies cast the first path segment directly to UUID. A malformed VDC folder could raise an invalid UUID cast during policy evaluation rather than cleanly deny access.
+
+The PR branch now guards both casts with a UUID-format check and returns false for malformed identifiers. A regression case was added for a malformed VDC folder. This is a PR-branch-only change; it has not been applied to Preview. The updated Storage regression workflow is running against the latest branch head; its result must be reviewed before this change is considered passed.
+
+### Required server-side validation boundary
+
+The current direct-to-Storage upload path cannot provide trustworthy content validation. The next implementation must use a dedicated, authenticated file-ingestion Edge Function (not the research device-enrolment function) or another reviewed server-side ingestion service. The design must:
+- authenticate the caller's JWT and resolve the caller's active account, approved membership, exact VDC, target member/document category and required permission using authoritative database checks;
+- enforce bounded request streaming and the bucket-specific size limits before unbounded buffering;
+- detect actual file signatures and structural validity, not accept the browser MIME or extension as evidence;
+- safely decode and re-encode images with a maintained, runtime-compatible library, enforcing pixel/dimension limits and stripping unnecessary metadata;
+- use maintained PDF/Office parsing or a vetted scanner where feasible; unsupported/ambiguous formats must fail closed rather than be passed through as validated;
+- keep objects private/quarantined until validation and metadata registration both succeed;
+- ensure authenticated clients cannot bypass the ingestion function by uploading directly to the final buckets;
+- make object creation, metadata linking, failure cleanup, retries and stale-object reconciliation auditable and idempotent;
+- avoid placing service-role credentials in the browser and never return a service-role token or unrestricted storage path capability.
+
+No ingestion function or new dependency has been added yet. A half-implemented signature-only proxy would create a false sense of security, especially for image decoding, Office/PDF structure and cleanup. The implementation remains blocked on a reviewed runtime-compatible parser/re-encoder choice and its tests; no external scanning service or paid resource is assumed or authorised.
+
 ## Required hosted acceptance before release
 
 Use synthetic test users and two synthetic VDCs only. The test must run through real authenticated Supabase clients/PostgREST/Storage, not service-role-only SQL. Do not use real member photos, identity documents, financial records or respondent data.
