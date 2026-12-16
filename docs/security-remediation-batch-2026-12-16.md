@@ -188,3 +188,12 @@ No PR merge, hosted migration, permission mapping, or production deployment is a
 - PR #187 code/test commit `50a9fb6a33b744ae4026f8d9b6a414117d5ed4f4`: the Research project creation release checks subsequently completed successfully. The Membership card QR token security and Security remediation SQL regressions also completed successfully, as did the other completed checks. CodeQL was still in progress at the latest poll; do not mark PR #187 CI fully green until CodeQL completes successfully.
 - The latest PR #187 head is now documentation-only commit `bc2571ca3e69c01ecbfe6a4f37d2f26232a07385`. The commit diff confirms only `docs/security-remediation-batch-2026-12-16.md` changed. No workflow run was returned for this docs-only commit. The code/test evidence above therefore refers to the immediately preceding code commit, not a fresh rerun on the documentation commit.
 - PR #186 head `6c4086c24537a17f5b209a1a1e4845b586784ebb`: all 11 associated workflow runs were confirmed completed successfully, including Finance security regression tests and CodeQL. Hosted Auth/JWT/PostgREST/RLS acceptance and independent review remain open.
+
+
+### Public QR response minimisation — Preview proposal added
+
+A follow-on Preview-only migration, `docs/preview-migrations/202612160004_minimise_public_membership_card_verification_response.sql`, now replaces the public verifier response with a single `verification_status` field. It returns `VALID` only when the matching active card belongs to an approved member; malformed, unknown, superseded, revoked, or non-approved credentials return the same `NOT VALID` response. The function retains anonymous execution for the intended public QR check, uses a fixed empty search path, and does not return member name, membership number, VDC, card serial, internal status, or issue date.
+
+The Preview client was updated to show only the validity result and a generic next-step message. Its cache reference is now `app-v80.js?v=134`. The isolated membership-card runtime test applies migration 003 then 004 and checks legacy/new-token verification, generic unknown-token behavior, validity-only function result, and existing card-token access controls. Static tests assert the client no longer reads public membership details.
+
+**Status:** code and isolated regression added to the remediation branch; not applied to hosted Preview or Main. Main NEXUS still needs its own separately reviewed migration and client compatibility check. Public QR verification remains enabled; no tokens or member records were changed.
