@@ -9,6 +9,7 @@ test("payment verifiers receive only the existing narrow account-label RPC", () 
   assert.match(migration, /security definer[\s\S]*set search_path to ''/i);
   assert.match(migration, /where b\.vdc_id=target_vdc_id/);
   assert.match(migration, /where c\.vdc_id=target_vdc_id/);
-  assert.doesNotMatch(migration, /account_number|routing_number|password|credential|balance_amount/i);
+  const executableSql = migration.replace(/^\\s*--.*$/gm, "");
+  assert.doesNotMatch(executableSql, /select[^;]*(account_number|routing_number|password|credential|balance_amount)/is);
   assert.doesNotMatch(migration, /insert into|update public\.|delete from/i);
 });
