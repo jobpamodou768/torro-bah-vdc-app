@@ -54,6 +54,7 @@ using (created_by = (select auth.uid()) and status in ('draft','needs_clarificat
 with check (created_by = (select auth.uid()) and status in ('draft','needs_clarification'));
 
 grant select, insert, update on public.vdc_officer_reports to authenticated;
+grant select, insert, update, delete on public.vdc_officer_reports to service_role;
 
 create or replace function public.submit_vdc_officer_report(p_report_id uuid)
 returns void
