@@ -28,7 +28,8 @@ test("card details never reveal new hashed tokens and auditors cannot retrieve l
 test("Preview client does not offer printing without an available QR credential", () => {
   assert.match(client, /if\(card\.verification_token\)/);
   assert.match(client, /#printMembershipCardBtn"\)\.hidden=true/);
-  assert.match(client, /For security, a new QR is shown only once at issuance/);
+  assert.match(client, /The QR token is shown only once at issuance/);
+  assert.match(client, /Issue replacement card & create new QR/);
 });
 
 test("Preview client treats QR generation failure as partial issuance, not a printable success", () => {
