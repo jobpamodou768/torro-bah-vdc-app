@@ -7,7 +7,7 @@ export type ValidatedVdcFile = {
   sha256: string;
   width?: number;
   height?: number;
-  validationLevel: "raster-container-preflight-and-metadata-stripped" | "pdf-signature-and-active-token-screen-only" | "utf8-text";
+  validationLevel: "raster-container-preflight-and-selected-metadata-stripped" | "pdf-signature-and-active-token-screen-only" | "utf8-text";
 };
 
 const PHOTO_LIMIT = 5 * 1024 * 1024;
@@ -230,15 +230,15 @@ export async function validateVdcFile(
   if (bytes[0] === 0xff && bytes[1] === 0xd8) {
     if (!["member-photo", "document"].includes(kind) || !lower.endsWith(".jpg") && !lower.endsWith(".jpeg")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = jpeg(bytes);
-    detected = { mimeType: "image/jpeg", extension: "jpg", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-metadata-stripped" };
+    detected = { mimeType: "image/jpeg", extension: "jpg", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-selected-metadata-stripped" };
   } else if (bytes[0] === 137 && ascii(bytes, 1, 3) === "PNG") {
     if (!["member-photo", "document"].includes(kind) || !lower.endsWith(".png")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = png(bytes);
-    detected = { mimeType: "image/png", extension: "png", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-metadata-stripped" };
+    detected = { mimeType: "image/png", extension: "png", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-selected-metadata-stripped" };
   } else if (ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 4) === "WEBP") {
     if (kind !== "member-photo" || !lower.endsWith(".webp")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = webp(bytes);
-    detected = { mimeType: "image/webp", extension: "webp", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-metadata-stripped" };
+    detected = { mimeType: "image/webp", extension: "webp", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-selected-metadata-stripped" };
   } else if (ascii(bytes, 0, 5) === "%PDF-") {
     if (kind !== "document" || !lower.endsWith(".pdf")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = pdf(bytes);
