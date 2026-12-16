@@ -136,3 +136,20 @@ Disposable PostgreSQL 17 fixture, structural assertions and workflow job were ad
 Limitations: row-level policy changes do not filter columns. The officer-position applicant row still contains `review_notes`; membership and termination records expose decision reasons. A minimal appeal/status endpoint is not yet implemented. The own-row `user_accounts` status view is retained intentionally, but its column exposure should be revisited if sensitive columns are added.
 
 No Preview migration or live account/data change was made. Hosted JWT/PostgREST/Storage acceptance and independent review remain release blockers.
+
+
+## Batch 17 — officer application reviewer-note isolation (2026-12-16)
+
+The applicant self-read branch on `vdc_officer_position_applications` exposed the full row, including `review_notes`. Since RLS is row-based, this required removing applicant self-read from the base table rather than trying to hide one column with a policy.
+
+PR-branch migration `20261216180000_isolate_officer_application_reviewer_notes.sql`:
+- limits base-table SELECT to existing VDC `manage_members` / `approve_members` permission branches;
+- adds authenticated-only `get_my_vdc_officer_application_status()`, returning an allowlist of own application ID, vacancy ID, status, submission/review timestamps and position title;
+- requires active account and approved membership in the exact VDC;
+- grants RPC execute only to authenticated, not PUBLIC/anon.
+
+The Officer Opportunities UI now queries the full application table only for managers/reviewers; ordinary applicants use the limited RPC. Applicant-facing status and duplicate-application detection are retained without retrieving internal reviewer notes.
+
+A disposable PostgreSQL 17 test and workflow job were added to prove base-table denial, limited own-status access, no reviewer_notes in RPC output, and denial after synthetic account suspension. Workflow #49762584864 was queued at the time of this assessment; confirm its completion before marking Batch 17 passed.
+
+This endpoint is not a general account-suspension appeal channel: suspended accounts cannot call it. The separate account appeal/status route remains open. No Preview deployment or live account/data change occurred.
