@@ -7,7 +7,7 @@ export type ValidatedVdcFile = {
   sha256: string;
   width?: number;
   height?: number;
-  validationLevel: "raster-structure-and-metadata-stripped" | "pdf-signature-and-active-token-screen" | "utf8-text";
+  validationLevel: "raster-container-preflight-and-metadata-stripped" | "pdf-signature-and-active-token-screen-only" | "utf8-text";
 };
 
 const PHOTO_LIMIT = 5 * 1024 * 1024;
@@ -174,7 +174,7 @@ function pdf(bytes: Uint8Array) {
   }
   const text = new TextDecoder("latin1").decode(bytes);
   if (PDF_ACTIVE_TOKENS.some((pattern) => pattern.test(text))) fail("PDF_ACTIVE_CONTENT_REJECTED");
-  return { bytes, validationLevel: "pdf-signature-and-active-token-screen" as const };
+  return { bytes, validationLevel: "pdf-signature-and-active-token-screen-only" as const };
 }
 function plainText(bytes: Uint8Array) {
   if (!bytes.length || bytes.includes(0)) fail("TEXT_CONTENT_INVALID");
@@ -200,15 +200,15 @@ export async function validateVdcFile(
   if (bytes[0] === 0xff && bytes[1] === 0xd8) {
     if (kind !== "member-photo" || !lower.endsWith(".jpg") && !lower.endsWith(".jpeg")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = jpeg(bytes);
-    detected = { mimeType: "image/jpeg", extension: "jpg", ...parsed, sha256: "", validationLevel: "raster-structure-and-metadata-stripped" };
+    detected = { mimeType: "image/jpeg", extension: "jpg", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-metadata-stripped" };
   } else if (bytes[0] === 137 && ascii(bytes, 1, 3) === "PNG") {
     if (kind !== "member-photo" || !lower.endsWith(".png")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = png(bytes);
-    detected = { mimeType: "image/png", extension: "png", ...parsed, sha256: "", validationLevel: "raster-structure-and-metadata-stripped" };
+    detected = { mimeType: "image/png", extension: "png", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-metadata-stripped" };
   } else if (ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 4) === "WEBP") {
     if (kind !== "member-photo" || !lower.endsWith(".webp")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = webp(bytes);
-    detected = { mimeType: "image/webp", extension: "webp", ...parsed, sha256: "", validationLevel: "raster-structure-and-metadata-stripped" };
+    detected = { mimeType: "image/webp", extension: "webp", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-metadata-stripped" };
   } else if (ascii(bytes, 0, 5) === "%PDF-") {
     if (kind !== "document" || !lower.endsWith(".pdf")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = pdf(bytes);
