@@ -6,8 +6,12 @@ on:
       - "supabase/functions/_shared/vdc-file-validation.ts"
       - "supabase/functions/_shared/vdc-file-ingestion-handler.ts"
       - "supabase/functions/vdc-file-ingestion/index.ts"
+      - "supabase/migrations/20261216210000_route_vdc_file_writes_through_ingestion.sql"
+      - "preview/app-v80.js"
+      - "tests/vdc-file-ingestion-lockdown-static.sh"
       - "tests/vdc-file-validation.test.ts"
       - "tests/vdc-file-ingestion-handler.test.ts"
+      - "tests/vdc-file-ingestion-lockdown-static.sh"
       - ".github/workflows/vdc-file-validation.yml"
   push:
     branches:
@@ -30,3 +34,5 @@ jobs:
           deno-version: v2.x
       - name: Type-check and run file validation tests
         run: deno test --check tests/vdc-file-validation.test.ts tests/vdc-file-ingestion-handler.test.ts
+      - name: Verify UI and database writes use ingestion endpoint
+        run: bash tests/vdc-file-ingestion-lockdown-static.sh
