@@ -112,3 +112,20 @@ The `authenticated` role does have direct table privileges on selected applicati
 None of the application tables in this check has `FORCE ROW LEVEL SECURITY` enabled. This is recorded as a review item rather than automatically changed: table owners and SECURITY DEFINER routines can have different RLS behavior, and forcing RLS without reviewing function ownership, service workflows and privileged operations could break legitimate workflows or still fail to provide the intended boundary.
 
 **Required acceptance before release:** exercise each sensitive table and RPC using real authenticated JWTs for at least two distinct VDCs and each relevant role, including anonymous, ordinary member, Treasurer, Secretary General, Chairperson, Auditor and authorised research/device roles. Verify allowed and denied SELECT/INSERT/UPDATE/DELETE paths, direct PostgREST access, RPC execution, cross-VDC isolation and audit receipts. Static catalog checks alone cannot establish these runtime guarantees.
+
+
+## Fresh paired export attempt and complete anonymous EXECUTE inventory — 16 December 2026
+
+Workflow run `49828477641` (run 9) was executed from the updated remediation branch:
+- Preview full schema-only export **passed** and uploaded artifact `torro-bah-preview-schema-only-current`, artifact ID `17014107050`, size 136,545 bytes (seven-day retention).
+- The downloaded SQL is PostgreSQL 17.12 schema output, 1,301,449 bytes, SHA-256 `fba70a5aa11f37e9335ae556cc9a2713dfcc119177bfb138e3a5c3edc0f6a272`. The full dump includes managed Supabase schemas as well as application schemas; it must not be treated as an application-only migration script.
+- Main export again failed before connecting because Actions environment variable `MAIN_DATABASE_URL` was empty: repository secret `SUPABASE_MAIN_DB_URL` remains unconfigured. No connection string was exposed.
+
+A broader catalog query enumerated **all** functions in `public`/`private` executable by `anon`, not only SECURITY DEFINER functions:
+- Preview: only `public.verify_vdc_membership_card(text)` (SECURITY DEFINER), the intended public verifier.
+- Main: `public.verify_vdc_membership_card(text)` (SECURITY DEFINER), plus 11 non-SECURITY-DEFINER trigger functions: `assign_membership_id`, `check_membership_verification`, `protect_debt_repayment_history`, `protect_financial_ledger_entry`, `protect_financial_transaction`, `protect_membership_id`, `protect_new_payment_request`, `protect_verification_decision`, `validate_financial_debt_repayment`, `validate_payment_request_member`, and `validate_vdc_group_member_scope`. Each of those 11 is attached to one or more database triggers (12 trigger attachments total) and is not itself a callable public RPC endpoint by virtue of that grant. This is a privilege-hygiene finding: consider revoking `EXECUTE` from `PUBLIC`/anon on trigger-only functions in a separately tested migration, while preserving trigger execution. Do not change hosted grants until a regression test confirms trigger operations continue to work and the exact grant model is reviewed.
+- No anonymous table-level SELECT/INSERT/UPDATE/DELETE grants were found in either project's application schemas.
+
+The following branch checks on this same PR head completed successfully: Preview finance account-label permission regression, migration-version guard, approved-member account provisioning regression, officer vacancy SECURITY DEFINER search_path regression, membership-card QR token security, research statistical indicator catalogue workflow and UI, research trigger-function privilege guard, research project creation release checks, security remediation SQL regressions, and CodeQL. These are repository CI results, not hosted JWT/RLS acceptance.
+
+No hosted migration, grant change, row update, or role mapping was performed.
