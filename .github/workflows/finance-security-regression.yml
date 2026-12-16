@@ -11,6 +11,11 @@ on:
       - "tests/financial-debt-write-guard-runtime.sql"
       - "tests/legacy-financial-approval-separation-runtime.sql"
       - "tests/assistant-treasurer-posting-fallback-runtime.sql"
+      - "tests/officer-report-protection-fixture.sql"
+      - "tests/officer-report-protection-structural-acceptance.sql"
+      - "tests/officer-report-protection-runtime.sql"
+      - "tests/officer-report-protection-runtime.sh"
+      - "supabase/migrations/20261216100000_protect_vdc_officer_report_workflow_fields.sql"
       - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
@@ -59,3 +64,28 @@ jobs:
           PGPASSWORD: postgres
         run: |
           psql -h postgres -U postgres -d finance_security_test -v ON_ERROR_STOP=1 -f "${{ matrix.test }}"
+
+  officer-report-protection:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: officer_report_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d officer_report_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run disposable officer-report protection regression
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/officer-report-protection-runtime.sh
