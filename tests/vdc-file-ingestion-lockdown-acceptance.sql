@@ -13,6 +13,17 @@ begin
     raise exception 'service_role cannot register validated document metadata';
   end if;
 
+
+  if has_table_privilege('authenticated', 'public.vdc_file_cleanup_queue', 'SELECT')
+     or has_table_privilege('authenticated', 'public.vdc_file_cleanup_queue', 'INSERT')
+     or has_table_privilege('anon', 'public.vdc_file_cleanup_queue', 'SELECT')
+     or has_table_privilege('anon', 'public.vdc_file_cleanup_queue', 'INSERT') then
+    raise exception 'untrusted roles can access the private file cleanup queue';
+  end if;
+  if not has_table_privilege('service_role', 'public.vdc_file_cleanup_queue', 'INSERT') then
+    raise exception 'service_role cannot record failed file cleanup';
+  end if;
+
   if exists (
     select 1 from pg_policies
     where schemaname = 'storage' and tablename = 'objects'
