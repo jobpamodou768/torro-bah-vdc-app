@@ -115,6 +115,7 @@ insert into public.membership_card_issues(
   '50000000-0000-4000-8000-000000000001','active',
   '10000000-0000-4000-8000-000000000001','Initial legacy issue'
 );
+select setval('public.membership_card_issues_card_sequence_seq',1,true);
 
 \ir ../docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql
 
