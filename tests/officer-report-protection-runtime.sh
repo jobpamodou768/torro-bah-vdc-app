@@ -12,7 +12,7 @@ psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f tests/officer-report-protection-structural-acceptance.sql
 psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$PGDATABASE" -v ON_ERROR_STOP=1 -f tests/officer-report-protection-runtime.sql
 
-APP_UPDATE="$(awk '/const update=\\{/ { capture=1 } capture { print } capture && /\\};/ { exit }' preview/app-v80.js)"
+APP_UPDATE="$(awk '/const update=\{/ { capture=1 } capture { print } capture && /\};/ { exit }' preview/app-v80.js)"
 grep -Fq 'period_end:payload.period_end,report_data:payload.report_data};' <<<"$APP_UPDATE" || {
   echo "FAIL: preview report update does not match the six-column content-only contract" >&2
   exit 1
