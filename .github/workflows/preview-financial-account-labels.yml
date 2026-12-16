@@ -1,0 +1,27 @@
+name: Preview finance account-label permission regression
+
+on:
+  pull_request:
+    paths:
+      - "docs/preview-migrations/202612160005_allow_secretary_financial_account_labels.sql"
+      - "tests/financial-account-label-permission.test.mjs"
+      - ".github/workflows/preview-financial-account-labels.yml"
+  push:
+    branches: [main]
+    paths:
+      - "docs/preview-migrations/202612160005_allow_secretary_financial_account_labels.sql"
+      - "tests/financial-account-label-permission.test.mjs"
+      - ".github/workflows/preview-financial-account-labels.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  static-security-regression:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/financial-account-label-permission.test.mjs
