@@ -26,3 +26,12 @@ The UI upload sequence remains compatible: upload to the member-specific path, u
 A disposable PostgreSQL 17 fixture and workflow job are added. The test must pass before this batch is CI-certified. It does not prove hosted Supabase Storage/PostgREST behaviour, actual object-byte MIME validation, signed-URL expiry or full production compatibility.
 
 No Preview migration, object mutation, permission change or deployment was performed. Do not apply this migration to Preview without explicit authorisation.
+
+
+## CI verification update
+
+The initial test failure was caused by the disposable fixture missing `USAGE` on schema `storage`. The fixture was corrected without weakening the production policies. Workflow #49764518727 passed all nine jobs, including the Batch 19 storage binding suite.
+
+## Batch 20 — document object upload path
+
+A further review found that the existing document upload policy allowed three-or-more folder segments. Added migration `20261216200000_enforce_canonical_document_storage_upload_paths.sql` to enforce exactly three folder segments plus a filename, an allowed document category, and uploader identity matching `auth.uid()`. It preserves existing VDC document/finance permission logic and restricts orphan-object deletion to canonical paths owned by the authenticated uploader. The expanded Storage workflow now also tests malformed paths. Batch 20 awaits CI.
