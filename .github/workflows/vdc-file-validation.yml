@@ -1,4 +1,5 @@
 name: VDC file content validation preflight
+# Final authenticated endpoint, UI routing, and cleanup acceptance checks
 
 on:
   pull_request:
