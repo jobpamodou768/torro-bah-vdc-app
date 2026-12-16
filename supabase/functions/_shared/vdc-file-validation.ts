@@ -228,11 +228,11 @@ export async function validateVdcFile(
   const lower = originalFileName.toLowerCase();
   let detected: ValidatedVdcFile;
   if (bytes[0] === 0xff && bytes[1] === 0xd8) {
-    if (kind !== "member-photo" || !lower.endsWith(".jpg") && !lower.endsWith(".jpeg")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
+    if (!["member-photo", "document"].includes(kind) || !lower.endsWith(".jpg") && !lower.endsWith(".jpeg")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = jpeg(bytes);
     detected = { mimeType: "image/jpeg", extension: "jpg", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-metadata-stripped" };
   } else if (bytes[0] === 137 && ascii(bytes, 1, 3) === "PNG") {
-    if (kind !== "member-photo" || !lower.endsWith(".png")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
+    if (!["member-photo", "document"].includes(kind) || !lower.endsWith(".png")) fail("FILE_EXTENSION_OR_KIND_MISMATCH");
     const parsed = png(bytes);
     detected = { mimeType: "image/png", extension: "png", ...parsed, sha256: "", validationLevel: "raster-container-preflight-and-metadata-stripped" };
   } else if (ascii(bytes, 0, 4) === "RIFF" && ascii(bytes, 8, 4) === "WEBP") {
