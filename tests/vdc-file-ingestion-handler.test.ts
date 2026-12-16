@@ -26,7 +26,7 @@ function makeHarness(options: { permission?: boolean; member?: any; metadataErro
   };
   const serviceClient = {
     from: (table: string) => { const chain: any = { eq: (_a: string, _b: string) => chain, maybeSingle: async () => ({ data: options.member === null ? null : (options.member ?? { id: MEMBER_ID, vdc_id: VDC_ID, photo_path: null }), error: null }) }; return { select: (_fields: string) => chain }; },
-    storage: { from: (bucket: string) => ({ remove: async (paths: string[]) => { calls.push(["admin-remove",bucket,paths]); return { data: paths, error: null }; } }) },
+    storage: { from: (bucket: string) => ({ upload: async (path: string, bytes: Uint8Array, opts: any) => { calls.push(["upload",bucket,path,bytes.length,opts.contentType]); return { data: { path }, error: null }; }, remove: async (paths: string[]) => { calls.push(["admin-remove",bucket,paths]); return { data: paths, error: null }; } }) },
   };
   const handler = createVdcFileIngestionHandler({
     createClientImpl: (_url: string, key: string) => key === "service-key" ? serviceClient : userClient,
@@ -55,7 +55,7 @@ Deno.test("document metadata failure triggers cleanup of the uploaded private ob
   const response=await handler(await makeRequest("document",{vdc_id:VDC_ID,document_title:"Meeting minutes",document_category:"meeting_minutes"},"minutes.png"));
   const body=await response.json();
   if(response.status!==409||body.error!=="DOCUMENT_METADATA_REGISTRATION_FAILED") throw new Error("metadata failure was not reported safely");
-  if(!calls.some(x=>x[0]==="remove"&&x[1]==="vdc-documents")) throw new Error("orphan cleanup was not attempted");
+  if(!calls.some(x=>x[0]==="admin-remove"&&x[1]==="vdc-documents")) throw new Error("orphan cleanup was not attempted");
 });
 Deno.test("document ingestion denies a caller without the category permission", async () => {
   const {handler,calls}=makeHarness({permission:false});
