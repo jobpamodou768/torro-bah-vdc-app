@@ -2,6 +2,7 @@ create role anon nologin;
 create role authenticated nologin;
 create schema auth;
 create schema storage;
+grant usage on schema storage to authenticated;
 create or replace function auth.uid() returns uuid language sql stable as $$
  select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid
 $$;
