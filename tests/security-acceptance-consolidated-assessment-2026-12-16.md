@@ -218,3 +218,10 @@ Current `preview/app-v80.js` inspection found one member-photo view path issuing
 A static regression script `tests/storage-signed-url-ttl-check.sh` was added and included in the Storage security workflow. Current source inspection confirms signed URL TTLs are 300, 600, 600, 300 and 300 seconds; maximum 600 seconds. Workflow #49765223093 is queued at the time of this update and will verify the expanded storage suite and TTL check.
 
 This shortens exposure but does not revoke an already-issued signed URL before its expiry. Hosted expiry/revocation behavior and device/browser cache behavior remain separate acceptance items. No Preview deployment occurred.
+
+
+### Batch 19 refinement awaiting revalidation
+
+A further role-matrix review found that directly querying `public.members` inside Storage RLS policies could unintentionally make `manage_members` depend on the separate `view_members` SELECT policy. The PR migration now uses a narrow `private.member_photo_object_allowed` SECURITY DEFINER helper with empty `search_path`, explicit authenticated-only EXECUTE, permission checks, exact member/VDC matching and optional current-photo-link matching. It parses path UUID text inside a guarded exception block so malformed legacy object names return false rather than aborting a Storage listing query.
+
+The disposable fixture now simulates a manager with `manage_members` but without `view_members`, and includes a malformed legacy path. The latest expanded workflow #49765897639 is queued; this refinement is not yet CI-certified.
