@@ -101,8 +101,10 @@ export function createVdcFileIngestionHandler(dependencies: {
       cleanupContext.actor_user_id = userId;
 
       const rawBody = await readBoundedRequestBody(req, maxBytes + FORM_OVERHEAD);
+      const multipartBuffer = new ArrayBuffer(rawBody.byteLength);
+      new Uint8Array(multipartBuffer).set(rawBody);
       const formRequest = new Request("https://upload.invalid/", {
-        method: "POST", headers: { "content-type": contentType }, body: rawBody,
+        method: "POST", headers: { "content-type": contentType }, body: multipartBuffer,
       });
       let form: FormData;
       try {
