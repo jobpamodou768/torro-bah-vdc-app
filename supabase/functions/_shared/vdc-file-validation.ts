@@ -137,8 +137,10 @@ function webp(bytes: Uint8Array) {
     const padded = length + (length & 1), end = offset + 8 + padded;
     if (end > bytes.length) fail("WEBP_CHUNK_TRUNCATED");
     const data = bytes.subarray(offset + 8, offset + 8 + length);
+    if (offset === 12 && !["VP8X", "VP8 ", "VP8L"].includes(type)) fail("WEBP_FIRST_CHUNK_INVALID");
     if (type === "VP8X") {
       if (length !== 10) fail("WEBP_EXTENDED_HEADER_INVALID");
+      if ((data[0] & 0x02) !== 0) fail("WEBP_ANIMATION_NOT_ALLOWED");
       width = 1 + data[4] + (data[5] << 8) + (data[6] << 16);
       height = 1 + data[7] + (data[8] << 8) + (data[9] << 16);
       checkDimensions(width, height);
@@ -153,6 +155,7 @@ function webp(bytes: Uint8Array) {
       height = 1 + (data[2] >> 6) + (data[3] << 2) + ((data[4] & 0x0f) << 10);
       checkDimensions(width, height); hasImage = true;
     }
+    if (type === "ANIM" || type === "ANMF") fail("WEBP_ANIMATION_NOT_ALLOWED");
     if (type === "VP8 " || type === "VP8L") hasImage = true;
     if (type !== "EXIF" && type !== "XMP " && type !== "ICCP") {
       if (type === "VP8X") {
