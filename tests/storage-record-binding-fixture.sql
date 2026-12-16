@@ -28,16 +28,23 @@ $;
 grant execute on function public.has_vdc_permission(text,uuid) to authenticated;
 
 create or replace function private.member_photo_object_allowed(
- p_member_id uuid,p_vdc_id uuid,p_object_path text,p_required_permission text,p_require_current_link boolean
-) returns boolean language sql stable security definer set search_path='' as $
- select auth.uid() is not null
- and p_required_permission in ('manage_members','view_members')
- and public.has_vdc_permission(p_required_permission,p_vdc_id)
- and exists(select 1 from public.members m
-   where m.id=p_member_id and m.vdc_id=p_vdc_id
-   and (not p_require_current_link or m.photo_path=p_object_path))
-$;
-grant execute on function private.member_photo_object_allowed(uuid,uuid,text,text,boolean) to authenticated;
+ p_member_id_text text,p_vdc_id_text text,p_object_path text,p_required_permission text,p_require_current_link boolean
+) returns boolean language plpgsql stable security definer set search_path='' as $$
+declare v_member_id uuid; v_vdc_id uuid;
+begin
+ if auth.uid() is null or p_required_permission not in ('manage_members','view_members') then return false; end if;
+ begin
+  v_member_id:=p_member_id_text::uuid;
+  v_vdc_id:=p_vdc_id_text::uuid;
+ exception when invalid_text_representation then return false;
+ end;
+ if not public.has_vdc_permission(p_required_permission,v_vdc_id) then return false; end if;
+ return exists(select 1 from public.members m
+   where m.id=v_member_id and m.vdc_id=v_vdc_id
+   and (not p_require_current_link or m.photo_path=p_object_path));
+end
+$$;
+grant execute on function private.member_photo_object_allowed(text,text,text,text,boolean) to authenticated;
 create or replace function public.has_vdc_financial_permission(p_vdc_id uuid,p_permission text)
 returns boolean language sql stable as $
  select coalesce(current_setting('test.vdc_id',true),'')=p_vdc_id::text
@@ -67,4 +74,5 @@ insert into public.members(id,vdc_id,photo_path) values
 insert into storage.objects(bucket_id,name) values
 ('vdc-member-photos','30000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000001/current.jpg'),
 ('vdc-member-photos','30000000-0000-0000-0000-000000000001/20000000-0000-0000-0000-000000000002/orphan.jpg'),
-('vdc-member-photos','30000000-0000-0000-0000-000000000002/20000000-0000-0000-0000-000000000003/other-vdc.jpg');
+('vdc-member-photos','30000000-0000-0000-0000-000000000002/20000000-0000-0000-0000-000000000003/other-vdc.jpg'),
+('vdc-member-photos','not-a-vdc/not-a-member/malformed.jpg');
