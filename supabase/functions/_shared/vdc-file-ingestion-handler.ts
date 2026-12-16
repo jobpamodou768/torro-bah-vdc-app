@@ -49,8 +49,20 @@ function safeOldPhotoPath(path: string | null, vdcId: string, memberId: string):
     && /^[A-Za-z0-9._-]{1,100}$/.test(parts[2]);
 }
 async function recordCleanup(serviceClient: any, details: Record<string, unknown>) {
-  const { error } = await serviceClient.from("vdc_file_cleanup_queue").insert(details);
-  if (error) console.error("VDC file cleanup receipt could not be persisted.");
+  try {
+    const { error } = await serviceClient.from("vdc_file_cleanup_queue").insert(details);
+    if (error) console.error("VDC file cleanup receipt could not be persisted.");
+  } catch {
+    console.error("VDC file cleanup receipt could not be persisted.");
+  }
+}
+async function removeStorageObject(serviceClient: any, bucket: string, path: string) {
+  try {
+    const { error } = await serviceClient.storage.from(bucket).remove([path]);
+    return { error: error ?? null };
+  } catch (error) {
+    return { error };
+  }
 }
 function checkFormKeys(form: FormData, allowed: string[]): boolean {
   const allowedSet = new Set(allowed);
@@ -199,7 +211,7 @@ export function createVdcFileIngestionHandler(dependencies: {
           linkConfirmed = !verification.error && verification.data?.photo_path === path;
         }
         if (updateError || !linkConfirmed) {
-          const cleanup = await serviceClient.storage.from("vdc-member-photos").remove([path]);
+          const cleanup = await removeStorageObject(serviceClient, "vdc-member-photos", path);
           uploadedPath = cleanup.error ? path : null;
           if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: "vdc-member-photos", object_path: path, reason: "member_photo_link_failed", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
           return reply(409, { error: "MEMBER_PHOTO_LINK_FAILED", cleanup_pending: Boolean(cleanup.error) });
@@ -207,7 +219,7 @@ export function createVdcFileIngestionHandler(dependencies: {
         uploadedPath = null;
         let cleanupPending = false;
         if (member.photo_path && member.photo_path !== path && safeOldPhotoPath(member.photo_path, vdcId, memberId)) {
-          const cleanup = await serviceClient.storage.from("vdc-member-photos").remove([member.photo_path]);
+          const cleanup = await removeStorageObject(serviceClient, "vdc-member-photos", member.photo_path);
           cleanupPending = Boolean(cleanup.error);
           if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: "vdc-member-photos", object_path: member.photo_path, reason: "previous_member_photo_cleanup_failed", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
         } else if (member.photo_path && member.photo_path !== path) {
@@ -235,7 +247,7 @@ export function createVdcFileIngestionHandler(dependencies: {
           document_date: dateValue, uploaded_by: userId,
         });
         if (metadataError) {
-          const cleanup = await serviceClient.storage.from("vdc-documents").remove([path]);
+          const cleanup = await removeStorageObject(serviceClient, "vdc-documents", path);
           uploadedPath = cleanup.error ? path : null;
           if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: "vdc-documents", object_path: path, reason: "document_metadata_registration_failed", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
           return reply(409, { error: "DOCUMENT_METADATA_REGISTRATION_FAILED", cleanup_pending: Boolean(cleanup.error) });
@@ -251,7 +263,7 @@ export function createVdcFileIngestionHandler(dependencies: {
     } catch (error) {
       let cleanupPending = false;
       if (uploadedBucket && uploadedPath && serviceClient) {
-        const cleanup = await serviceClient.storage.from(uploadedBucket).remove([uploadedPath]);
+        const cleanup = await removeStorageObject(serviceClient, uploadedBucket, uploadedPath);
         cleanupPending = Boolean(cleanup.error);
         if (cleanup.error) await recordCleanup(serviceClient, { ...cleanupContext, storage_bucket: uploadedBucket, object_path: uploadedPath, reason: "unexpected_upload_failure_cleanup", last_error: String(cleanup.error.message || "Storage cleanup failed").slice(0, 500) });
       }
