@@ -2814,8 +2814,7 @@ async function saveOfficerReport(){
   if(reportId){
    const update={report_title:payload.report_title,report_type:payload.report_type,
     reporting_period_type:payload.reporting_period_type,period_start:payload.period_start,
-    period_end:payload.period_end,confidentiality:payload.confidentiality,report_data:payload.report_data,
-    updated_at:new Date().toISOString()};
+    period_end:payload.period_end,report_data:payload.report_data};
    const {error}=await supabaseClient.from("vdc_officer_reports").update(update)
     .eq("id",reportId).eq("created_by",currentUser.id);
    if(error)throw error;
@@ -2925,7 +2924,8 @@ function editOfficerReport(id){
  editingOfficerReportId=r.id;editingOfficerReportStatus=r.status;
  $("#reportTitle").value=r.report_title;$("#reportOfficerRole").value=r.created_role_code;populateReportTypeOptions();
  $("#reportType").value=r.report_type;$("#reportPeriodType").value=r.reporting_period_type;
- $("#reportConfidentiality").value=r.confidentiality;$("#reportPeriodStart").value=r.period_start;$("#reportPeriodEnd").value=r.period_end;
+ $("#reportConfidentiality").value=r.confidentiality;$("#reportConfidentiality").disabled=true;
+ $("#reportPeriodStart").value=r.period_start;$("#reportPeriodEnd").value=r.period_end;
  $("#reportSummary").value=d.summary||"";$("#reportActivities").value=d.activities||"";
  $("#reportOutcomes").value=d.outcomes||"";$("#reportChallenges").value=d.challenges||"";
  $("#reportNextSteps").value=d.next_steps||"";$("#reportEvidence").value=d.supporting_references||"";
