@@ -138,3 +138,18 @@ The only application-schema RLS policies in either live project whose predicate 
 - `public.role_permissions`: authenticated SELECT.
 
 The tables contain permission catalogue metadata only (IDs, permission codes/names/descriptions, role and permission IDs, and grant timestamps); they do not contain membership, financial, participant or other VDC operational records. Current row counts are Main 24 permissions / 51 role-permission mappings, Preview 42 / 66. The policies are therefore intentional catalogue visibility for signed-in clients, not unrestricted access to private operational data. No unconditional INSERT/UPDATE/DELETE policy was found by this exact-predicate check. This remains subject to JWT and cross-VDC runtime acceptance.
+
+
+## Main trigger-only function ACL remediation proposal — 16 December 2026
+
+A focused comparison of live trigger-function ACLs found that Preview already restricts its trigger-only functions to the database owner/service role. Main has 11 trigger-only functions whose ACLs still include PUBLIC, anon and authenticated EXECUTE. These are not intended RPCs; they are attached to existing membership, finance and group-integrity triggers.
+
+Added Main-only proposal migration:
+`supabase/migrations/20261216130000_revoke_main_trigger_only_function_execute.sql`
+It revokes EXECUTE from PUBLIC, anon and authenticated on exactly those 11 zero-argument trigger functions. It does not drop/recreate triggers, alter trigger bodies, change table grants, or alter service_role's existing explicit EXECUTE grants. It is ordered after the known Main migration head and the already proposed Main approval-limit migration timestamp.
+
+Added isolated PostgreSQL 17 runtime test and workflow:
+- `tests/main-trigger-only-function-acl-runtime.sql`
+- `.github/workflows/main-trigger-only-function-acl.yml`
+
+The runtime test creates all 11 trigger functions and triggers, applies the migration, asserts PUBLIC/anon/authenticated cannot execute them while service_role retains its grant, and performs an authenticated insert to prove all 11 existing trigger hooks still fire. This is isolated synthetic CI only; no hosted grant changes have been made. Hosted application remains blocked on the canonical Main schema export and full migration reconciliation.
