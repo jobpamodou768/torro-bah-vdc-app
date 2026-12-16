@@ -189,7 +189,7 @@ export async function readBoundedRequestBody(req: Request, maxBytes: number): Pr
   if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) fail("BODY_LIMIT_INVALID");
   const declared = req.headers.get("content-length");
   if (declared !== null) {
-    if (!/^\\d+$/.test(declared)) fail("CONTENT_LENGTH_INVALID");
+    if (!/^\d+$/.test(declared)) fail("CONTENT_LENGTH_INVALID");
     if (Number(declared) > maxBytes) fail("FILE_TOO_LARGE");
   }
   if (!req.body) fail("REQUEST_BODY_REQUIRED");
