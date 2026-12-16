@@ -76,3 +76,28 @@ The Main verifier proposal `20261216120000` is later than the current Main head.
 3. Compare the exported live definitions with the corresponding repository migration chain and identify out-of-band changes, missing files and duplicate/renamed versions.
 4. Correct the Main approval-limit migration version only after the canonical Main chain is established.
 5. Run the PR's PostgreSQL 17 and static client regressions, then complete hosted JWT/PostgREST/RLS and cross-VDC acceptance. Keep all proposals unmerged and undeployed until those gates pass.
+
+
+## Follow-up hosted catalog checks — 16 December 2026
+
+A second read-only pass confirmed the following project-specific counts directly from the live catalogs (application schemas `public` and `private`, unless stated otherwise):
+
+| Check | Main NEXUS | Preview |
+|---|---:|---:|
+| Application tables | 33 | 78 |
+| Tables with RLS enabled | 33 | 78 |
+| Application functions | 40 | 154 |
+| Application policies | 59 | 100 |
+| Non-internal application triggers | 23 | 74 |
+| SECURITY DEFINER functions | 28 | 114 |
+| SECURITY DEFINER functions without a function-level `search_path` | 0 | 0 |
+
+All reviewed SECURITY DEFINER functions in both projects have an explicitly configured function-level `search_path` set to the empty path. This is a useful hardening signal, but does not replace review of function bodies, ownership, execute grants, or runtime behavior.
+
+Neither project has an anonymous/public RLS policy on its `public` or `private` application tables in this catalog check. In each project, the only SECURITY DEFINER function found executable by the `anon` role in those schemas is the intended public `verify_vdc_membership_card(text)` RPC. It is also executable by `authenticated`. Preserve this as the narrow public verification surface; the proposed Main and Preview changes reduce the returned data, not the intended ability to verify a card.
+
+The current Main/Preview application policy counts above exclude Storage policies; the earlier Main inventory count of 64 included the broader policy inventory. These scopes must not be mixed when comparing counts.
+
+## Repository workflow cleanup
+
+The redundant `.github/workflows/main-schema-dump.yml` workflow was removed from the remediation branch. It duplicated the Main export and expected a different secret name (`MAIN_SUPABASE_DB_URL`) from the unified Main/Preview workflow (`SUPABASE_MAIN_DB_URL`). The unified workflow remains the single source for the paired schema-only exports. No database or user data was changed by this repository cleanup.
