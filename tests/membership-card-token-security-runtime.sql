@@ -118,6 +118,7 @@ insert into public.membership_card_issues(
 select setval('public.membership_card_issues_card_sequence_seq',1,true);
 
 \ir ../docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql
+\ir ../docs/preview-migrations/202612160004_minimise_public_membership_card_verification_response.sql
 
 do $test$
 declare
@@ -201,8 +202,7 @@ begin
 
   select * into verified
     from public.verify_vdc_membership_card(issued.verification_token);
-  if verified.verification_status is distinct from 'VALID'
-     or verified.card_serial is distinct from issued.card_serial then
+  if verified.verification_status is distinct from 'VALID' then
     raise exception 'New hashed QR token failed public verification';
   end if;
 
@@ -215,6 +215,16 @@ begin
   select * into verified from public.verify_vdc_membership_card(legacy_token);
   if verified.verification_status is distinct from 'NOT VALID' then
     raise exception 'Superseded legacy card did not report NOT VALID';
+  end if;
+
+  select * into verified from public.verify_vdc_membership_card('not-a-real-token');
+  if verified.verification_status is distinct from 'NOT VALID' then
+    raise exception 'Unknown token did not return the same generic NOT VALID response';
+  end if;
+
+  if pg_get_function_result('public.verify_vdc_membership_card(text)'::regprocedure)
+       <> 'TABLE(verification_status text)' then
+    raise exception 'Public verifier exposes fields beyond validity status';
   end if;
 
   perform set_config('request.jwt.claim.sub',other_vdc_manager::text,true);
