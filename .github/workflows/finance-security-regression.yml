@@ -30,10 +30,6 @@ on:
       - "tests/officer-application-status-fixture.sql"
       - "tests/officer-application-status-acceptance.sql"
       - "tests/officer-application-status-runtime.sh"
-      - "supabase/migrations/20261216180000_isolate_officer_application_reviewer_notes.sql"
-      - "tests/officer-application-status-fixture.sql"
-      - "tests/officer-application-status-acceptance.sql"
-      - "tests/officer-application-status-runtime.sh"
       - "supabase/migrations/20261216190000_bind_storage_objects_to_vdc_records.sql"
       - "tests/storage-record-binding-fixture.sql"
       - "tests/storage-record-binding-acceptance.sql"
@@ -41,10 +37,6 @@ on:
       - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
-      - "supabase/migrations/20261216190000_bind_storage_objects_to_vdc_records.sql"
-      - "tests/storage-record-binding-fixture.sql"
-      - "tests/storage-record-binding-acceptance.sql"
-      - "tests/storage-record-binding-runtime.sh"
       - ".github/workflows/finance-security-regression.yml"
   pull_request:
     branches:
@@ -72,6 +64,10 @@ on:
       - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
+      - "supabase/migrations/20261216190000_bind_storage_objects_to_vdc_records.sql"
+      - "tests/storage-record-binding-fixture.sql"
+      - "tests/storage-record-binding-acceptance.sql"
+      - "tests/storage-record-binding-runtime.sh"
       - ".github/workflows/finance-security-regression.yml"
   workflow_dispatch:
 
