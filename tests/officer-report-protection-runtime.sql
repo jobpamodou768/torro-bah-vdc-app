@@ -171,5 +171,23 @@ begin
 end;
 $test$;
 
+do $test$
+declare
+  v_denied boolean := false;
+begin
+  begin
+    delete from public.vdc_officer_reports
+    where id = '20000000-0000-0000-0000-000000000001';
+  exception when others then
+    v_denied := true;
+  end;
+
+  if not v_denied then
+    raise exception 'FAIL: service_role deleted an officer report directly';
+  end if;
+  raise notice 'PASS: service_role direct deletion is blocked';
+end;
+$test$;
+
 reset role;
 select 'PASS: officer-report protection mutation regression fixture completed' as result;
