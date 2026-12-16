@@ -719,7 +719,12 @@ async function loadOfficerVacancyNotifications(){
 async function loadOfficerPositionApplications(){
  const list=$("#officerPositionApplicationsList");
  if(!currentVdcId)return;
- const {data,error}=await supabaseClient.from("vdc_officer_position_applications").select("id,vacancy_id,applicant_member_id,applicant_user_id,motivation_statement,relevant_experience,qualifications,application_status,submitted_at,review_notes,members(full_name,membership_id),vdc_officer_vacancies(position_title)").eq("vdc_id",currentVdcId).order("submitted_at",{ascending:false});
+ let data,error;
+ if(canManageOfficerVacancies||canReviewOfficerApplications){
+  ({data,error}=await supabaseClient.from("vdc_officer_position_applications").select("id,vacancy_id,applicant_member_id,applicant_user_id,motivation_statement,relevant_experience,qualifications,application_status,submitted_at,review_notes,members(full_name,membership_id),vdc_officer_vacancies(position_title)").eq("vdc_id",currentVdcId).order("submitted_at",{ascending:false}));
+ }else{
+  ({data,error}=await supabaseClient.rpc("get_my_vdc_officer_application_status"));
+ }
  if(error){if(canManageOfficerVacancies||canReviewOfficerApplications)list.innerHTML='<p class="empty-state">Applications could not be loaded: '+escapeHtml(error.message)+'</p>';return;}
  officerPositionApplications=data||[];
  if(canManageOfficerVacancies||canReviewOfficerApplications){
