@@ -46,8 +46,19 @@ The migration and application change are still proposals on the draft branch. No
 - Same user cannot author and review, or perform both review stages.
 - Cross-VDC report access remains denied.
 
+### Membership-card QR security
+- Existing UUID card verifies before and after migration; it becomes NOT VALID only after formal replacement.
+- New issue returns a 64-character token generated from 32 random bytes.
+- Database stores only the 32-byte SHA-256 hash for new cards; plaintext UUID token column remains NULL.
+- New token verifies successfully; invalid token returns no card.
+- Secretary General can view/reprint an active legacy card, but cannot retrieve a new hashed token after the one-time issuance response.
+- Auditor can view permitted metadata but receives no QR token.
+- Users without the required VDC permission and users from another VDC are denied.
+- Reissue requires a written reason and supersedes the previous active card.
+- Client does not offer printing when no QR credential is available and reports QR-generation failure honestly.
+
 ### Release gates
-- Verify exact project migration history before applying either file.
+- Verify exact project migration history before applying the main migration or either Preview-only proposal.
 - Run tests against disposable databases with synthetic users/VDCs only.
 - Complete hosted authenticated JWT/PostgREST/RLS acceptance and cross-VDC tests.
 - Obtain independent review.
