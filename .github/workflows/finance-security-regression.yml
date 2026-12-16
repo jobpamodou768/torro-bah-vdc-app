@@ -74,6 +74,7 @@ on:
       - ".github/workflows/finance-security-regression.yml"
       - "supabase/migrations/20261216200000_enforce_canonical_document_storage_upload_paths.sql"
       - "tests/document-storage-path-acceptance.sql"
+      - "tests/storage-signed-url-ttl-check.sh"
   workflow_dispatch:
 
 permissions:
