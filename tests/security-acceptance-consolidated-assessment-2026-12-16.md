@@ -170,3 +170,20 @@ The remaining personal-case columns were reviewed against their user-facing purp
 These are deliberate user-facing decision disclosures, not internal reviewer-note disclosure. No further column-isolation migration was justified by this review. Hosted JWT/PostgREST behaviour remains untested, so the policies are not yet hosted-accepted.
 
 No Preview migration, Auth/session action, permission change, account update, deployment or live record mutation was performed.
+
+
+## Batch 19 — VDC Storage object-to-record binding (2026-12-16)
+
+Read-only Preview inspection found two path-integrity gaps:
+- `vdc_documents` required the object path to start with its VDC ID but did not enforce that the path category and uploader segments match `document_category` and `uploaded_by`.
+- Member-photo Storage policies checked VDC permissions and path prefix but did not bind the member UUID segment to a real member in that VDC or restrict reads to the photo currently linked in `members.photo_path`.
+
+The current UI already creates canonical paths for both object types. Aggregate checks found the existing sampled metadata paths aligned with those conventions (one document row and three linked member-photo rows). No object contents were downloaded.
+
+PR-branch migration `20261216190000_bind_storage_objects_to_vdc_records.sql` adds a validated four-segment document path constraint and replaces member-photo Storage policies:
+- insert/update/delete require a real member whose ID and VDC match the object path and retain `manage_members`;
+- select requires the exact path to be linked from that member's `photo_path`, matching VDC/member identity, and `view_members`.
+
+Disposable PostgreSQL 17 fixture, acceptance test and workflow job were added. Finance security workflow #49763983989 was queued at the last check with nine jobs, including `storage-record-binding`; Batch 19 is **implemented but not yet CI-certified**.
+
+Evidence boundary: this does not prove hosted Supabase Storage/PostgREST behavior, signed-URL expiry, object-byte MIME validation or full production compatibility. No Preview migration, object mutation, permission change or deployment was performed.
