@@ -5,6 +5,7 @@
 -- Text path segments are parsed safely so legacy malformed objects cannot
 -- break a Storage list/read query through an invalid UUID cast.
 drop function if exists private.member_photo_object_allowed(uuid,uuid,text,text,boolean);
+drop function if exists private.member_photo_object_allowed(text,text,text,text,boolean);
 create function private.member_photo_object_allowed(
   p_member_id_text text,
   p_vdc_id_text text,
