@@ -16,6 +16,10 @@ This branch contains two reviewed SQL remediation proposals. They are intentiona
    - Preserves same-author exclusion, VDC membership validation, the Secretary General first-review step, Chairperson second-review step, and reviewer independence.
    - Target is the secondary Preview project, subject to confirming migration history and schema compatibility.
 
+## Financial approval-limit separation regression
+
+An isolated PostgreSQL test now applies the proposed main-project constraint to a disposable fixture. It verifies that a valid distinct recorder/approver pair is preserved, the same account cannot fill both fields, and a separate pair remains accepted. The hosted main database has not been modified.
+
 ## Preview membership-card QR token migration
 
 The Preview project has a separate card schema from the main project. The proposed Preview-only migration now aligns its token handling with the established main-project pattern:
