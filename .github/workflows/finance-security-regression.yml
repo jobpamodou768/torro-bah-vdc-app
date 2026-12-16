@@ -26,6 +26,14 @@ on:
       - "tests/personal-vdc-history-policy-fixture.sql"
       - "tests/personal-vdc-history-policy-acceptance.sql"
       - "tests/personal-vdc-history-policy-runtime.sh"
+      - "supabase/migrations/20261216180000_isolate_officer_application_reviewer_notes.sql"
+      - "tests/officer-application-status-fixture.sql"
+      - "tests/officer-application-status-acceptance.sql"
+      - "tests/officer-application-status-runtime.sh"
+      - "supabase/migrations/20261216180000_isolate_officer_application_reviewer_notes.sql"
+      - "tests/officer-application-status-fixture.sql"
+      - "tests/officer-application-status-acceptance.sql"
+      - "tests/officer-application-status-runtime.sh"
       - "supabase/migrations/20261214100300_bind_financial_permissions_to_member_identity.sql"
       - "supabase/migrations/20261214100400_lock_legacy_financial_approval_workflow.sql"
       - "supabase/migrations/20261214100500_lock_financial_debt_direct_writes.sql"
@@ -176,3 +184,28 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: bash tests/personal-vdc-history-policy-runtime.sh
+
+  officer-application-status-privacy:
+    runs-on: ubuntu-latest
+    container:
+      image: postgres:17
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: officer_application_status_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d officer_application_status_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run officer application status privacy regression
+        env:
+          PGPASSWORD: postgres
+        run: bash tests/officer-application-status-runtime.sh
