@@ -10,7 +10,7 @@ function pngBytes(): Uint8Array {
   const chunk=(type:string,data:Uint8Array)=>{const name=new TextEncoder().encode(type),body=new Uint8Array(4+data.length);body.set(name);body.set(data,4);return new Uint8Array([...u32(data.length),...body,...u32(crc(body))]);};
   return new Uint8Array([137,80,78,71,13,10,26,10,...chunk("IHDR",new Uint8Array([0,0,0,1,0,0,0,1,8,6,0,0,0])),...chunk("IDAT",new Uint8Array([1,2,3,4])),...chunk("IEND",new Uint8Array())]);
 }
-function makeHarness(options: { permission?: boolean; member?: any; metadataError?: boolean } = {}) {
+function makeHarness(options: { permission?: boolean; member?: any; metadataError?: boolean; cleanupError?: boolean } = {}) {
   const calls: any[] = [];
   const userClient = {
     auth: { getUser: async () => ({ data: { user: { id: USER_ID } }, error: null }) },
@@ -26,7 +26,7 @@ function makeHarness(options: { permission?: boolean; member?: any; metadataErro
   };
   const serviceClient = {
     from: (table: string) => { const chain: any = { eq: (_a: string, _b: string) => chain, maybeSingle: async () => ({ data: options.member === null ? null : (options.member ?? { id: MEMBER_ID, vdc_id: VDC_ID, photo_path: null }), error: null }) }; return { select: (_fields: string) => chain, insert: async (row: any) => { calls.push(["insert",table,row]); return { error: options.metadataError ? new Error("forced metadata failure") : null }; } }; },
-    storage: { from: (bucket: string) => ({ upload: async (path: string, bytes: Uint8Array, opts: any) => { calls.push(["upload",bucket,path,bytes.length,opts.contentType]); return { data: { path }, error: null }; }, remove: async (paths: string[]) => { calls.push(["admin-remove",bucket,paths]); return { data: paths, error: null }; } }) },
+    storage: { from: (bucket: string) => ({ upload: async (path: string, bytes: Uint8Array, opts: any) => { calls.push(["upload",bucket,path,bytes.length,opts.contentType]); return { data: { path }, error: null }; }, remove: async (paths: string[]) => { calls.push(["admin-remove",bucket,paths]); return { data: paths, error: options.cleanupError ? new Error("forced cleanup failure") : null }; } }) },
   };
   const handler = createVdcFileIngestionHandler({
     createClientImpl: (_url: string, key: string) => key === "service-key" ? serviceClient : userClient,
@@ -89,4 +89,14 @@ Deno.test("Office document formats remain rejected by the preflight until a pars
   const {handler}=makeHarness();
   const response=await handler(await makeRequest("document",{vdc_id:VDC_ID,document_title:"Office file",document_category:"meeting_minutes"},"minutes.docx",fakeZip));
   if(response.status!==400) throw new Error("unparsed Office file was accepted");
+});
+
+Deno.test("failed object compensation is recorded in the private cleanup queue", async () => {
+  const {handler,calls}=makeHarness({metadataError:true,cleanupError:true});
+  const response=await handler(await makeRequest("document",{vdc_id:VDC_ID,document_title:"Meeting minutes",document_category:"meeting_minutes"},"minutes.png"));
+  const body=await response.json();
+  if(response.status!==409||body.cleanup_pending!==true) throw new Error("cleanup failure was not reported");
+  if(!calls.some(x=>x[0]==="insert"&&x[1]==="vdc_file_cleanup_queue"&&x[2].reason==="document_metadata_registration_failed")) {
+    throw new Error("failed cleanup was not durably queued");
+  }
 });
