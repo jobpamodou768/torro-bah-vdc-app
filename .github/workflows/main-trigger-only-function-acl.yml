@@ -1,5 +1,5 @@
 name: Main trigger-only function privilege regression
-# Isolated test only; this workflow never connects to either hosted Supabase project.
+# Isolated test only; this workflow never connects to either hosted Supabase project. The probe also exercises identity-sequence access under the authenticated role.
 
 on:
   push:
