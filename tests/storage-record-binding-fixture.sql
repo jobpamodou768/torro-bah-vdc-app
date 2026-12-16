@@ -23,7 +23,14 @@ returns boolean language sql stable as $$
 $$;
 grant execute on function public.has_vdc_permission(text,uuid) to authenticated;
 create or replace function public.has_vdc_financial_permission(p_vdc_id uuid,p_permission text)
-returns boolean language sql stable as $$ select false $$;
+returns boolean language sql stable as $
+ select coalesce(current_setting('test.vdc_id',true),'')=p_vdc_id::text
+ and (
+   (p_permission='manage_documents' and coalesce(current_setting('test.manage_documents',true),'')='true')
+   or (p_permission in ('manage_finances','create_payment_requests') and coalesce(current_setting('test.manage_finances',true),'')='true')
+ )
+$;
+grant execute on function public.has_vdc_financial_permission(uuid,text) to authenticated;
 create table public.vdc_documents(id uuid primary key,vdc_id uuid not null,document_category text not null,storage_path text not null,uploaded_by uuid not null);
 create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text not null,name text not null unique);
 alter table storage.objects enable row level security;
