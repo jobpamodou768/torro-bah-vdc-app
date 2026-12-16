@@ -45,26 +45,22 @@ These are review findings, not a claim that every database object or every hoste
 ## 4. Current CI evidence and defects
 
 ### PR #186
-The previously checked PR #186 head had 11/11 workflow runs completed successfully, including Finance runtime regression and CodeQL. Hosted Auth/JWT/PostgREST/RLS acceptance and independent review remain outstanding. Recheck the current head before any merge decision.
+The previously checked PR #186 head had 11/11 workflow runs completed successfully, including Finance runtime regression and CodeQL. Hosted Auth/JWT/PostgREST/RLS acceptance and independent review remain outstanding. PR #186 remains draft and unmerged.
 
-### PR #187
-On head `26a0a5a525e129bd9d31bf3c7d434f8b3cc34a21`, the latest observed workflow set included:
-- Security remediation SQL regressions: passed.
-- Migration version guard: passed.
-- Officer-vacancy SECURITY DEFINER search-path regression: passed.
-- Research statistical indicator catalogue and UI checks: passed.
-- Research trigger privilege guard: passed.
-- Approved-member account provisioning regression: passed.
-- Research project creation release checks: passed.
-- CodeQL: still running at the time checked.
-- Preview finance account-label static test: failed because its negative regex scanned explanatory comments, not just executable SQL.
-- Membership-card QR workflow: Preview QR runtime passed, but Main verifier runtime failed because the isolated fixture did not pre-create the function that the migration attempted to drop. Static tests were skipped after the runtime step failed.
+### PR #187 — latest head verification
+Latest checked head: `817fdae1805bec77252662c36355f8c368f8c212`.
 
-The two test defects were corrected on the branch:
-1. Account-label negative assertion now strips SQL comments and checks executable query text.
-2. Both Main and Preview verifier migrations now use `DROP FUNCTION IF EXISTS`, allowing a clean isolated fixture where the verifier does not yet exist.
+The corrected workflows have now executed on the latest pull-request head. The following runs completed successfully, and their individual job steps were checked:
 
-**Important:** those corrections have not yet received a new CI result in the latest poll. Treat them as fixes awaiting verification, not as passed tests. Do not merge PR #187 until the corrected workflows and CodeQL complete successfully.
+- **Membership card QR token security** — run `49800206265`: Preview QR migration/runtime regression passed; Main NEXUS public-verifier privacy runtime regression passed; client and migration static regression tests passed.
+- **Finance approval-limit separation** — run `49800206211`: isolated PostgreSQL test for distinct recorder and approver passed.
+- **Preview finance account-label permission** — run `49800205914`: Node static security regression passed.
+- **CodeQL security analysis** — run `49800205992`: JavaScript/TypeScript analysis completed successfully.
+- Additional existing repository checks on this head also completed successfully, including research trigger privilege guard, research indicator catalogue/UI, approved-member account provisioning, migration version guard, officer-vacancy SECURITY DEFINER search-path regression, research project creation release checks and research statistical indicator catalogue workflow.
+
+This resolves the earlier uncertainty about whether the newly added workflows would run on the PR. The prior failures were addressed and the corrected dedicated tests are now green.
+
+**Scope limitation:** green CI validates the isolated fixtures and static checks only. It does not prove hosted Supabase Auth/JWT/PostgREST/RLS behavior, live cross-VDC isolation, deployed schema compatibility, independent review or VDC governance approval. PR #187 remains draft, open and unmerged; no hosted migration has been applied.
 
 ## 5. Remaining closure gates — in execution order
 
