@@ -25,6 +25,7 @@ Read-only live catalog inspection confirms:
 - `issue_vdc_membership_card(uuid,text)` generates 32 random bytes, returns the 64-character hexadecimal token once, and stores its SHA-256 digest.
 - The public `verify_vdc_membership_card(text)` still returns VDC name, member name, membership number, membership status, card serial and issue timestamp, in addition to a verification status.
 - Anonymous execution is granted.
+- `public.financial_approval_limits` has RLS enabled and currently contains zero rows. Both `recorded_by` and `approved_by` are already NOT NULL. The proposed distinct-officer check therefore has no existing rows to reject or rewrite; this is a read-only preflight, not a migration application.
 
 The Main validity-only verifier proposal in this branch is therefore a real privacy reduction. Its timestamp `20261216120000` follows the current Main ledger version `20261216111053`, subject to the complete migration-chain and deployment checks.
 
