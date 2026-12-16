@@ -29,7 +29,7 @@ do $test$
 begin
   begin
     update public.vdc_officer_reports
-    set confidentiality = 'standard'
+    set confidentiality = 'confidential'
     where id = '20000000-0000-0000-0000-000000000001';
     raise exception 'FAIL: authenticated author changed confidentiality';
   exception
@@ -50,6 +50,21 @@ begin
   exception
     when insufficient_privilege then
       raise notice 'PASS: authenticated author cannot update reviewer identity';
+  end;
+end;
+$test$;
+
+-- Direct status mutation must fail at the column privilege boundary.
+do $test$
+begin
+  begin
+    update public.vdc_officer_reports
+    set status = 'acknowledged'
+    where id = '20000000-0000-0000-0000-000000000001';
+    raise exception 'FAIL: authenticated author changed report status';
+  exception
+    when insufficient_privilege then
+      raise notice 'PASS: authenticated author cannot update report status';
   end;
 end;
 $test$;
