@@ -285,3 +285,38 @@ This batch reconciled the live Preview catalog, repository search results and th
 - No bucket is public. No Storage policy or bucket setting was changed. No file content was downloaded or exposed during this review.
 - Residual acceptance: exercise signed-in users from two VDCs against document and photo object URLs; test approved-member access only to the permitted governance categories; test finance evidence role boundaries; test unregistered-object cleanup cannot delete registered documents; test uploader/path spoofing, MIME spoofing, oversize uploads and cross-VDC object access. Catalog policy inspection alone is not a runtime proof of Storage API behaviour.
 
+
+
+### Batched review: Membership, account activation, officer appointments and role assignment — Preview catalog/function review
+
+**Read-only scope:** current connected Preview schema, table/column grants, RLS policies, triggers and selected RPC definitions. No membership/account rows were read or changed.
+
+#### Direct access and RLS findings
+
+- `members` has RLS enabled. Authenticated SELECT is limited to VDC `view_members` permission or the member's own active account. UPDATE policy requires VDC `manage_members`; column grants permit profile/contact/photo/residence/category fields, but not membership status, membership number, status reason/history or `updated_at`. This is consistent with the previously applied direct-status-write remediation.
+- `member_role_assignments` has RLS enabled and only authenticated SELECT privileges. No authenticated INSERT/UPDATE/DELETE grant or write policy was found. Role changes must go through the reviewed appointment/termination lifecycle or trusted administrative provisioning.
+- `membership_applications` has RLS enabled. It has an authenticated UPDATE table grant, but **no UPDATE RLS policy**; the grant alone does not allow direct updates under RLS. INSERT policy binds submitter to `auth.uid()`, requires pending status and a VDC, and restricts staff-submitted applications to VDC membership managers. SELECT is limited to applicant/submitter and VDC managers/approvers.
+- The membership-application trigger independently rejects transition to approved unless two distinct accounts recorded approval as Secretary General and Chairperson. The trusted approval trigger creates the member/account only after this two-person condition is satisfied.
+- `membership_verifications` has authenticated INSERT grant but no direct INSERT RLS policy; writes are performed through the reviewed SECURITY DEFINER verification RPC. Do not add a broad insert policy.
+- `user_accounts` exposes SELECT only to the account owner or an officer authorised to approve accounts for that member's VDC. `approve_user_account` requires sign-in, blocks self-approval, requires both approver and applicant to have approved membership in the same VDC, checks `approve_accounts`, updates only a pending account and writes status history.
+- Officer appointments can be inserted only by a VDC `manage_members` actor on behalf of an approved member, with the authenticated actor as appointer, pending status, null approval actor/time, and an eligible active role or same-VDC custom position. No direct UPDATE grant/policy was found for appointments; the decision RPC controls approval/rejection.
+- Appointment decision requires VDC `approve_members`, locks the pending appointment, blocks the appointer and appointed candidate from deciding it, rechecks candidate membership and role/custom-position eligibility, and requires a written rejection reason. Approval creates the linked role assignment. The role-assignment trigger verifies member and assignment VDC match and role is active; `system_admin` assignment additionally requires `manage_roles`.
+- Officer termination requests require an active official appointment, written reason, and the appointed officer for resignation or a VDC `manage_members` actor for removal. Decision requires `approve_members`, blocks the requester and appointed officer, and on approval deactivates the exact linked role assignment before ending the appointment. Failure to deactivate exactly one linked role assignment aborts the transaction.
+- Group appointment decisions lock the pending request, require VDC `approve_group_appointments`, block self-decision, require written rejection reasons and recheck approved membership in the same VDC before approval.
+- Vacancy publication and officer-application review are VDC-scoped; applicants cannot review their own applications, and a written reason is required for a not-selected outcome.
+
+#### Confirmed release-blocking Preview privacy issue
+
+The live Preview function `public.verify_vdc_membership_card(text)` still returns `member_name` and `membership_number`, and its current definition selects `members.full_name` and `members.membership_id`. It remains executable by `anon` and `authenticated`. This is contrary to the user's approved public QR disclosure rule (card serial, VDC name, validity status and issue date only).
+
+A privacy-reducing migration and matching UI change exist on the reviewed development branch, with a synthetic PostgreSQL privacy workflow already passing. **They have not been applied to this connected Preview database.** The Preview QR endpoint therefore remains a release-blocking privacy defect until the migration is separately authorised, applied and verified through the hosted RPC and actual QR UI. No live change was made during this audit.
+
+#### Runtime gaps and acceptance requirements
+
+- The above are catalog and function-definition findings, not authenticated PostgREST behaviour tests. The no-UPDATE-policy membership application boundary and all role/appointment RLS rules still need disposable hosted-like JWT/PostgREST acceptance tests.
+- Test the complete membership application sequence with two distinct Secretary General/Chairperson accounts, all rejection paths, repeated decisions, self-approval attempts, cross-VDC attempts, concurrent decisions and trigger rollback/atomicity.
+- Test account activation by owner, unauthorised officer, self-approver, wrong-VDC approver, non-pending account and repeated approval.
+- Test role assignment direct DML denial, appointment approval, custom position eligibility, role expiry/revocation, termination and role/appointment consistency under concurrency.
+- Reconcile the approved QR privacy migration against the exact Preview migration ledger before seeking deployment approval; after approval, verify anonymous RPC output contains no full name or membership number and the actual QR page renders only the approved four fields.
+
+**Batch conclusion:** the core membership two-person approval, account activation, and officer appointment/role assignment boundaries are substantially present in Preview's schema and RPCs. Their hosted runtime acceptance remains outstanding. The public membership QR disclosure defect remains open and release-blocking. No grants, policies, account states, membership records, role assignments or Preview migrations were changed.
