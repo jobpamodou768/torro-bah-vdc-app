@@ -1,0 +1,81 @@
+name: Export independent hosted Main and Preview schema baselines
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/hosted-schema-baselines.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosted-schema-baselines-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export-main:
+    name: Export Main NEXUS schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Export Main schema only
+        env:
+          MAIN_DATABASE_URL: ${{ secrets.SUPABASE_MAIN_DB_URL }}
+        shell: bash
+        run: |
+          set +x
+          if [ -z "${MAIN_DATABASE_URL:-}" ]; then
+            echo "::error::Repository secret SUPABASE_MAIN_DB_URL is missing. Add the Main NEXUS direct database connection string as an Actions secret; never put it in source code."
+            exit 1
+          fi
+          echo "::add-mask::${MAIN_DATABASE_URL}"
+          pg_dump --dbname="${MAIN_DATABASE_URL}" --schema-only --no-owner --format=plain --file=main-schema.sql
+
+      - name: Upload private Main schema artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: torro-bah-main-schema-only
+          path: main-schema.sql
+          if-no-files-found: error
+          retention-days: 7
+
+  export-preview:
+    name: Export Preview schema
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Export Preview schema only
+        env:
+          PREVIEW_DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+        shell: bash
+        run: |
+          set +x
+          if [ -z "${PREVIEW_DATABASE_URL:-}" ]; then
+            echo "::error::Repository secret SUPABASE_DB_URL is missing. Configure the Preview direct database connection string as an Actions secret."
+            exit 1
+          fi
+          echo "::add-mask::${PREVIEW_DATABASE_URL}"
+          pg_dump --dbname="${PREVIEW_DATABASE_URL}" --schema-only --no-owner --format=plain --file=preview-schema.sql
+
+      - name: Upload private Preview schema artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: torro-bah-preview-schema-only-current
+          path: preview-schema.sql
+          if-no-files-found: error
+          retention-days: 7
