@@ -119,3 +119,20 @@ These are narrower than general VDC access but may continue exposing full person
 A detailed design and test matrix is recorded in `tests/security-audit-batch-15-auth-session-revocation-personal-history.md`.
 
 No Auth ban, session revocation, account update, Edge Function deployment or live data change was performed. The platform-level authority model remains a proposal; no account-admin function should be implemented until authority is approved. Hosted JWT/refresh/PostgREST/Storage/signed-URL acceptance remains outstanding.
+
+
+## Batch 16 — personal VDC history read-policy tightening (2026-12-16)
+
+A PR-branch-only migration `20261216160000_require_active_access_for_personal_vdc_history.sql` tightens four personal-history SELECT policies:
+- membership application: applicant's own application requires an active platform account; pending membership applicants are deliberately not required to already have approved membership;
+- officer-position application: applicant self-read requires active account and approved membership in the exact VDC;
+- officer termination request: requester self-read requires active account and approved membership in the exact VDC;
+- vacancy notification: recipient self-read requires active account and approved membership in the exact VDC.
+
+Separate submitters and VDC staff rely on existing VDC permission branches rather than identity-only self access. The change preserves existing VDC manager/approver access paths.
+
+Disposable PostgreSQL 17 fixture, structural assertions and workflow job were added. The job result must be verified for the latest code-bearing commit before this regression is called passed.
+
+Limitations: row-level policy changes do not filter columns. The officer-position applicant row still contains `review_notes`; membership and termination records expose decision reasons. A minimal appeal/status endpoint is not yet implemented. The own-row `user_accounts` status view is retained intentionally, but its column exposure should be revisited if sensitive columns are added.
+
+No Preview migration or live account/data change was made. Hosted JWT/PostgREST/Storage acceptance and independent review remain release blockers.
