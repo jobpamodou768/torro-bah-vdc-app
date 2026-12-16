@@ -1,6 +1,11 @@
 name: Export independent hosted Main and Preview schema baselines
 
 on:
+  push:
+    branches:
+      - security/closure-remediation-batch
+    paths:
+      - ".github/workflows/hosted-schema-baselines.yml"
   pull_request:
     branches:
       - main
