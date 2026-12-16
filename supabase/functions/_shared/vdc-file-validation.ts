@@ -185,6 +185,36 @@ function plainText(bytes: Uint8Array) {
   return { bytes, validationLevel: "utf8-text" as const };
 }
 
+export async function readBoundedRequestBody(req: Request, maxBytes: number): Promise<Uint8Array> {
+  if (!Number.isSafeInteger(maxBytes) || maxBytes < 1) fail("BODY_LIMIT_INVALID");
+  const declared = req.headers.get("content-length");
+  if (declared !== null) {
+    if (!/^\\d+$/.test(declared)) fail("CONTENT_LENGTH_INVALID");
+    if (Number(declared) > maxBytes) fail("FILE_TOO_LARGE");
+  }
+  if (!req.body) fail("REQUEST_BODY_REQUIRED");
+  const reader = req.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel("FILE_TOO_LARGE");
+        fail("FILE_TOO_LARGE");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (total === 0) fail("FILE_EMPTY");
+  return concat(chunks);
+}
+
 export async function validateVdcFile(
   bytes: Uint8Array,
   kind: VdcUploadKind,
