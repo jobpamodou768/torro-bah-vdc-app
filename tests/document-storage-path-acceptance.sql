@@ -10,6 +10,14 @@ begin
   insert into storage.objects(bucket_id,name)
   values('vdc-documents','30000000-0000-0000-0000-000000000001/general_record/10000000-0000-0000-0000-000000000001/valid.pdf');
 
+  -- Malformed VDC folder identifiers must be denied, not raise an invalid UUID cast.
+  begin
+    insert into storage.objects(bucket_id,name)
+    values('vdc-documents','not-a-uuid/general_record/10000000-0000-0000-0000-000000000001/malformed.pdf');
+    raise exception 'FAIL: malformed VDC folder was accepted';
+  exception when insufficient_privilege then null;
+  end;
+
   -- Wrong uploader identity must be rejected.
   begin
     insert into storage.objects(bucket_id,name)
