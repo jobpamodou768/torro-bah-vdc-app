@@ -59,8 +59,11 @@ begin
   v_proc:=format('public.%I()',v_name)::regprocedure;
   if has_function_privilege('anon',v_proc,'EXECUTE')
    or has_function_privilege('authenticated',v_proc,'EXECUTE')
-   or has_function_privilege('public',v_proc,'EXECUTE') then
-   raise exception 'Application role retains trigger-only EXECUTE: %',v_proc;
+   or exists (
+    select 1 from pg_proc p, lateral aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+    where p.oid=v_proc and a.grantee=0 and a.privilege_type='EXECUTE'
+   ) then
+   raise exception 'PUBLIC/anon/authenticated retains trigger-only EXECUTE: %',v_proc;
   end if;
   if not has_function_privilege('service_role',v_proc,'EXECUTE') then
    raise exception 'Existing service_role EXECUTE grant was not preserved: %',v_proc;
