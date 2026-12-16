@@ -320,3 +320,46 @@ A privacy-reducing migration and matching UI change exist on the reviewed develo
 - Reconcile the approved QR privacy migration against the exact Preview migration ledger before seeking deployment approval; after approval, verify anonymous RPC output contains no full name or membership number and the actual QR page renders only the approved four fields.
 
 **Batch conclusion:** the core membership two-person approval, account activation, and officer appointment/role assignment boundaries are substantially present in Preview's schema and RPCs. Their hosted runtime acceptance remains outstanding. The public membership QR disclosure defect remains open and release-blocking. No grants, policies, account states, membership records, role assignments or Preview migrations were changed.
+
+
+### Batched review: Documents, officer reports and audit-history integrity — confirmed report metadata write weakness
+
+#### Document registry and audit boundaries
+
+- `vdc_documents` RLS scopes SELECT and INSERT by VDC permissions/category. Approved members can read only the designated governance categories (constitution, code of conduct, governance policy, resolution and disciplinary procedure); financial evidence categories have a separate finance-role matrix.
+- Document metadata INSERT requires `uploaded_by = auth.uid()` and the relevant VDC document or finance permission. A BEFORE INSERT trigger validates that the storage path contains the exact VDC ID, category and uploader, that the private Storage object exists and is owned by that uploader, and that linked payment request/financial transaction IDs belong to the same VDC.
+- Document metadata has a BEFORE UPDATE OR DELETE trigger that rejects both operations: documents are immutable and must be replaced by a new upload. No authenticated UPDATE/DELETE table grant was found.
+- Membership audit logs are SELECT-only and VDC scoped to audit-records, membership managers or membership approvers. Membership status history is SELECT-only and requires VDC `view_members`. Account status history is scoped to account approvers/managers.
+- Officer report events are readable only when the related report is visible under the report confidentiality and role policy. Event rows contain a full report snapshot, so confidentiality and report-read access remain important controls; do not broaden event access.
+
+#### Confirmed officer-report integrity issue — requires remediation
+
+The current `vdc_officer_reports_update_draft` RLS policy allows the report creator to UPDATE a report while its existing and resulting status are `draft` or `needs_clarification`. The authenticated role has UPDATE privilege on every report column. The policy's WITH CHECK verifies creator identity, active account/member, VDC membership and current officer role, but does not restrict which columns may be changed.
+
+The report table has an event-logging trigger and duplicate-content trigger, but no trigger was found that protects review metadata or confidentiality from the report author. As a result, while a report is in `needs_clarification`, its creator can potentially change fields that should be controlled by the review workflow, including:
+- `secretary_reviewed_by`, `secretary_reviewed_at`, `secretary_review_notes`;
+- `chair_reviewed_by`, `chair_reviewed_at`, `chair_review_notes`;
+- `confidentiality`; and
+- other workflow/audit metadata not intended as report-body edits.
+
+Changing confidentiality from confidential to standard could broaden report visibility to other users with `view_reports`. Forged review metadata can also undermine the trustworthiness of the report history, even though the status transition itself remains guarded by the workflow RPC. The event trigger records a snapshot of the changed row, but that logs the manipulated values rather than preventing them.
+
+**Severity:** high integrity/confidentiality risk. This is a schema/policy-level finding based on the active grants and RLS expression; no live exploit was attempted and no report data was read.
+
+**Required remediation design (not applied):**
+1. Restrict direct creator UPDATE to explicitly editable report-body fields only, not reviewer identity/time/notes, confidentiality, VDC, creator identity, status, submission timestamps or audit metadata.
+2. Keep status transitions and Secretary General/Chairperson review metadata exclusively in the reviewed SECURITY DEFINER workflow RPCs, each with actor, role, VDC, state and separation-of-duties checks.
+3. Ensure the author can edit a report returned for clarification without gaining the ability to change its confidentiality or fabricate reviewer decisions.
+4. Add disposable PostgreSQL and authenticated PostgREST tests proving attempts to alter each protected column fail while legitimate draft/clarification content edits succeed.
+5. Test that confidential reports remain confidential and that forged Secretary/Chairperson metadata cannot be introduced through direct DML.
+
+No policy, grant, trigger, report row or document was changed during this batch. A corrective migration must be reviewed and separately authorised before any Preview application.
+
+#### Officer report workflow controls observed
+
+- Report creation is limited to the active approved member's own VDC and current officer role; general-member and restricted-reviewer roles cannot create reports.
+- Submission/resubmission RPCs lock the creator's report, require the correct draft/clarification state and recheck that the report's officer role remains active.
+- Review RPC locks the report, checks current active approved membership in its VDC, blocks the author from reviewing their own report, requires Secretary General review before Chairperson acknowledgement, and blocks the same account from performing both stages on one report.
+- Direct author UPDATE is the gap above; the RPC workflow itself has the intended review sequence.
+
+**Batch conclusion:** document registry immutability and VDC-scoped audit visibility are present. The officer-report creator UPDATE policy is too broad and permits tampering with review/confidentiality metadata during the clarification state. Treat report editing and report publication as release-gated until the column-level write boundary is corrected and runtime-tested. The public membership QR disclosure issue documented in the previous batch also remains open.
