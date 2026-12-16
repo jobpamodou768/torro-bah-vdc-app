@@ -1,6 +1,6 @@
 do $test$
 declare
-  v_oid regprocedure := 'private.member_photo_object_allowed(uuid,uuid,text,text,boolean)'::regprocedure;
+  v_oid regprocedure := 'private.member_photo_object_allowed(text,text,text,text,boolean)'::regprocedure;
   v_security_definer boolean;
   v_config text[];
 begin
