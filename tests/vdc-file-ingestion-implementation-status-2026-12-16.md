@@ -32,12 +32,13 @@ Date: 2026-12-16
 ### Storage and metadata write lockdown
 - supabase/migrations/20261216210000_route_vdc_file_writes_through_ingestion.sql removes direct authenticated Storage INSERT/UPDATE/DELETE policies for the two private buckets and revokes direct document-metadata INSERT from browser roles.
 - supabase/migrations/20261216220000_allow_trusted_ingestion_document_registration.sql accounts for a Supabase Storage behaviour: service-key-created objects have no owner_id. The document-link trigger accepts a null owner only when the request role is service_role; VDC, category, uploader path and explicit uploaded_by must still match.
-- supabase/migrations/20261216230000_add_vdc_file_cleanup_queue.sql creates a private, service-role-only queue for objects that could not be removed after a failed link/metadata operation.
+- supabase/migrations/20261216230000_add_vdc_file_cleanup_queue.sql creates a private, service-role-only queue for objects that could not be removed after a failed link/metadata operation. The durable receipt is implemented; an automatic retry/drain worker is not yet implemented.
 - preview/app-v80.js now routes both member-photo and document forms through the ingestion function. Word and Excel uploads are temporarily disabled in the UI.
 
 ### Tests and acceptance artefacts
 - tests/vdc-file-validation.test.ts covers file structure, mismatches, oversized/chunked requests, PDF screening, text encoding and animated WebP rejection.
-- tests/vdc-file-ingestion-handler.test.ts covers permission checks, canonical paths, VDC/member binding, metadata failure and cleanup-queue recording.
+- tests/vdc-file-ingestion-handler.test.ts contains eight handler tests covering permission checks, canonical paths, VDC/member binding, metadata failure and cleanup-queue recording.
+- The two Deno test files currently contain 22 test cases in total; the final branch-head CI run is still pending.
 - tests/vdc-file-ingestion-lockdown-static.sh checks that the UI no longer uses direct Storage upload or metadata insertion.
 - tests/vdc-file-ingestion-lockdown-acceptance.sql is intended to run after the migrations on a disposable or explicitly authorised database.
 
