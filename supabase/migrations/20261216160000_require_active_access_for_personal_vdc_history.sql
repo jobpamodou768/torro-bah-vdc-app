@@ -1,16 +1,13 @@
--- Require an active account for personal VDC application/request/notification reads.
+-- Require active account and appropriate VDC context for personal history reads.
 -- Pending membership applicants are not required to have approved membership yet:
 -- they retain their own application while their platform account remains active.
--- Existing VDC officer permission branches remain unchanged and permission-gated.
+-- A submitter who is not the applicant must rely on the existing VDC permission branch.
 
 alter policy membership_applications_scoped_select
 on public.membership_applications
 using (
   (
-    (
-      applicant_user_id = (select auth.uid())
-      or submitted_by = (select auth.uid())
-    )
+    applicant_user_id = (select auth.uid())
     and exists (
       select 1
       from public.user_accounts ua
