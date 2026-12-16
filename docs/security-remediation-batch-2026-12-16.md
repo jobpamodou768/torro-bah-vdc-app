@@ -16,35 +16,19 @@ This branch contains two reviewed SQL remediation proposals. They are intentiona
    - Preserves same-author exclusion, VDC membership validation, the Secretary General first-review step, Chairperson second-review step, and reviewer independence.
    - Target is the secondary Preview project, subject to confirming migration history and schema compatibility.
 
-## Not included — QR credential migration
+## Preview membership-card QR token migration
 
-The secondary Preview card system currently stores a UUID verification token and exposes it from the card-details RPC to users with membership-management or audit permission. The card-issuance RPC also returns that token, which is required for initial QR rendering.
+The Preview project has a separate card schema from the main project. The proposed Preview-only migration now aligns its token handling with the established main-project pattern:
 
-A safe migration must coordinate all of the following in one release:
-- introduce a cryptographically random high-entropy token and store only its SHA-256 hash;
-- retain a compatibility verification path for already-issued UUID cards until each card is formally reissued;
-- stop returning raw tokens from card-detail/history/audit RPCs;
-- preserve the one-time token return at issuance/reissue for QR generation;
-- update the actual card-rendering client so re-opening a card does not require retrieving a secret from the database;
-- test QR scanning, old-card compatibility, reissue/supersession, revocation, and VDC isolation.
+- New issuance creates a 32-byte cryptographically random token (64 lowercase hexadecimal characters).
+- Only the SHA-256 digest is stored in `membership_card_issues.token_hash`; the legacy UUID column is set to NULL for new cards.
+- The raw token is returned once by the issuance RPC so the client can generate the QR.
+- Existing UUID cards remain verifiable through a compatibility branch. They are not invalidated by the migration.
+- The card-details RPC exposes a legacy QR token only to a VDC membership manager and only while that legacy card remains active. Audit-only access receives metadata without the QR token. New hashed-token cards never expose their token through card-detail/history RPCs.
+- The active Preview client renders and offers printing when it has the one-time token or an eligible active legacy token. For new hashed cards, a later reprint requires a formal replacement/reissue with a written reason. If QR generation fails after issuance, the client clearly reports that partial outcome and does not offer printing.
+- The public verifier supports both legacy UUID and new hashed tokens, retaining its current limited verification response.
 
-Do not remove or null existing UUID values until the compatibility and reissue plan is approved and tested.
-
-## Preview membership-card QR access hardening
-
-A focused compatibility-preserving remediation is now included:
-- `docs/preview-migrations/202612160003_restrict_membership_card_qr_token_to_membership_managers.sql` retains the existing card token for current cards and existing QR URLs.
-- The card-details RPC continues to return card metadata to an Auditor with `audit_records`, but returns a NULL token unless the caller also has `manage_members`.
-- The active Preview client (`preview/app-v80.js`) now clears/hides the QR and print control when the RPC intentionally withholds the token. Secretary General retains QR/reprint behavior under the current role mapping.
-- This is a least-privilege containment step, not yet the full at-rest token-hashing redesign. The legacy UUID remains stored and remains valid for existing cards. No cards are invalidated.
-
-Acceptance tests must prove that:
-- Secretary General with `manage_members` can open/reprint existing cards.
-- Auditor with only `audit_records` can view permitted metadata but receives NULL for `verification_token` and cannot reconstruct the QR from the RPC.
-- Users without either permission are denied.
-- A card from another VDC is denied.
-- Existing QR URLs continue to verify before and after this migration.
-- The client does not render or print a QR when token is NULL.
+The migration and application change are still proposals on the draft branch. No hosted Preview migration has been applied and no existing card has been altered.
 
 ## Required acceptance tests
 
