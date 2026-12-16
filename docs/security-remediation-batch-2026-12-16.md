@@ -11,7 +11,7 @@ This branch contains two reviewed SQL remediation proposals. They are intentiona
    - Uses a validated check constraint; does not rewrite existing records.
    - Initial live inspection found zero existing approval-limit rows in the main project.
 
-2. `202612160002_require_officer_report_clarification_reason.sql`
+2. `docs/preview-migrations/202612160002_require_officer_report_clarification_reason.sql` (Preview-only; intentionally outside the main migration chain)
    - Requires a non-empty explanation for Secretary General or Chairperson clarification requests.
    - Preserves same-author exclusion, VDC membership validation, the Secretary General first-review step, Chairperson second-review step, and reviewer independence.
    - Target is the secondary Preview project, subject to confirming migration history and schema compatibility.
