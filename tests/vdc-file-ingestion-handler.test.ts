@@ -25,7 +25,7 @@ function makeHarness(options: { permission?: boolean; member?: any; metadataErro
     }),
   };
   const serviceClient = {
-    from: (table: string) => ({ select: (_fields: string) => ({ eq: (_a: string, _b: string) => ({ eq: async (_c: string, _d: string) => ({ maybeSingle: async () => ({ data: options.member === null ? null : (options.member ?? { id: MEMBER_ID, vdc_id: VDC_ID, photo_path: null }), error: null }) }) }) }) }),
+    from: (table: string) => { const chain: any = { eq: (_a: string, _b: string) => chain, maybeSingle: async () => ({ data: options.member === null ? null : (options.member ?? { id: MEMBER_ID, vdc_id: VDC_ID, photo_path: null }), error: null }) }; return { select: (_fields: string) => chain }; },
     storage: { from: (bucket: string) => ({ remove: async (paths: string[]) => { calls.push(["admin-remove",bucket,paths]); return { data: paths, error: null }; } }) },
   };
   const handler = createVdcFileIngestionHandler({
