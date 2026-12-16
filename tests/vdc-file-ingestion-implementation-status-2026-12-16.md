@@ -10,6 +10,7 @@ A dependency-free TypeScript content-preflight module has been added at:
 
 It:
 - applies the existing 5 MiB member-photo and 15 MiB document limits to already-bounded byte arrays;
+- provides `readBoundedRequestBody`, which enforces declared and actual streaming body limits before buffering, including chunked requests;
 - detects content from bytes rather than trusting browser MIME declarations;
 - requires the original filename extension and upload purpose to match the detected content;
 - checks PNG chunk boundaries, ordering, CRC values, dimensions and animation chunks;
@@ -20,7 +21,7 @@ It:
 - rejects Office/ZIP-based files until a maintained ZIP/OOXML parser and decompression-bomb controls are selected;
 - returns a SHA-256 digest and an explicit validation-level label.
 
-Adversarial tests were added at `tests/vdc-file-validation.test.ts`, with a dedicated GitHub Actions workflow at `.github/workflows/vdc-file-validation.yml`.
+Adversarial tests were added at `tests/vdc-file-validation.test.ts`, with a dedicated GitHub Actions workflow at `.github/workflows/vdc-file-validation.yml`. Workflow #49772512215 passed after correcting a Deno WebCrypto type mismatch; the final test run type-checked and passed the streaming size-limit, MIME/extension mismatch, PNG CRC, JPEG segment, PDF active-token, text encoding and Office fail-closed cases.
 
 ## Critical limits — do not overstate these checks
 
