@@ -16,6 +16,17 @@ This branch contains two reviewed SQL remediation proposals. They are intentiona
    - Preserves same-author exclusion, VDC membership validation, the Secretary General first-review step, Chairperson second-review step, and reviewer independence.
    - Target is the secondary Preview project, subject to confirming migration history and schema compatibility.
 
+## Remaining security and governance decisions (not changed in this batch)
+
+These findings remain visible release gates; this branch deliberately does not broaden access or invent VDC authority:
+
+1. **Research device approval permission:** `manage_research_devices` has no standard role mapping in Preview, while device registration/key-rotation decisions require it. Do not grant it to the Secretary General, Chairperson, or another role by assumption. Define a VDC-approved delegation/permission route and test it before enabling real device onboarding.
+2. **Finance account-detail visibility:** the Secretary General's `verify_payments` permission is not currently included in the read policies for the bank-account and cashbook tables. This may obstruct full transaction verification, but adding access would expand visibility. Confirm the intended minimum account fields and VDC authority before changing the policies.
+3. **Participant withdrawal identity:** the research withdrawal RPC checks consent and enumerator/fieldwork authority, but does not itself prove that the participant, guardian, or authorised representative is the person requesting withdrawal. Define a documented identity/authority confirmation and audit trail before live participant data is used.
+4. **Public card-verification privacy:** the public verifier is intentionally retained for QR checks and returns a limited identity payload. Confirm the exact fields that should be publicly visible (especially member name and membership number) through a privacy review; do not silently disable the public verification route or broaden its response.
+
+No permission mapping, bank-account read policy, participant identity claim, or public-verifier response was changed in this remediation batch.
+
 ## Financial approval-limit separation regression
 
 An isolated PostgreSQL test now applies the proposed main-project constraint to a disposable fixture. It verifies that a valid distinct recorder/approver pair is preserved, the same account cannot fill both fields, and a separate pair remains accepted. The hosted main database has not been modified.
