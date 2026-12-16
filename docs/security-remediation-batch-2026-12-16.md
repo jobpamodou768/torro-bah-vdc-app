@@ -181,3 +181,10 @@ This register separates completed local/CI evidence from items that still requir
 ### Deployment rule
 
 No PR merge, hosted migration, permission mapping, or production deployment is authorised by this register. Each gate must have its own evidence and approval. If hosted testing would incur a charge, stop before creating the resource and obtain explicit budget approval. A failed or unavailable gate remains visibly open; it must not be marked complete by inference.
+
+
+### CI status addendum — after register commit
+
+- PR #187 code/test commit `50a9fb6a33b744ae4026f8d9b6a414117d5ed4f4`: the Research project creation release checks subsequently completed successfully. The Membership card QR token security and Security remediation SQL regressions also completed successfully, as did the other completed checks. CodeQL was still in progress at the latest poll; do not mark PR #187 CI fully green until CodeQL completes successfully.
+- The latest PR #187 head is now documentation-only commit `bc2571ca3e69c01ecbfe6a4f37d2f26232a07385`. The commit diff confirms only `docs/security-remediation-batch-2026-12-16.md` changed. No workflow run was returned for this docs-only commit. The code/test evidence above therefore refers to the immediately preceding code commit, not a fresh rerun on the documentation commit.
+- PR #186 head `6c4086c24537a17f5b209a1a1e4845b586784ebb`: all 11 associated workflow runs were confirmed completed successfully, including Finance security regression tests and CodeQL. Hosted Auth/JWT/PostgREST/RLS acceptance and independent review remain open.
