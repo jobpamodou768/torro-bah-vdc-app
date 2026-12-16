@@ -116,7 +116,7 @@ export function createVdcFileIngestionHandler(dependencies: {
         if (memberError) throw new Error("MEMBER_LOOKUP_FAILED");
         if (!member) return reply(404, { error: "VDC_MEMBER_NOT_FOUND" });
         const path = `${vdcId}/${memberId}/${userId}/${objectId}.${validated.extension}`;
-        const { error: uploadError } = await userClient.storage.from("vdc-member-photos").upload(path, validated.bytes, {
+        const { error: uploadError } = await serviceClient.storage.from("vdc-member-photos").upload(path, validated.bytes, {
           upsert: false, contentType: validated.mimeType, cacheControl: "3600",
         });
         if (uploadError) throw new Error("PHOTO_OBJECT_UPLOAD_FAILED");
@@ -125,7 +125,7 @@ export function createVdcFileIngestionHandler(dependencies: {
           .update({ photo_path: path, photo_uploaded_at: new Date().toISOString() }, { count: "exact" })
           .eq("id", memberId).eq("vdc_id", vdcId);
         if (updateError || count !== 1) {
-          const cleanup = await userClient.storage.from("vdc-member-photos").remove([path]);
+          const cleanup = await serviceClient.storage.from("vdc-member-photos").remove([path]);
           uploadedPath = cleanup.error ? path : null;
           return reply(409, { error: "MEMBER_PHOTO_LINK_FAILED", cleanup_pending: Boolean(cleanup.error) });
         }
@@ -164,7 +164,7 @@ export function createVdcFileIngestionHandler(dependencies: {
       }
       if (!permitted) return reply(403, { error: "DOCUMENT_UPLOAD_PERMISSION_REQUIRED" });
       const path = `${vdcId}/${category}/${userId}/${objectId}.${validated.extension}`;
-      const { error: uploadError } = await userClient.storage.from("vdc-documents").upload(path, validated.bytes, {
+      const { error: uploadError } = await serviceClient.storage.from("vdc-documents").upload(path, validated.bytes, {
         upsert: false, contentType: validated.mimeType, cacheControl: "3600",
       });
       if (uploadError) throw new Error("DOCUMENT_OBJECT_UPLOAD_FAILED");
@@ -176,7 +176,7 @@ export function createVdcFileIngestionHandler(dependencies: {
         document_date: dateValue || null, uploaded_by: userId,
       });
       if (metadataError) {
-        const cleanup = await userClient.storage.from("vdc-documents").remove([path]);
+        const cleanup = await serviceClient.storage.from("vdc-documents").remove([path]);
         uploadedPath = cleanup.error ? path : null;
         return reply(409, { error: "DOCUMENT_METADATA_REGISTRATION_FAILED", cleanup_pending: Boolean(cleanup.error) });
       }
@@ -187,7 +187,7 @@ export function createVdcFileIngestionHandler(dependencies: {
     } catch (error) {
       let cleanupPending = false;
       if (uploadedBucket && uploadedPath && userClient) {
-        const cleanup = await userClient.storage.from(uploadedBucket).remove([uploadedPath]);
+        const cleanup = await serviceClient.storage.from(uploadedBucket).remove([uploadedPath]);
         cleanupPending = Boolean(cleanup.error);
       }
       const code = error instanceof Error ? error.message : "UPLOAD_FAILED";
