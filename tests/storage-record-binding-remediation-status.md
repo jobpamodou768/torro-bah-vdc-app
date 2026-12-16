@@ -40,3 +40,8 @@ A further review found that the existing document upload policy allowed three-or
 ## Batch 21 — Signed URL lifetime
 
 Reduced the one 3,600-second member-photo signed URL in `preview/app-v80.js` to 300 seconds and bumped the preview asset cache query to `v=133`. All current signed URL TTLs are 300–600 seconds. Added `tests/storage-signed-url-ttl-check.sh` to the Storage workflow. CI is pending. Existing issued signed URLs still remain valid until their own expiry; no Preview deployment was performed.
+
+
+### Batch 19 policy-helper refinement
+
+The member-photo Storage policies now call a narrowly scoped private SECURITY DEFINER helper. It checks the caller's exact VDC permission, confirms member/VDC identity independently of the member table's SELECT RLS policy, and safely rejects malformed UUID path segments. Tests now cover a manager who has `manage_members` but not `view_members`, plus malformed legacy object paths. Latest workflow #49765897639 is queued; revalidation is pending.
