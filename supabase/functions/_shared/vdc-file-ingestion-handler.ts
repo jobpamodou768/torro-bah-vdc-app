@@ -38,7 +38,7 @@ function requiredText(value: FormDataEntryValue | null, max: number, code: strin
   return value;
 }
 function validDate(value: string): boolean {
-  if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00.000Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
@@ -68,7 +68,7 @@ export function createVdcFileIngestionHandler(dependencies: {
       if (kind !== "member-photo" && kind !== "document") return reply(400, { error: "UPLOAD_KIND_INVALID" });
       const maxBytes = kind === "member-photo" ? PHOTO_MAX : DOCUMENT_MAX;
       const contentType = req.headers.get("content-type") ?? "";
-      if (!/^multipart\\/form-data\\s*;/i.test(contentType)) return reply(415, { error: "MULTIPART_FORM_DATA_REQUIRED" });
+      if (!/^multipart\/form-data\s*;/i.test(contentType)) return reply(415, { error: "MULTIPART_FORM_DATA_REQUIRED" });
       const rawBody = await readBoundedRequestBody(req, maxBytes + FORM_OVERHEAD);
       const formRequest = new Request("https://upload.invalid/", {
         method: "POST", headers: { "content-type": contentType }, body: rawBody,
