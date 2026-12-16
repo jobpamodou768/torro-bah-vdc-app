@@ -39,6 +39,7 @@ $setup$;
 
 grant insert on public.trigger_acl_probe to authenticated;
 grant select, insert on public.trigger_acl_probe_receipts to authenticated;
+grant usage, select on sequence public.trigger_acl_probe_receipts_id_seq to authenticated;
 
 \ir ../supabase/migrations/20261216130000_revoke_main_trigger_only_function_execute.sql
 
