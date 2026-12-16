@@ -101,3 +101,14 @@ The current Main/Preview application policy counts above exclude Storage policie
 ## Repository workflow cleanup
 
 The redundant `.github/workflows/main-schema-dump.yml` workflow was removed from the remediation branch. It duplicated the Main export and expected a different secret name (`MAIN_SUPABASE_DB_URL`) from the unified Main/Preview workflow (`SUPABASE_MAIN_DB_URL`). The unified workflow remains the single source for the paired schema-only exports. No database or user data was changed by this repository cleanup.
+
+
+## Direct table-grant review — 16 December 2026
+
+A further read-only privilege check found **no direct table-level SELECT, INSERT, UPDATE or DELETE grants to `anon`** on any `public`/`private` application table in either project.
+
+The `authenticated` role does have direct table privileges on selected application tables in both projects. Every such table was confirmed to have RLS enabled. The granted operations differ by table and by project; therefore the existence of a table grant is not, by itself, proof that every authenticated user can perform that operation. The RLS policy predicates and the actual user/VDC JWT context determine the permitted rows and actions. Conversely, RLS being enabled is not proof that every policy is correct.
+
+None of the application tables in this check has `FORCE ROW LEVEL SECURITY` enabled. This is recorded as a review item rather than automatically changed: table owners and SECURITY DEFINER routines can have different RLS behavior, and forcing RLS without reviewing function ownership, service workflows and privileged operations could break legitimate workflows or still fail to provide the intended boundary.
+
+**Required acceptance before release:** exercise each sensitive table and RPC using real authenticated JWTs for at least two distinct VDCs and each relevant role, including anonymous, ordinary member, Treasurer, Secretary General, Chairperson, Auditor and authorised research/device roles. Verify allowed and denied SELECT/INSERT/UPDATE/DELETE paths, direct PostgREST access, RPC execution, cross-VDC isolation and audit receipts. Static catalog checks alone cannot establish these runtime guarantees.
