@@ -204,7 +204,7 @@ begin
            v.vdc_name, v.district, v.region, v.country,
            ci.card_serial,
            case
-             when can_retrieve_legacy_qr and ci.token_hash is null
+             when can_retrieve_legacy_qr and ci.token_hash is null and ci.status = 'active'
                then ci.verification_token::text
              else null::text
            end,
