@@ -108,3 +108,44 @@ The Preview withdrawal RPC currently verifies that the consent exists and is act
 **Technical gate (not implemented):** add a structured withdrawal-attestation workflow with explicit `received_by`, claimant type, verification method/basis, and (where required) `confirmed_by`/decision fields. Keep sensitive evidence outside broadly readable research tables; use a restricted reference if evidence must be retained. The database must prevent an enumerator from claiming to have independently verified a guardian/representative merely by selecting that channel. Add isolated tests for participant, guardian, representative, unverified claimant, expired enumerator assignment, post-fieldwork request, manager override, duplicate withdrawal, and cross-VDC denial.
 
 No hosted policies, permissions, research records, or consent records were changed during this follow-up review.
+
+
+## Follow-up review — public card verification and research-device authority
+
+### Public membership-card QR verification
+
+The two hosted projects expose different verifier payloads:
+
+- **Main NEXUS:** anonymous execution is enabled for `verify_vdc_membership_card(text)`. The verifier checks the supplied token against a SHA-256 digest and returns VDC name, member name, membership number, membership status, card serial, issue timestamp, and a status that distinguishes `REPLACED`, `REVOKED`, `MEMBER_NOT_APPROVED`, and `VALID`.
+- **Preview:** anonymous execution is enabled for the same function name, but it checks a legacy UUID token against the stored UUID column and returns card serial, VDC name, member name, membership number, a binary `VALID`/`NOT VALID` result, and issue timestamp. The proposed Preview QR migration preserves legacy verification and adds hash verification for newly issued cards.
+
+The strong hashed token in Main protects against guessing, but it is still a bearer credential: anyone who photographs, copies, or forwards the QR can query the response. The public endpoint therefore exposes personal membership data to whoever obtains the card QR. The current Main response is more revealing than Preview because it exposes detailed membership status reasons.
+
+**Recommended privacy-minimised response (not implemented):**
+
+1. For a valid card, return only a generic `VALID` result, VDC name, and the member display name if the VDC explicitly decides that name is necessary for physical card checking. Prefer not to return the full membership number, internal membership status, or exact issue timestamp.
+2. For any invalid, revoked, replaced, expired, or non-approved case, return one generic `NOT VALID` result. Do not disclose the reason, member status, or whether a matching member record exists.
+3. Keep card serial optional; if retained, consider a non-sensitive public serial or short suffix. Never return internal row IDs, token hashes, raw tokens, private contact details, date of birth, addresses, or other member profile fields.
+4. Keep the QR token high-entropy, stored as a hash, and rotate/reissue on suspected exposure. Add rate limiting/abuse monitoring at the API or edge layer without making the verifier unusable for legitimate offline/poor-connectivity checks.
+5. Confirm the intended public fields through a recorded VDC privacy decision and test both anonymous and authenticated calls, including invalid tokens and cross-VDC attempts.
+
+Do not simply revoke anonymous execution: the public verifier is a legitimate card-authenticity feature. Reduce the returned data while retaining verification. No verifier function, grant, token, or membership record was changed in this review.
+
+### Research-device approval authority
+
+The Preview database confirms `manage_research_devices` exists in the permission catalogue but has **no standard role mapping**. Both `research_decide_device_registration` and `research_decide_device_key_rotation` require this exact VDC-scoped permission through `has_vdc_permission`. The helper requires an active account, approved member, active role assignment in the same VDC, active role, and a matching role-permission row. There is no custom per-user permission bypass in this check. This is why device decisions currently fail closed for ordinary standard roles.
+
+The existing research-governance authority workflow is not a ready-made device grant: its proposal/decision functions create a fixed `record_research_admin_decision` authority. It cannot safely be repurposed as a device-management capability without changing its action model and tests. Its current `manage_delegations` permission is held by Secretary General and Chairperson, and its decision function prevents the proposer and delegate from approving their own proposal.
+
+**Recommended device-authority route (not implemented):**
+
+1. Secretary General records a formal VDC resolution/proposal identifying the named officer/member, exact VDC, purpose, scope (registration decisions, key rotation, revocation), start/end dates, and operational safeguards. The proposal itself grants no access.
+2. Chairperson independently endorses the resolution under the VDC's approved governance process. If the Chairperson is the proposed delegate or proposer, require another authorised independent VDC approval path rather than self-approval.
+3. The platform records the approved resolution reference and creates a narrowly scoped, time-limited capability for the named account and VDC. Do not grant the permission to an entire role by default.
+4. The database decision functions must check that active capability on every decision, confirm the device belongs to the same VDC and approved active fieldwork assignment, block self-approval, require proof verification, and log every approval/rejection/revocation and reason.
+5. Expiry or revocation immediately blocks new device decisions. Existing approved devices remain subject to separate revocation/incident controls; expiry of an officer's authority must not silently delete research records or erase event history.
+6. Test separation of duties, VDC isolation, expiry, revocation, role changes, inactive accounts, compromised devices, key rotation, and the case where no eligible independent approver exists. Until this is built and approved, device registration/key rotation stays blocked for roles without the explicit permission.
+
+**Governance rule:** no continuity override, administrator shortcut, or platform-owner intervention may substitute for the VDC's own approval. If no authorised approver is available, the request remains pending; it is not auto-approved.
+
+No role mapping, user-specific grant, device state, or hosted database policy was changed during this review.
