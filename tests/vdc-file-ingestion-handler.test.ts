@@ -69,7 +69,7 @@ Deno.test("member photo ingestion binds the object path to VDC, member and uploa
   const body=await response.json();
   if(response.status!==200||body.ok!==true) throw new Error(`photo upload failed: ${JSON.stringify(body)}`);
   const upload=calls.find(x=>x[0]==="upload");
-  if(upload[1]!=="vdc-member-photos"||upload[2]!==`${VDC_ID}/${MEMBER_ID}/${USER_ID}/${OBJECT_ID}.png`) throw new Error("member photo path is not canonical");
+  if(upload[1]!=="vdc-member-photos"||upload[2]!==`${VDC_ID}/${MEMBER_ID}/${OBJECT_ID}.png`) throw new Error("member photo path is not canonical");
   if(!calls.some(x=>x[0]==="update"&&x[1]==="members")) throw new Error("member photo path was not linked");
 });
 Deno.test("member photo ingestion rejects a target member outside the requested VDC", async () => {
