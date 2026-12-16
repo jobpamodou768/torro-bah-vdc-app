@@ -192,7 +192,11 @@ export function createVdcFileIngestionHandler(dependencies: {
       }
       const code = error instanceof Error ? error.message : "UPLOAD_FAILED";
       if (code === "FILE_TOO_LARGE") return reply(413, { error: code });
-      if (code.includes("FILE_") || code.includes("PNG_") || code.includes("JPEG_") || code.includes("WEBP_") || code.includes("PDF_") || code.includes("TEXT_")) {
+      if (/^(VDC_ID|MEMBER_ID|DOCUMENT_TITLE|DOCUMENT_CATEGORY|DESCRIPTION|DOCUMENT_DATE)_INVALID$/.test(code)
+        || code === "CONTENT_LENGTH_INVALID" || code === "REQUEST_BODY_REQUIRED" || code === "UPLOAD_KIND_INVALID") {
+        return reply(400, { error: code, cleanup_pending: cleanupPending });
+      }
+      if (["FILE_", "PNG_", "JPEG_", "WEBP_", "PDF_", "TEXT_", "IMAGE_"].some(prefix => code.startsWith(prefix))) {
         return reply(400, { error: code, cleanup_pending: cleanupPending });
       }
       return reply(500, { error: "UPLOAD_FAILED", cleanup_pending: cleanupPending });
