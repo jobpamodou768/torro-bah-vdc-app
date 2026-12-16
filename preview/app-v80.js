@@ -1004,6 +1004,7 @@ async function previewMembershipCard(memberId){
  selectedCardMemberId=memberId;currentIssuedMembershipCard=null;selectedCardIssueCount=0;
  $("#membershipCardPreview").hidden=false;$("#printMembershipCardBtn").hidden=true;
  $("#membershipCardIssueReason").value="";
+ $("#issueMembershipCardBtn").textContent="Issue membership card";
  $("#cardVdcName").textContent="TORRO BAH VILLAGE DEVELOPMENT COMMITTEE";
  $("#cardVdcLocation").textContent="LOWER BADDIB DISTRICT • NORTH BANK REGION • THE GAMBIA";
  $("#cardMemberName").textContent=member.full_name;
