@@ -46,6 +46,8 @@ jobs:
           deno-version: v2.x
       - name: Type-check and run file validation tests
         run: deno test --check tests/vdc-file-validation.test.ts tests/vdc-file-ingestion-handler.test.ts
+      - name: Type-check deployed Edge Function entrypoint
+        run: deno check --no-lock supabase/functions/vdc-file-ingestion/index.ts
       - name: Verify UI and database writes use ingestion endpoint
         run: bash tests/vdc-file-ingestion-lockdown-static.sh
       - name: Check preview JavaScript syntax
