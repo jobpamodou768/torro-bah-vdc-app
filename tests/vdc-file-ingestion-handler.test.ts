@@ -25,7 +25,7 @@ function makeHarness(options: { permission?: boolean; member?: any; metadataErro
     }),
   };
   const serviceClient = {
-    from: (table: string) => { const chain: any = { eq: (_a: string, _b: string) => chain, maybeSingle: async () => ({ data: options.member === null ? null : (options.member ?? { id: MEMBER_ID, vdc_id: VDC_ID, photo_path: null }), error: null }) }; return { select: (_fields: string) => chain }; },
+    from: (table: string) => { const chain: any = { eq: (_a: string, _b: string) => chain, maybeSingle: async () => ({ data: options.member === null ? null : (options.member ?? { id: MEMBER_ID, vdc_id: VDC_ID, photo_path: null }), error: null }) }; return { select: (_fields: string) => chain, insert: async (row: any) => { calls.push(["insert",table,row]); return { error: options.metadataError ? new Error("forced metadata failure") : null }; } }; },
     storage: { from: (bucket: string) => ({ upload: async (path: string, bytes: Uint8Array, opts: any) => { calls.push(["upload",bucket,path,bytes.length,opts.contentType]); return { data: { path }, error: null }; }, remove: async (paths: string[]) => { calls.push(["admin-remove",bucket,paths]); return { data: paths, error: null }; } }) },
   };
   const handler = createVdcFileIngestionHandler({
