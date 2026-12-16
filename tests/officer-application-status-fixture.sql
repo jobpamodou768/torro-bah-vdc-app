@@ -1,4 +1,5 @@
 -- Disposable fixture: applicant status is allowlisted; reviewer notes stay private.
+create role anon nologin;
 create role authenticated nologin;
 create schema auth;
 create schema private;
