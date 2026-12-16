@@ -18,7 +18,7 @@ alter table public.membership_card_issues
 alter table public.membership_card_issues
   add constraint membership_card_issues_exactly_one_token_representation
   check (
-    (token_hash is not null and verification_token is null)
+    (token_hash is not null and octet_length(token_hash) = 32 and verification_token is null)
     or
     (token_hash is null and verification_token is not null)
   ) not valid;
