@@ -197,3 +197,12 @@ A follow-on Preview-only migration, `docs/preview-migrations/202612160004_minimi
 The Preview client was updated to show only the validity result and a generic next-step message. Its cache reference is now `app-v80.js?v=134`. The isolated membership-card runtime test applies migration 003 then 004 and checks legacy/new-token verification, generic unknown-token behavior, validity-only function result, and existing card-token access controls. Static tests assert the client no longer reads public membership details.
 
 **Status:** code and isolated regression added to the remediation branch; not applied to hosted Preview or Main. Main NEXUS still needs its own separately reviewed migration and client compatibility check. Public QR verification remains enabled; no tokens or member records were changed.
+
+
+### Follow-up — Secretary General finance account-label visibility
+
+The Preview database already contains `get_financial_account_labels(uuid)`, a SECURITY DEFINER, fixed-empty-search-path, read-only RPC. It returns VDC-filtered account type, account ID, display label, institution label, currency, active status and cashbook purpose. It does not return account numbers, credentials or balances, and its caller must already hold an approved finance permission. The existing permission list omitted `verify_payments`, despite that being the Secretary General's assigned verification permission.
+
+A Preview-only proposal is now added at `docs/preview-migrations/202612160005_allow_secretary_financial_account_labels.sql`. It preserves the function signature and existing ACL, adds only `verify_payments` to the existing permission gate, and retains same-VDC filters and read-only behavior. A Node static regression and dedicated workflow were added. This does not grant access to the bank-account or cashbook base tables and does not add any posting, approval or write permission.
+
+**Status:** proposal and static regression committed to PR #187; not applied to hosted Preview. Before applying, confirm the current deployed function definition/signature and ACL, run authenticated Preview tests for Secretary General, Treasurer, Chairperson, Auditor and a second VDC, and verify the Secretary General can see only labels for the assigned VDC. No financial data or permissions were changed.
