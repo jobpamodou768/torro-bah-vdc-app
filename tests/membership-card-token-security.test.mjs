@@ -41,11 +41,11 @@ test("Preview client treats QR generation failure as partial issuance, not a pri
 });
 
 test("Preview entrypoint cache-busts the updated membership-card client", () => {
-  assert.match(entrypoint, /app-v80\.js\?v=133/);
+  assert.match(entrypoint, /app-v80\\.js\\?v=134/);
 });
 
 
-test("public QR verification reveals validity only and does not disclose membership data", () => {
+test("public QR verification reveals validity only and does not disclose membership data", async () => {
   const verifier = migration.slice(migration.indexOf("create function public.verify_vdc_membership_card(card_token text)"));
   assert.match(verifier, /returns table\(verification_status text\)/);
   assert.match(verifier, /then 'VALID' else 'NOT VALID' end/);
