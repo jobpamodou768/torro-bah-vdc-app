@@ -273,3 +273,15 @@ This batch reconciled the live Preview catalog, repository search results and th
 - No participant responses, participant identities, live fieldwork records or cryptographic secrets were queried. This was a read-only schema/function/ACL/trigger/policy and repository-document reconciliation. No migration, Edge Function deployment, permission assignment, device activation or data change was performed.
 
 **Conclusion for this batch:** device/key governance foundations must not be described as an operational offline collection system. Research respondent collection, response synchronisation and publication remain disabled and are release blockers. Preserve the existing deny-by-default permission assignments until the VDC separately approves the collection capability and designated device-management authority.
+
+
+### Batched review: Supabase Storage buckets and object access policies — read-only
+
+- Both `vdc-documents` and `vdc-member-photos` are private buckets; Storage `objects` and `buckets` tables have RLS enabled.
+- Document bucket limits uploads to 15 MiB and an allowlist of PDF, JPEG/PNG, Word, Excel and plain-text MIME types. Member-photo bucket limits uploads to 5 MiB and JPEG/PNG/WebP.
+- Document reads require a matching `vdc_documents` metadata row whose stored path and VDC folder segment agree. Access is granted to VDC document viewers/managers, approved members only for the defined governance-document categories, and the specified finance workflow roles for financial evidence. This metadata join is an important control: a guessed object path alone is insufficient for read access.
+- Document upload is restricted to a VDC-scoped path with the authenticated uploader ID in the third folder segment and either document-management permission or the defined finance-evidence permissions. The cleanup DELETE policy is limited to the uploader's own unregistered document object and a VDC-scoped document manager. No general UPDATE policy was found for document objects; avoid introducing broad overwrite access.
+- Member-photo reads require VDC-scoped `view_members`; upload, update and delete require VDC-scoped `manage_members`. This is consistent with member-photo administration, but these catalog checks do not prove that every UI upload uses the canonical member/VDC path or that file contents are genuinely images. Keep server-side metadata/path checks and MIME/content validation in the acceptance tests.
+- No bucket is public. No Storage policy or bucket setting was changed. No file content was downloaded or exposed during this review.
+- Residual acceptance: exercise signed-in users from two VDCs against document and photo object URLs; test approved-member access only to the permitted governance categories; test finance evidence role boundaries; test unregistered-object cleanup cannot delete registered documents; test uploader/path spoofing, MIME spoofing, oversize uploads and cross-VDC object access. Catalog policy inspection alone is not a runtime proof of Storage API behaviour.
+
