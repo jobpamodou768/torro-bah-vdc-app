@@ -61,10 +61,11 @@ begin
     and (tgtype & 1) = 1 -- row trigger
     and (tgtype & 2) = 2 -- before trigger
     and (tgtype & 4) = 4 -- insert
-    and (tgtype & 16) = 16; -- update
+    and (tgtype & 16) = 16 -- update
+    and (tgtype & 8) = 8; -- delete
 
   if v_trigger_count <> 1 then
-    raise exception 'FAIL: expected one BEFORE INSERT OR UPDATE protection trigger; found %', v_trigger_count;
+    raise exception 'FAIL: expected one BEFORE INSERT OR UPDATE OR DELETE protection trigger; found %', v_trigger_count;
   end if;
 
   select p.prosecdef into v_trigger_is_definer
