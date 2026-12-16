@@ -79,7 +79,14 @@ This resolves the earlier uncertainty about whether the newly added workflows wo
 - Preview's existing `get_financial_account_labels(uuid)` signature and authenticated/service-role grants match the proposed narrow RPC. The proposed change is a body-level permission extension for `verify_payments`; no direct bank-account/cashbook table grant is proposed.
 - The hosted signatures therefore remain compatible with the proposal's expected starting state. This catalog check does not replace migration-history reconciliation, dependency review, client contract checks or authenticated acceptance.
 
-**Next checks still required:** compare the actual Supabase migration history to the repository's environment-specific migration chain; verify dependencies and PostgREST clients for functions whose return types change; confirm Preview UI behavior across legacy/new cards; then run authenticated acceptance before applying anything. The Main and Preview verifier migrations must remain separate.
+**Migration-history reconciliation finding (read-only):**
+- Main history contains 14 applied versions; none has an exact matching version-prefixed file in the current 76-file `supabase/migrations` directory.
+- Preview history contains 158 applied versions and is materially different from the Main history. The current repository migration directory is not a verified complete mirror of either hosted history.
+- Main's latest recorded version is `20261216111053` (`optimise_auth_rls_initplan_policies`). PR #187 currently names its proposed Main approval-limit migration `202612160001_enforce_independent_financial_limit_officers.sql`, which sorts earlier than that latest hosted version.
+- This is a migration-chain alignment blocker, not permission to push or repair histories blindly. The target of `supabase/migrations` must first be formally identified, and the missing historical SQL / equivalent local migrations must be reconciled. The approval-limit migration must be assigned a version later than the confirmed Main chain if Main is its target.
+- No migration files were automatically renamed or backfilled because doing so without resolving this Main-versus-Preview chain ambiguity could cause an unsafe deployment.
+
+**Next checks still required:** identify the authoritative target for `supabase/migrations`; reconcile all applied versions and equivalent SQL without duplicate execution; verify dependencies and PostgREST clients for functions whose return types change; confirm Preview UI behavior across legacy/new cards; then run authenticated acceptance before applying anything. The Main and Preview verifier migrations must remain separate.
 
 - Compare Main project migration history with the Main migration chain, including the independent-recorder/approver constraint.
 - Confirm Preview-only SQL targets the exact Preview schema and deployed signatures.
