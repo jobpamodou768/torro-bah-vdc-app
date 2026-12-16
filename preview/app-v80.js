@@ -1077,11 +1077,19 @@ async function viewIssuedMembershipCard(issueId){
   $("#membershipCardIssueReason").closest(".field").hidden=true;
   $("#issueMembershipCardBtn").hidden=true;
   $("#printMembershipCardBtn").hidden=false;
-  const verifyUrl=new URL("index.html",window.location.href);
-  verifyUrl.searchParams.set("verify-card",card.verification_token);
-  await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
-  $("#cardQrCaption").textContent=card.card_status==="active"?"Scan to verify membership":"This card is "+String(card.card_status||"not active")+". Scan to check status.";
-  message.textContent="Issued card loaded. You can print it or save it as PDF. Card status: "+String(card.card_status||"unknown").toUpperCase()+".";
+  if(card.verification_token){
+   const verifyUrl=new URL("index.html",window.location.href);
+   verifyUrl.searchParams.set("verify-card",card.verification_token);
+   await QRCode.toCanvas($("#membershipCardQrCanvas"),verifyUrl.toString(),{width:132,margin:1,errorCorrectionLevel:"M"});
+   $("#cardQrCaption").textContent=card.card_status==="active"?"Scan to verify membership":"This card is "+String(card.card_status||"not active")+". Scan to check status.";
+   $("#printMembershipCardBtn").hidden=false;
+  }else{
+   const canvas=$("#membershipCardQrCanvas");
+   if(canvas){const ctx=canvas.getContext("2d");ctx?.clearRect(0,0,canvas.width,canvas.height);}
+   $("#cardQrCaption").textContent="QR credential restricted to authorised membership managers.";
+   $("#printMembershipCardBtn").hidden=true;
+  }
+  message.textContent="Issued card details loaded. Card status: "+String(card.card_status||"unknown").toUpperCase()+".";
  }catch(error){
   console.error("Issued membership card could not be displayed",error);
   message.textContent="The issued card could not be displayed: "+(error?.message||String(error));
