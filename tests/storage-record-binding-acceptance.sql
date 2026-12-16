@@ -1,4 +1,27 @@
 do $test$
+declare
+  v_oid regprocedure := 'private.member_photo_object_allowed(uuid,uuid,text,text,boolean)'::regprocedure;
+  v_security_definer boolean;
+  v_config text[];
+begin
+  select p.prosecdef,p.proconfig into v_security_definer,v_config
+  from pg_proc p where p.oid=v_oid;
+  if not coalesce(v_security_definer,false) then
+    raise exception 'FAIL: member photo helper must be SECURITY DEFINER';
+  end if;
+  if not coalesce(v_config @> array['search_path=""'],false) then
+    raise exception 'FAIL: member photo helper must pin an empty search_path';
+  end if;
+  if has_function_privilege('anon',v_oid,'EXECUTE') then
+    raise exception 'FAIL: anon must not execute member photo helper';
+  end if;
+  if not has_function_privilege('authenticated',v_oid,'EXECUTE') then
+    raise exception 'FAIL: authenticated must execute member photo helper for RLS checks';
+  end if;
+end
+$test$;
+
+do $test$
 begin
  begin
   insert into public.vdc_documents(id,vdc_id,document_category,storage_path,uploaded_by)
