@@ -1,4 +1,5 @@
 name: Main trigger-only function privilege regression
+# Isolated test only; this workflow never connects to either hosted Supabase project.
 
 on:
   push:
