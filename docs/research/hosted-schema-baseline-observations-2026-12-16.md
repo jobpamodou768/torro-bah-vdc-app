@@ -1,0 +1,75 @@
+# Hosted schema baseline observations — 16 December 2026
+
+## Purpose
+
+This note records read-only observations from the connected Main NEXUS and Preview Supabase projects and the successful Preview schema export artifact. It is a targeted security/deployment baseline, **not** a complete schema reconciliation and not authorisation to deploy.
+
+## Project migration ledgers
+
+| Project | Project ref | Recorded migrations | Latest recorded version |
+|---|---|---:|---|
+| Main NEXUS | `epijlomphuouyrucwcqg` | 14 | `20261216111053` — `optimise_auth_rls_initplan_policies` |
+| Preview | `vnzqwjzqbijilppzanod` | 158 | `20261215200339` — `research_device_enrolment_collect_permission` |
+
+The migration ledgers are materially different. They must remain separate; do not copy, backfill, or mark migrations applied across projects merely to make the version lists look alike.
+
+A successful Preview schema-only/application-schema export exists from workflow run `49658955432` (15 December 2026). The application-schema artifact was downloaded and inspected. A matching complete Main schema-only export has not yet been obtained in this work session, so the repository cannot yet be declared a verified mirror of both hosted projects.
+
+## Membership-card QR findings
+
+### Main NEXUS
+
+Read-only live catalog inspection confirms:
+
+- Main uses `public.vdc_membership_cards` and stores a SHA-256 token digest in `token_hash`.
+- `issue_vdc_membership_card(uuid,text)` generates 32 random bytes, returns the 64-character hexadecimal token once, and stores its SHA-256 digest.
+- The public `verify_vdc_membership_card(text)` still returns VDC name, member name, membership number, membership status, card serial and issue timestamp, in addition to a verification status.
+- Anonymous execution is granted.
+
+The Main validity-only verifier proposal in this branch is therefore a real privacy reduction. Its timestamp `20261216120000` follows the current Main ledger version `20261216111053`, subject to the complete migration-chain and deployment checks.
+
+### Preview
+
+Read-only live catalog inspection confirms:
+
+- Preview uses `public.membership_card_issues` with a plaintext UUID `verification_token`; the `token_hash` column is absent.
+- The current issuance RPC returns that UUID token.
+- `get_vdc_membership_card_details(uuid)` permits both `manage_members` and `audit_records`, and currently returns the raw UUID token to both.
+- The public verifier returns card serial, VDC name, member name, membership number, validity and issue timestamp. Anonymous execution is granted.
+
+A historical migration-ledger entry named `20261214055401_minimise_public_membership_card_verification` is present. The corresponding repository SQL file, `supabase/migrations/20261214050000_minimise_public_membership_card_verification.sql`, still returns card identity fields. It removed a separate internal membership-status field, but it did **not** reduce the public response to validity only. Its comment describing “card identity and validity fields” is consistent with the actual identity-bearing response. This is a gap in the earlier privacy design/name, not evidence that the migration failed to execute.
+
+The Preview proposals in this branch address two separate issues:
+
+1. `202612160003` introduces high-entropy random tokens stored only as SHA-256 hashes for newly issued cards, preserves legacy UUID verification, and prevents audit-only users from retrieving QR credentials.
+2. `202612160004` changes the anonymous verifier to return only `VALID` or `NOT VALID`, with the same generic invalid result for unknown, malformed, replaced, revoked and non-approved cards.
+
+The updated Preview client `preview/app-v80.js` and entrypoint `preview/index.html` are included in this branch. The client must use the one-time token returned by the issuance RPC; it must not expect a later card-details call to recover a new hashed token. It must also display only the validity result from the public verifier. The branch includes static and isolated PostgreSQL regression tests for these contracts. This remains unmerged and undeployed.
+
+## Other Preview RPC findings
+
+- `get_financial_account_labels(uuid)` is a VDC-scoped, read-only SECURITY DEFINER RPC. Its current permission predicate includes finance management/view, audit, approve and reject permissions, but omits `verify_payments`. The Preview proposal `202612160005` adds only that permission to the RPC predicate; it does not grant direct bank/cashbook table access or expose account numbers, balances or credentials.
+- `review_vdc_officer_report(uuid,text,text)` currently accepts `needs_clarification` with empty or whitespace comments. The Preview proposal `202612160002` rejects that case while preserving the Secretary General then Chairperson review sequence, same-author exclusion and reviewer separation.
+
+## Migration ordering correction required
+
+The Main ledger's latest version is `20261216111053`. The Main financial approval-limit proposal currently uses `202612160001`, which sorts **before** that live version. Do not apply it under that timestamp. After the canonical Main baseline and dependency review are complete, assign it a new, unique version later than the current Main head and update its tests/workflow references consistently.
+
+The Main verifier proposal `20261216120000` is later than the current Main head. The Preview proposals `202612160002` through `202612160005` are later than the current Preview head `20261215200339`, but they remain Preview-only and must be tested/applied in their documented dependency order.
+
+## Safety and deployment status
+
+- All database inspection in this note was read-only.
+- No hosted migration was applied.
+- No membership, finance, research or officer-report record was changed.
+- No role or table permission was widened.
+- PR #187 remains draft and unmerged.
+- No production deployment is authorised by this note.
+
+## Remaining baseline work
+
+1. Obtain a schema-only export of Main NEXUS using a separately configured Main database connection secret; retain the export as a short-lived private workflow artifact, not a public repository file.
+2. Reconcile Main and Preview independently: migration ledger, table/column definitions, constraints, indexes, functions and signatures, triggers, RLS policies, grants, default privileges, extensions and storage policies.
+3. Compare the exported live definitions with the corresponding repository migration chain and identify out-of-band changes, missing files and duplicate/renamed versions.
+4. Correct the Main approval-limit migration version only after the canonical Main chain is established.
+5. Run the PR's PostgreSQL 17 and static client regressions, then complete hosted JWT/PostgREST/RLS and cross-VDC acceptance. Keep all proposals unmerged and undeployed until those gates pass.
