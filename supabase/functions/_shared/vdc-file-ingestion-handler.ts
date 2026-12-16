@@ -39,7 +39,7 @@ function requiredText(value: FormDataEntryValue | null, max: number, code: strin
 }
 function validDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00.000Z`);
+  const date = new Date(value + "T00:00:00.000Z");
   return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 function safeOldPhotoPath(path: string | null, vdcId: string, memberId: string): boolean {
@@ -47,6 +47,13 @@ function safeOldPhotoPath(path: string | null, vdcId: string, memberId: string):
   const parts = path.split("/");
   return parts.length === 3 && parts[0] === vdcId && parts[1] === memberId
     && /^[A-Za-z0-9._-]{1,100}$/.test(parts[2]);
+}
+function checkFormKeys(form: FormData, allowed: string[]): boolean {
+  const allowedSet = new Set(allowed);
+  for (const key of form.keys()) {
+    if (!allowedSet.has(key) || form.getAll(key).length !== 1) return false;
+  }
+  return true;
 }
 
 export function createVdcFileIngestionHandler(dependencies: {
@@ -61,7 +68,6 @@ export function createVdcFileIngestionHandler(dependencies: {
 
     let uploadedBucket: "vdc-documents" | "vdc-member-photos" | null = null;
     let uploadedPath: string | null = null;
-    let userClient: any = null;
     let serviceClient: any = null;
     try {
       const kind = req.headers.get("x-upload-kind");
@@ -69,18 +75,6 @@ export function createVdcFileIngestionHandler(dependencies: {
       const maxBytes = kind === "member-photo" ? PHOTO_MAX : DOCUMENT_MAX;
       const contentType = req.headers.get("content-type") ?? "";
       if (!/^multipart\/form-data\s*;/i.test(contentType)) return reply(415, { error: "MULTIPART_FORM_DATA_REQUIRED" });
-      const rawBody = await readBoundedRequestBody(req, maxBytes + FORM_OVERHEAD);
-      const formRequest = new Request("https://upload.invalid/", {
-        method: "POST", headers: { "content-type": contentType }, body: rawBody,
-      });
-      const form = await formRequest.formData();
-      if (form.get("kind") !== kind) return reply(400, { error: "UPLOAD_KIND_MISMATCH" });
-      const vdcId = requiredText(form.get("vdc_id"), 36, "VDC_ID_INVALID");
-      if (!UUID.test(vdcId)) return reply(400, { error: "VDC_ID_INVALID" });
-      const fileEntry = form.get("file");
-      if (!(fileEntry instanceof File)) return reply(400, { error: "FILE_REQUIRED" });
-      const originalName = fileEntry.name;
-      if (fileEntry.size > maxBytes || fileEntry.size < 1) return reply(413, { error: "FILE_SIZE_INVALID" });
 
       const supabaseUrl = dependencies.envReader("SUPABASE_URL");
       const anonKey = dependencies.envReader("SUPABASE_ANON_KEY");
@@ -89,7 +83,7 @@ export function createVdcFileIngestionHandler(dependencies: {
       if (!supabaseUrl || !anonKey || !serviceKey || !authorization?.startsWith("Bearer ")) {
         return reply(503, { error: "INGESTION_CONFIGURATION_OR_AUTH_MISSING" });
       }
-      userClient = dependencies.createClientImpl(supabaseUrl, anonKey, {
+      const userClient = dependencies.createClientImpl(supabaseUrl, anonKey, {
         global: { headers: { Authorization: authorization } },
         auth: { persistSession: false, autoRefreshToken: false },
       });
@@ -99,23 +93,86 @@ export function createVdcFileIngestionHandler(dependencies: {
       const { data: authData, error: authError } = await userClient.auth.getUser();
       if (authError || !authData?.user?.id) return reply(401, { error: "AUTHENTICATION_REQUIRED" });
       const userId = authData.user.id;
-      const bytes = new Uint8Array(await fileEntry.arrayBuffer());
-      const validated = await validateVdcFile(bytes, kind, originalName);
-      const objectId = makeUuid();
-      if (!UUID.test(objectId)) throw new Error("SERVER_UUID_INVALID");
+
+      const rawBody = await readBoundedRequestBody(req, maxBytes + FORM_OVERHEAD);
+      const formRequest = new Request("https://upload.invalid/", {
+        method: "POST", headers: { "content-type": contentType }, body: rawBody,
+      });
+      let form: FormData;
+      try {
+        form = await formRequest.formData();
+      } catch {
+        return reply(400, { error: "MULTIPART_BODY_INVALID" });
+      }
+      const allowedFields = kind === "member-photo"
+        ? ["kind", "vdc_id", "member_id", "file"]
+        : ["kind", "vdc_id", "document_title", "document_category", "description", "document_date", "file"];
+      if (!checkFormKeys(form, allowedFields)) return reply(400, { error: "MULTIPART_FIELDS_INVALID" });
+      if (form.get("kind") !== kind) return reply(400, { error: "UPLOAD_KIND_MISMATCH" });
+
+      const vdcId = requiredText(form.get("vdc_id"), 36, "VDC_ID_INVALID");
+      if (!UUID.test(vdcId)) return reply(400, { error: "VDC_ID_INVALID" });
+      const fileEntry = form.get("file");
+      if (!(fileEntry instanceof File)) return reply(400, { error: "FILE_REQUIRED" });
+      const originalName = fileEntry.name;
+      if (fileEntry.size > maxBytes || fileEntry.size < 1) return reply(413, { error: "FILE_SIZE_INVALID" });
+
+      let memberId: string | null = null;
+      let member: any = null;
+      let title: string | null = null;
+      let category: string | null = null;
+      let description = "";
+      let dateValue: string | null = null;
 
       if (kind === "member-photo") {
-        const memberId = requiredText(form.get("member_id"), 36, "MEMBER_ID_INVALID");
+        memberId = requiredText(form.get("member_id"), 36, "MEMBER_ID_INVALID");
         if (!UUID.test(memberId)) return reply(400, { error: "MEMBER_ID_INVALID" });
         const { data: canManage, error: permissionError } = await userClient.rpc("has_vdc_permission", {
           requested_permission: "manage_members", target_vdc_id: vdcId,
         });
         if (permissionError || canManage !== true) return reply(403, { error: "MANAGE_MEMBERS_PERMISSION_REQUIRED" });
-        const { data: member, error: memberError } = await serviceClient.from("members")
+        const { data, error } = await serviceClient.from("members")
           .select("id,vdc_id,photo_path").eq("id", memberId).eq("vdc_id", vdcId).maybeSingle();
-        if (memberError) throw new Error("MEMBER_LOOKUP_FAILED");
-        if (!member) return reply(404, { error: "VDC_MEMBER_NOT_FOUND" });
-        const path = `${vdcId}/${memberId}/${objectId}.${validated.extension}`;
+        if (error) throw new Error("MEMBER_LOOKUP_FAILED");
+        if (!data) return reply(404, { error: "VDC_MEMBER_NOT_FOUND" });
+        member = data;
+      } else {
+        title = requiredText(form.get("document_title"), 200, "DOCUMENT_TITLE_INVALID");
+        if (title.length < 3) return reply(400, { error: "DOCUMENT_TITLE_INVALID" });
+        category = requiredText(form.get("document_category"), 64, "DOCUMENT_CATEGORY_INVALID");
+        if (!DOCUMENT_CATEGORIES.has(category)) return reply(400, { error: "DOCUMENT_CATEGORY_INVALID" });
+        const descriptionValue = form.get("description");
+        if (descriptionValue !== null && typeof descriptionValue !== "string") return reply(400, { error: "DESCRIPTION_INVALID" });
+        description = typeof descriptionValue === "string" ? descriptionValue : "";
+        if (description.length > 2000) return reply(400, { error: "DESCRIPTION_INVALID" });
+        const dateField = form.get("document_date");
+        if (dateField !== null && typeof dateField !== "string") return reply(400, { error: "DOCUMENT_DATE_INVALID" });
+        if (typeof dateField === "string") {
+          if (!validDate(dateField)) return reply(400, { error: "DOCUMENT_DATE_INVALID" });
+          dateValue = dateField;
+        }
+        const permissionNames = FINANCE_CATEGORIES.has(category)
+          ? ["manage_documents", "manage_finances", "create_payment_requests"]
+          : ["manage_documents"];
+        let permitted = false;
+        for (const permission of permissionNames) {
+          const { data, error } = await userClient.rpc("has_vdc_financial_permission", {
+            target_vdc_id: vdcId, requested_permission: permission,
+          });
+          if (!error && data === true) { permitted = true; break; }
+        }
+        if (!permitted) return reply(403, { error: "DOCUMENT_UPLOAD_PERMISSION_REQUIRED" });
+      }
+
+      // Expensive byte copying, hashing and file inspection happen only after
+      // authentication, active VDC permission, and target-record checks.
+      const bytes = new Uint8Array(await fileEntry.arrayBuffer());
+      const validated = await validateVdcFile(bytes, kind, originalName);
+      const objectId = makeUuid();
+      if (!UUID.test(objectId)) throw new Error("SERVER_UUID_INVALID");
+
+      if (kind === "member-photo" && memberId && member) {
+        const path = vdcId + "/" + memberId + "/" + objectId + "." + validated.extension;
         const { error: uploadError } = await serviceClient.storage.from("vdc-member-photos").upload(path, validated.bytes, {
           upsert: false, contentType: validated.mimeType, cacheControl: "3600",
         });
@@ -137,63 +194,50 @@ export function createVdcFileIngestionHandler(dependencies: {
         } else if (member.photo_path && member.photo_path !== path) {
           cleanupPending = true;
         }
-        return reply(200, { ok: true, kind, member_id: memberId, storage_path: path,
+        return reply(200, {
+          ok: true, kind, member_id: memberId, storage_path: path,
           mime_type: validated.mimeType, file_size_bytes: validated.bytes.length, sha256: validated.sha256,
-          validation_level: validated.validationLevel, cleanup_pending: cleanupPending });
+          validation_level: validated.validationLevel, cleanup_pending: cleanupPending,
+        });
       }
 
-      const title = requiredText(form.get("document_title"), 200, "DOCUMENT_TITLE_INVALID");
-      if (title.length < 3) return reply(400, { error: "DOCUMENT_TITLE_INVALID" });
-      const category = requiredText(form.get("document_category"), 64, "DOCUMENT_CATEGORY_INVALID");
-      if (!DOCUMENT_CATEGORIES.has(category)) return reply(400, { error: "DOCUMENT_CATEGORY_INVALID" });
-      const descriptionValue = form.get("description");
-      if (descriptionValue !== null && typeof descriptionValue !== "string") return reply(400, { error: "DESCRIPTION_INVALID" });
-      const description = typeof descriptionValue === "string" ? descriptionValue : "";
-      if (description.length > 2000) return reply(400, { error: "DESCRIPTION_INVALID" });
-      const dateValue = form.get("document_date");
-      if (dateValue !== null && (typeof dateValue !== "string" || !validDate(dateValue))) return reply(400, { error: "DOCUMENT_DATE_INVALID" });
-      const permissionNames = FINANCE_CATEGORIES.has(category)
-        ? ["manage_documents", "manage_finances", "create_payment_requests"]
-        : ["manage_documents"];
-      let permitted = false;
-      for (const permission of permissionNames) {
-        const { data, error } = await userClient.rpc("has_vdc_financial_permission", {
-          target_vdc_id: vdcId, requested_permission: permission,
+      if (kind === "document" && title && category) {
+        const path = vdcId + "/" + category + "/" + userId + "/" + objectId + "." + validated.extension;
+        const { error: uploadError } = await serviceClient.storage.from("vdc-documents").upload(path, validated.bytes, {
+          upsert: false, contentType: validated.mimeType, cacheControl: "3600",
         });
-        if (!error && data === true) { permitted = true; break; }
+        if (uploadError) throw new Error("DOCUMENT_OBJECT_UPLOAD_FAILED");
+        uploadedBucket = "vdc-documents"; uploadedPath = path;
+        const { error: metadataError } = await serviceClient.from("vdc_documents").insert({
+          vdc_id: vdcId, document_title: title, document_category: category,
+          original_file_name: originalName, storage_path: path, mime_type: validated.mimeType,
+          file_size_bytes: validated.bytes.length, description: description || null,
+          document_date: dateValue, uploaded_by: userId,
+        });
+        if (metadataError) {
+          const cleanup = await serviceClient.storage.from("vdc-documents").remove([path]);
+          uploadedPath = cleanup.error ? path : null;
+          return reply(409, { error: "DOCUMENT_METADATA_REGISTRATION_FAILED", cleanup_pending: Boolean(cleanup.error) });
+        }
+        uploadedPath = null;
+        return reply(200, {
+          ok: true, kind, storage_path: path, mime_type: validated.mimeType,
+          file_size_bytes: validated.bytes.length, sha256: validated.sha256,
+          validation_level: validated.validationLevel, cleanup_pending: false,
+        });
       }
-      if (!permitted) return reply(403, { error: "DOCUMENT_UPLOAD_PERMISSION_REQUIRED" });
-      const path = `${vdcId}/${category}/${userId}/${objectId}.${validated.extension}`;
-      const { error: uploadError } = await serviceClient.storage.from("vdc-documents").upload(path, validated.bytes, {
-        upsert: false, contentType: validated.mimeType, cacheControl: "3600",
-      });
-      if (uploadError) throw new Error("DOCUMENT_OBJECT_UPLOAD_FAILED");
-      uploadedBucket = "vdc-documents"; uploadedPath = path;
-      const { error: metadataError } = await serviceClient.from("vdc_documents").insert({
-        vdc_id: vdcId, document_title: title, document_category: category,
-        original_file_name: originalName, storage_path: path, mime_type: validated.mimeType,
-        file_size_bytes: validated.bytes.length, description: description || null,
-        document_date: dateValue || null, uploaded_by: userId,
-      });
-      if (metadataError) {
-        const cleanup = await serviceClient.storage.from("vdc-documents").remove([path]);
-        uploadedPath = cleanup.error ? path : null;
-        return reply(409, { error: "DOCUMENT_METADATA_REGISTRATION_FAILED", cleanup_pending: Boolean(cleanup.error) });
-      }
-      uploadedPath = null;
-      return reply(200, { ok: true, kind, storage_path: path, mime_type: validated.mimeType,
-        file_size_bytes: validated.bytes.length, sha256: validated.sha256,
-        validation_level: validated.validationLevel, cleanup_pending: false });
+      return reply(400, { error: "UPLOAD_REQUEST_INVALID" });
     } catch (error) {
       let cleanupPending = false;
-      if (uploadedBucket && uploadedPath && userClient) {
+      if (uploadedBucket && uploadedPath && serviceClient) {
         const cleanup = await serviceClient.storage.from(uploadedBucket).remove([uploadedPath]);
         cleanupPending = Boolean(cleanup.error);
       }
       const code = error instanceof Error ? error.message : "UPLOAD_FAILED";
-      if (code === "FILE_TOO_LARGE") return reply(413, { error: code });
+      if (code === "FILE_TOO_LARGE" || code === "FILE_SIZE_INVALID") return reply(413, { error: code });
       if (/^(VDC_ID|MEMBER_ID|DOCUMENT_TITLE|DOCUMENT_CATEGORY|DESCRIPTION|DOCUMENT_DATE)_INVALID$/.test(code)
-        || code === "CONTENT_LENGTH_INVALID" || code === "REQUEST_BODY_REQUIRED" || code === "UPLOAD_KIND_INVALID") {
+        || code === "CONTENT_LENGTH_INVALID" || code === "REQUEST_BODY_REQUIRED"
+        || code === "MULTIPART_BODY_INVALID" || code === "MULTIPART_FIELDS_INVALID") {
         return reply(400, { error: code, cleanup_pending: cleanupPending });
       }
       if (["FILE_", "PNG_", "JPEG_", "WEBP_", "PDF_", "TEXT_", "IMAGE_"].some(prefix => code.startsWith(prefix))) {
