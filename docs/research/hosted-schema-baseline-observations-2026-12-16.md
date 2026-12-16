@@ -129,3 +129,12 @@ A broader catalog query enumerated **all** functions in `public`/`private` execu
 The following branch checks on this same PR head completed successfully: Preview finance account-label permission regression, migration-version guard, approved-member account provisioning regression, officer vacancy SECURITY DEFINER search_path regression, membership-card QR token security, research statistical indicator catalogue workflow and UI, research trigger-function privilege guard, research project creation release checks, security remediation SQL regressions, and CodeQL. These are repository CI results, not hosted JWT/RLS acceptance.
 
 No hosted migration, grant change, row update, or role mapping was performed.
+
+
+## Unconditional authenticated policies reviewed — 16 December 2026
+
+The only application-schema RLS policies in either live project whose predicate is literally `true` are:
+- `public.permissions`: authenticated SELECT.
+- `public.role_permissions`: authenticated SELECT.
+
+The tables contain permission catalogue metadata only (IDs, permission codes/names/descriptions, role and permission IDs, and grant timestamps); they do not contain membership, financial, participant or other VDC operational records. Current row counts are Main 24 permissions / 51 role-permission mappings, Preview 42 / 66. The policies are therefore intentional catalogue visibility for signed-in clients, not unrestricted access to private operational data. No unconditional INSERT/UPDATE/DELETE policy was found by this exact-predicate check. This remains subject to JWT and cross-VDC runtime acceptance.
