@@ -1243,7 +1243,7 @@ async function saveMemberProfile(event){
 async function uploadMemberPhoto(event){
  event.preventDefault();if(!canManageMembership||!selectedProfileMemberId)return;
  const file=$("#memberPhotoFile").files?.[0];if(!file){$("#memberProfileMessage").textContent="Choose a member photograph first.";return;}
- if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size<=0||file.size>5*1024*1024){$("#memberProfileMessage").textContent="Use JPG, PNG or WebP, maximum 5 MB.";return;}
+ const photoName=file.name.toLowerCase();if(![".jpg",".jpeg",".png",".webp"].some(ext=>photoName.endsWith(ext))||file.size<=0||file.size>5*1024*1024){$("#memberProfileMessage").textContent="Choose a JPG, PNG or WebP photograph, maximum 5 MB.";return;}
  const member=membershipMembers.find(m=>m.id===selectedProfileMemberId);if(!member)return;
  if(!confirmActionReview("Upload member photograph",[["Member",member.full_name],["File",file.name],["Declared type",file.type||"Not supplied"],["File size",Math.round(file.size/1024)+" KB"],["Effect","The server will validate and link this photograph to the member record"]]))return;
  const btn=$("#memberPhotoForm").querySelector('button[type="submit"]');if(!beginAction(btn,"Validating and uploading…"))return;
