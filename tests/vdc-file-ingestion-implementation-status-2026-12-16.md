@@ -2,62 +2,76 @@
 
 Date: 2026-12-16
 
-## Work completed in this branch
+## Implemented on the PR branch
 
-A dependency-free TypeScript content-preflight module has been added at:
+### Content preflight
+- supabase/functions/_shared/vdc-file-validation.ts
+- Enforces 5 MiB member-photo and 15 MiB document limits after a streaming request-body limit.
+- Detects file content from bytes; browser MIME declarations are not trusted.
+- Checks filename extension and upload purpose against detected content.
+- Performs bounded PNG chunk/CRC/dimension checks and rejects animation.
+- Performs JPEG segment/dimension checks and strips selected APP1/APP13/comment metadata.
+- Performs WebP container/dimension checks and rejects animation; strips EXIF/XMP/ICC chunks.
+- Applies a conservative PDF signature/EOF and active-token screen.
+- Requires valid UTF-8 for TXT.
+- Fails closed for Office/ZIP formats until a maintained parser and decompression-bomb controls are selected.
+- Returns SHA-256 and explicit preflight-only validation labels.
 
-- `supabase/functions/_shared/vdc-file-validation.ts`
+### Authenticated ingestion
+- supabase/functions/vdc-file-ingestion/index.ts and shared handler supabase/functions/_shared/vdc-file-ingestion-handler.ts.
+- Requires a valid signed-in user token and calls the existing VDC permission RPCs before reading file bytes into the validator.
+- Member-photo uploads require manage_members and a real member row matching both member ID and VDC ID.
+- Document uploads require manage_documents; finance categories also accept the existing finance permission branches.
+- Generates canonical paths server-side; callers cannot choose storage paths.
+- Uses the service key only inside the Edge Function for object writes, metadata registration and cleanup. It is never sent to the browser.
+- Member photo path follows the existing member-bound Storage contract: vdc-id/member-id/filename.
+- Document path follows the existing VDC/category/uploader contract: vdc-id/category/uploader-id/filename.
+- The caller's user-scoped client performs the member photo-path update so existing manage_members RLS remains in force.
+- Document metadata records the authenticated user's ID as uploaded_by.
 
-It:
-- applies the existing 5 MiB member-photo and 15 MiB document limits to already-bounded byte arrays;
-- provides `readBoundedRequestBody`, which enforces declared and actual streaming body limits before buffering, including chunked requests;
-- detects content from bytes rather than trusting browser MIME declarations;
-- requires the original filename extension and upload purpose to match the detected content;
-- checks PNG chunk boundaries, ordering, CRC values, dimensions and animation chunks;
-- checks JPEG segment boundaries, dimensions, required scan marker and terminal EOI, and strips APP1/APP13/comment metadata segments;
-- checks WebP RIFF/chunk boundaries, dimensions and terminal container length, and strips EXIF/XMP/ICC metadata chunks;
-- applies a conservative PDF header/EOF and active-token screen;
-- requires valid UTF-8 for TXT and rejects NUL/control bytes;
-- rejects Office/ZIP-based files until a maintained ZIP/OOXML parser and decompression-bomb controls are selected;
-- returns a SHA-256 digest and an explicit validation-level label.
+### Storage and metadata write lockdown
+- supabase/migrations/20261216210000_route_vdc_file_writes_through_ingestion.sql removes direct authenticated Storage INSERT/UPDATE/DELETE policies for the two private buckets and revokes direct document-metadata INSERT from browser roles.
+- supabase/migrations/20261216220000_allow_trusted_ingestion_document_registration.sql accounts for a Supabase Storage behaviour: service-key-created objects have no owner_id. The document-link trigger accepts a null owner only when the request role is service_role; VDC, category, uploader path and explicit uploaded_by must still match.
+- supabase/migrations/20261216230000_add_vdc_file_cleanup_queue.sql creates a private, service-role-only queue for objects that could not be removed after a failed link/metadata operation.
+- preview/app-v80.js now routes both member-photo and document forms through the ingestion function. Word and Excel uploads are temporarily disabled in the UI.
 
-Adversarial tests were added at `tests/vdc-file-validation.test.ts`, with a dedicated GitHub Actions workflow at `.github/workflows/vdc-file-validation.yml`. Workflow #49772512215 passed after correcting a Deno WebCrypto type mismatch; the final test run type-checked and passed the streaming size-limit, MIME/extension mismatch, PNG CRC, JPEG segment, PDF active-token, text encoding and Office fail-closed cases.
+### Tests and acceptance artefacts
+- tests/vdc-file-validation.test.ts covers file structure, mismatches, oversized/chunked requests, PDF screening, text encoding and animated WebP rejection.
+- tests/vdc-file-ingestion-handler.test.ts covers permission checks, canonical paths, VDC/member binding, metadata failure and cleanup-queue recording.
+- tests/vdc-file-ingestion-lockdown-static.sh checks that the UI no longer uses direct Storage upload or metadata insertion.
+- tests/vdc-file-ingestion-lockdown-acceptance.sql is intended to run after the migrations on a disposable or explicitly authorised database.
 
-## Critical limits — do not overstate these checks
+## Important limits
 
-This is a **content preflight**, not a full malware scanner or full document/image decoder.
+This is a content preflight, not a full malware scanner or complete image/document decoder.
 
-- PNG CRC and container checks do not decompress IDAT data.
-- JPEG marker/segment checks do not fully decode entropy-coded image data.
-- WebP chunk checks do not fully decode image pixels.
-- PDF token screening is not a standards-compliant PDF parser and cannot guarantee that obfuscated active content is absent.
+- PNG checks do not decompress IDAT data.
+- JPEG and WebP checks do not fully decode image pixels.
+- Selected image metadata is removed; this is not a complete re-encode.
+- PDF token screening is not a standards-compliant parser and cannot guarantee that obfuscated active content is absent.
 - No antivirus scan is performed.
-- The helper must only be called after the HTTP handler has enforced a streaming byte limit. A caller must not use `request.arrayBuffer()` or `request.formData()` before applying a bounded stream reader.
-- The helper is not yet wired to the UI, Supabase Auth, Storage or metadata writes.
+- Word and Excel formats are deliberately rejected until a maintained parser and archive-bomb controls are approved.
+- The Edge Function has not been load-tested against the hosted CPU/memory limits. The actual file sizes and worst-case processing time still require hosted acceptance.
 
-The explicit labels in the returned object are intentionally named *preflight* and *screen-only* to prevent a false clean-file claim.
+## Verification status
 
-## Supabase Edge Function feasibility finding
+An intermediate CI run, #49774423983, found two Deno TypeScript ArrayBufferLike typing errors in multipart request reconstruction and test-file creation. Both were corrected in subsequent branch commits. A fresh CI result for the corrected full endpoint, UI integration and migrations is still pending; do not treat the intermediate failure as a passing test.
 
-The current hosted Edge Function limits are 256 MiB memory, 2 seconds CPU, 150 seconds maximum wall-clock on Free, and 5 MiB server-side bundle size for Management API/Dashboard deployment. Supabase's official image-manipulation guide uses ImageMagick WASM but warns that complex image processing or images larger than 5 MiB may exceed runtime resources. The package itself is a substantial WASM dependency. This makes it unsafe to assume that a full image re-encoder plus 15 MiB document processing will fit the current hosted Edge Function environment.
+The SQL acceptance file has not been run against Preview or another hosted database. No hosted object upload, account creation, permission change, migration or Edge Function deployment has been performed.
 
-No paid service, external scanner, or new hosted resource has been selected or created.
+## Remaining release gates
 
-## Remaining implementation gates
-
-1. Add a streaming HTTP handler with strict body-size enforcement before buffering.
-2. Authenticate the caller and re-check active account, VDC membership, target member and role permissions server-side.
-3. Use the existing `vdc_documents` and `members` permission model without exposing a service-role key to the browser.
-4. Add retry-safe object/metadata registration and a durable cleanup/reconciliation receipt; Storage and Postgres writes are not one transaction.
-5. Remove authenticated direct INSERT/UPDATE/DELETE paths to final buckets only in the same release that the new ingestion endpoint is fully integrated and tested.
-6. Update the UI to call the endpoint and show success only after both object and metadata/member-link operations are confirmed.
-7. Add hosted acceptance for forged MIME, extension mismatch, truncated/corrupt files, dimension limits, oversized/chunked bodies, unauthorized target members, cross-VDC attempts, cleanup failures, retries and concurrency.
-8. Decide how to handle Office formats and whether a separately reviewed scanning/sanitisation service is required. Do not claim malware scanning unless it is actually configured and tested.
+1. Obtain a passing CI run for the final branch head, including Deno tests, static lockdown checks and browser JavaScript syntax.
+2. Run the SQL acceptance checks in a disposable PostgreSQL/Supabase environment after applying the three new migrations.
+3. Verify service-key object ownership behaviour and document registration trigger on the actual Supabase Storage version.
+4. Test Edge Function JWT verification, active-account permission checks, exact member/VDC binding, finance category permission separation, private reads, cleanup queue and concurrency.
+5. Measure CPU/memory for maximum-size PNG, JPEG, WebP, PDF and TXT files.
+6. Decide whether a maintained image decoder/re-encoder, PDF/Office parser or separately reviewed malware scanning service is required.
 
 ## Release state
 
-- This branch contains only the validation preflight core and tests so far.
-- No upload endpoint has been deployed.
-- Existing direct upload code remains in the preview app and must not be considered protected by this preflight module.
-- No Preview migration, Storage object mutation, hosted account creation, permission change or deployment has been performed.
-- PR #186 must remain draft and unmerged until integration and all acceptance gates pass.
+- The endpoint and UI integration are present on the PR branch only.
+- The three migrations are not applied to Preview.
+- The Edge Function is not deployed.
+- Preview and production data, Storage objects, permissions and deployments remain unchanged.
+- PR #186 must remain draft and unmerged until CI, disposable-database acceptance, hosted acceptance and independent review pass.
